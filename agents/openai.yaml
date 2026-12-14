@@ -1,0 +1,4 @@
+interface:
+  display_name: "Neuroscience Design"
+  short_description: "Review choices, feedback, and waiting in a real user flow"
+  default_prompt: "Use $neuroscience-design to audit this flow. Show evidence, rank the friction, and suggest a test for each fix."
