@@ -106,3 +106,7 @@ Pisz językiem naturalnym, podaj tryb po `$neuroscience-design` albo w Claude Co
 - Uruchom [opcjonalne testy Playwright i axe](scripts/README.md) na danych syntetycznych. Obejmują jedno- i wieloetapowe przepływy lokalne, zapisują statyczny report.html i wyjaśniają ważony wynik oraz pokrycie.
 - Przeczytaj [przykład z punktacją](examples/scored-save-flow.md), żeby zobaczyć pokrycie, nieprzetestowane kontrole i krytyczne ustalenia podane obok wyniku.
 - Porównaj zachowanie agenta na [55 scenariuszach ocenianych przez człowieka](evals/README.md). Opcjonalna wstępna ocena przez LLM (`npm run judge`, wymaga `ANTHROPIC_API_KEY`) wysyła treść scenariuszy, kryteria i tekst odpowiedzi do API Anthropic. Źródłem prawdy pozostaje ocena człowieka. GitHub Actions uruchamia automatyczne testy fixture i logiki przy każdym pushu i pull requeście.
+
+## Licencja
+
+[MIT](LICENSE)
