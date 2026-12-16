@@ -2,10 +2,14 @@ name: UX regression checks
 on: [push, pull_request]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Self-hosted runner bielik-neuroscience-design-1 (Linux x64) on bielik.
+    runs-on: [self-hosted, Linux, X64, bielik]
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
         with:
@@ -15,5 +19,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npx playwright install --with-deps chromium --only-shell
+      # No --with-deps: the runner user has no sudo; Chromium system libs are
+      # already installed on bielik. Browsers go to this runner's own
+      # PLAYWRIGHT_BROWSERS_PATH.
+      - run: npx playwright install chromium --only-shell
       - run: npm test
