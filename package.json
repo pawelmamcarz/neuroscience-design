@@ -1,12 +1,15 @@
 {
   "name": "neuroscience-design",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "scripts": {
     "test": "node --test evals/*.test.mjs",
     "audit": "node scripts/audit-flow.mjs",
     "score": "node scripts/score.mjs",
-    "evaluate": "node scripts/evaluate.mjs"
+    "evaluate": "node scripts/evaluate.mjs",
+    "test:logic": "node --test evals/logic.test.mjs evals/judge.test.mjs",
+    "report": "node scripts/report.mjs",
+    "judge": "node scripts/judge.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

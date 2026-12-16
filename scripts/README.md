@@ -50,14 +50,14 @@ Every scenario runs the steps, activates the action once and checks the exact te
 | keyboard | Tab and Enter with reduced motion. Fills are typed. | `focusOrder` lists each element focused by Tab. Recorded, not judged. |
 | back | Steps, history back, forward, then commit. | `preserved`. Null without steps and `back`. |
 | interrupt | Steps, reload, then commit. | `restored`. Null without steps and `interrupt`. |
-| mobile | 360 by 640 touch viewport, taps. | `targets` per tapped action. |
+| mobile | 360 by 640 touch viewport, taps. The size is a runner parameter, not a device claim. | `targets` per tapped action. |
 | nocolor | Forced colors emulation. | `emulated`. Null result if emulation is inactive. |
 
 The mobile scenario fails when a tapped action is outside the viewport or covered at its center. It records width, height, layout viewport and horizontal scroll as measurements. Size alone fails only when a target is under 24 by 24 CSS px and a 24 px circle on its center meets another target, per [WCAG 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html). The Equivalent, Inline, User Agent Control and Essential exceptions are not evaluated. Review such a failure manually. The bounding box approximates the target. Emulation says nothing about physical reach or real fingers.
 
 The nocolor scenario asserts the terminal status is still exact visible text under forced colors. It cannot judge icons, contrast or whether people perceive the state.
 
-The runner scans the final page in each scenario with axe, after reload when configured. `scanned` is false when the flow ended off the fixture origin. Any failed scenario or axe violation returns a nonzero exit code. Untested scenarios do not. Review incomplete checks, the tab sequence and target measurements manually.
+The runner scans the final page in each exercised scenario with axe, after reload when configured. `scanned` is false when the flow ended off the fixture origin. Any failed scenario or axe violation returns a nonzero exit code. Untested scenarios do not. Review incomplete checks, the tab sequence and target measurements manually.
 
 ## Read the report
 

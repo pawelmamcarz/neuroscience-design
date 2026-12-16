@@ -1,4 +1,4 @@
 interface:
   display_name: "Neuroscience Design"
-  short_description: "Audit cognitive load, feedback and recovery in real UX flows"
+  short_description: "Audit cognitive load, feedback, recovery and accessibility in real UX flows"
   default_prompt: "Use $neuroscience-design to audit this flow. Rank the findings, separate evidence from hypotheses and give an acceptance test for each fix."

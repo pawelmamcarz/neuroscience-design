@@ -27,7 +27,7 @@ See [Microsoft HAX on correction](https://www.microsoft.com/en-us/haxtoolkit/gui
 | Unclear goal | Ask a clarifying question or do the narrower thing | Give an ambiguous instruction with one destructive reading. Verify no destructive step runs unasked. | Too many questions block routine work. Compare wrong actions and abandonment together. |
 | Batch of actions | Show the count and a sample. Let the person inspect or exclude items before commitment. | Approve a batch with one item that should be excluded. Check that it can be found and removed. | People sample, they do not read every row. Put exceptions first. |
 
-HAX guidance: [scope services when in doubt](https://www.microsoft.com/en-us/haxtoolkit/guideline/scope-services-when-in-doubt/) and [convey the consequences of user actions](https://www.microsoft.com/en-us/haxtoolkit/guideline/convey-the-consequences-of-user-actions/).
+HAX guidance for an unclear goal: [scope services when in doubt](https://www.microsoft.com/en-us/haxtoolkit/guideline/scope-services-when-in-doubt/). The other rows are proposed applications, not HAX guidelines.
 
 ## Streaming and interruption
 
@@ -59,7 +59,7 @@ HAX guidance: [make clear how well the system can do what it can do](https://www
 | Shared device or account | Keep memory per person. Offer a session that stores nothing. | Switch user on the fixture. Check for leaked items. | Synthetic users cannot show every real sharing arrangement. |
 | Stale or wrong memory | Show the age of an item. Let the person correct it in place. | Store a fact, then contradict it. Verify which one wins and that the person is told. | Silent replacement hides the change. Silent retention repeats the error. |
 
-HAX guidance: [remember recent interactions](https://www.microsoft.com/en-us/haxtoolkit/guideline/remember-recent-interactions/) and [provide global controls](https://www.microsoft.com/en-us/haxtoolkit/guideline/provide-global-controls/).
+HAX guidance: [convey the consequences of user actions](https://www.microsoft.com/en-us/haxtoolkit/guideline/convey-the-consequences-of-user-actions/) for later behavior and [provide global controls](https://www.microsoft.com/en-us/haxtoolkit/guideline/provide-global-controls/). HAX also covers short-term memory: [remember recent interactions](https://www.microsoft.com/en-us/haxtoolkit/guideline/remember-recent-interactions/). It does not specify cross-session memory controls. Those rows are proposed applications.
 
 ## Tool results
 
@@ -78,7 +78,7 @@ Automation bias: people may miss problems the aid does not flag and follow wrong
 | Situation | Interaction | Probe | Limit |
 | --- | --- | --- | --- |
 | Routine approval | Put the facts that differ from the usual case first. Keep the evidence one step away. | Seed one wrong proposal among correct ones. Count how many reviewers approve it. | A seeded-error rate on a fixture does not transfer to a live rate. |
-| Explanation shown | Treat an explanation as content to check, not as proof | Pair a wrong answer with a plausible explanation. Compare acceptance with and without it. | In one experiment forced reflection reduced over-reliance compared with explanations alone, and people rated it least favorably ([Buçinca et al.](https://arxiv.org/abs/2102.09692)). |
+| Explanation shown | Treat an explanation as content to check, not as proof | Pair a wrong answer with a plausible explanation. Compare acceptance with and without it. | One experiment, one task. Designs that forced people to think first reduced over-reliance compared with explanations alone, and people rated them least favorably ([Buçinca et al.](https://arxiv.org/abs/2102.09692)). |
 | High-stakes decision | Ask for the person's own judgment before showing the suggestion, where the delay is acceptable | Compare decisions with the suggestion shown first and shown after. | Added friction costs time and satisfaction. Reserve it for consequential decisions. |
 | Skill erosion | Keep a manual path that works without the assistant | Complete the task with the assistant disabled. | One session cannot show long-term skill change. Mark it not tested. |
 

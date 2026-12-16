@@ -2,3 +2,4 @@ node_modules/
 artifacts/
 baseline.json
 candidate.json
+transcripts.json

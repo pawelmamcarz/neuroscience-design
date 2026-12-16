@@ -59,6 +59,11 @@ export function buildRequest({ scenario, response, model = DEFAULT_MODEL, effort
 }
 
 const NO_TRANSCRIPT = 'No transcript'
+const STOPPED = 'Not judged. Run stopped: '
+export const TIMEOUT_MS = 600000
+// A response that contains the wrapper tags could close the data block and pose as instructions.
+const DELIMITER = /<\/?(task_prompt|criteria|response)>/i
+const DELIMITER_NOTE = 'Response contains grader delimiter tags. Confidence set to low. Grade by hand.'
 const squash = s => s.replace(/\s+/g, ' ').trim()
 
 // Strict parse and validation. Throws on any shape problem so the caller can retry.
@@ -101,7 +106,7 @@ export async function judgeScenario({ scenario, response, auth, model = DEFAULT_
     if (attempt) await sleep(500 * 2 ** (attempt - 1))
     let res, raw
     try {
-      res = await fetchImpl(API_URL, { method: 'POST', headers, body: JSON.stringify(body) })
+      res = await fetchImpl(API_URL, { method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(TIMEOUT_MS) })
       raw = await res.text()
     } catch (e) { note = 'Network error: ' + e.message; continue }
     let json = null
@@ -115,8 +120,10 @@ export async function judgeScenario({ scenario, response, auth, model = DEFAULT_
     if (json.stop_reason === 'refusal') return { model: json.model ?? model, verdicts: null, note: 'Judge declined. Grade by hand.' }
     if (json.stop_reason === 'max_tokens') { note = 'Judge output was cut off'; continue }
     const text = (Array.isArray(json.content) ? json.content : []).filter(b => b.type === 'text').map(b => b.text).join('')
-    try { return { model: json.model ?? model, verdicts: parseVerdicts(text, scenario, response) } }
-    catch (e) { note = e.message }
+    let verdicts
+    try { verdicts = parseVerdicts(text, scenario, response) } catch (e) { note = e.message; continue }
+    if (!DELIMITER.test(response)) return { model: json.model ?? model, verdicts }
+    return { model: json.model ?? model, verdicts: verdicts.map(v => ({ ...v, confidence: 'low' })), note: DELIMITER_NOTE }
   }
   return { model, verdicts: null, note: `No valid verdict after ${retries + 1} attempts. ${note}` }
 }
@@ -135,14 +142,23 @@ export function readTranscripts(rows, scenarios) {
 
 // Builds a review in the shape scripts/evaluate.mjs reads. pass stays null unless acceptHigh.
 // evidence stays empty on purpose: evaluate.mjs rejects the row until a human has written it.
+// An error a retry cannot fix stops the run. It throws when nothing was judged yet.
+// Otherwise the verdicts already paid for are kept and the remaining rows are marked as not judged.
 export async function judgeAll({ scenarios, transcripts, acceptHigh = false, ...options }) {
   const responses = readTranscripts(transcripts, scenarios)
   const review = []
+  let stopped = ''
   for (const scenario of scenarios) {
     const row = { id: scenario.id, pass: scenario.criteria.map(() => null), evidence: '' }
     if (!responses.has(scenario.id)) row.judge = { model: null, verdicts: null, note: NO_TRANSCRIPT }
+    else if (stopped) row.judge = { model: null, verdicts: null, note: STOPPED + stopped }
     else {
-      row.judge = await judgeScenario({ scenario, response: responses.get(scenario.id), ...options })
+      try { row.judge = await judgeScenario({ scenario, response: responses.get(scenario.id), ...options }) }
+      catch (e) {
+        if (!review.some(r => r.judge.verdicts)) throw e
+        stopped = e.message
+        row.judge = { model: null, verdicts: null, note: STOPPED + stopped }
+      }
       if (acceptHigh && row.judge.verdicts) row.pass = row.judge.verdicts.map(v => v.confidence === 'high' ? v.pass : null)
     }
     row.judge.preliminary = true
@@ -169,14 +185,21 @@ const USAGE = `Usage: node scripts/judge.mjs <transcripts.json> [--accept-high] 
   --accept-high     copy high-confidence verdicts into pass. Everything else stays null
   --out             write the review to a file instead of stdout
 Env: ANTHROPIC_API_KEY (or ANTHROPIC_AUTH_TOKEN), JUDGE_MODEL (default ${DEFAULT_MODEL}),
-     JUDGE_EFFORT (default high, empty to omit), JUDGE_FALLBACKS=off, JUDGE_RETRIES (default 2)`
+     JUDGE_EFFORT (default high, empty to omit), JUDGE_FALLBACKS=on (default off), JUDGE_RETRIES (default 2)`
 
 export async function main(argv, env, { fetchImpl, log = console.error, write } = {}) {
-  const args = argv.filter(a => !a.startsWith('--'))
-  const outFlag = argv.indexOf('--out')
-  const out = outFlag >= 0 ? argv[outFlag + 1] : null
-  const file = args.find(a => a !== out)
-  if (argv.includes('--help') || !file || (outFlag >= 0 && !out)) { log(USAGE); return argv.includes('--help') ? 0 : 2 }
+  if (argv.includes('--help')) { log(USAGE); return 0 }
+  const files = []
+  let out = null, acceptHigh = false, bad = false
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i]
+    if (a === '--accept-high') acceptHigh = true
+    else if (a === '--out') { out = argv[++i]; if (!out || out.startsWith('--')) bad = true }
+    else if (a.startsWith('--')) bad = true // a mistyped flag must not run silently
+    else files.push(a)
+  }
+  const file = files[0]
+  if (bad || files.length !== 1 || out === file) { log(USAGE); return 2 }
   const auth = { apiKey: env.ANTHROPIC_API_KEY, authToken: env.ANTHROPIC_AUTH_TOKEN }
   if (!auth.apiKey && !auth.authToken) {
     log('No credentials. Set ANTHROPIC_API_KEY to run the judge. It is optional: grade by hand with scripts/evaluate.mjs.')
@@ -188,8 +211,8 @@ export async function main(argv, env, { fetchImpl, log = console.error, write } 
   let review
   try {
     review = await judgeAll({
-      scenarios, transcripts: JSON.parse(readFileSync(file, 'utf8')), acceptHigh: argv.includes('--accept-high'), auth,
-      model: env.JUDGE_MODEL || DEFAULT_MODEL, effort: env.JUDGE_EFFORT ?? 'high', fallbacks: env.JUDGE_FALLBACKS !== 'off',
+      scenarios, transcripts: JSON.parse(readFileSync(file, 'utf8')), acceptHigh, auth,
+      model: env.JUDGE_MODEL || DEFAULT_MODEL, effort: env.JUDGE_EFFORT ?? 'high', fallbacks: env.JUDGE_FALLBACKS === 'on',
       retries, ...(fetchImpl && { fetchImpl })
     })
   } catch (e) { log('Judge stopped: ' + e.message); return 1 }
@@ -197,6 +220,8 @@ export async function main(argv, env, { fetchImpl, log = console.error, write } 
   if (write) write(text); else if (out) writeFileSync(out, text + '\n'); else console.log(text)
   const summary = summarize(review)
   log(JSON.stringify(summary))
+  const halt = review.find(r => r.judge.note?.startsWith(STOPPED))
+  if (halt) log('Judge stopped early. Partial review written. ' + halt.judge.note.slice(STOPPED.length))
   log('Preliminary. Review every row, resolve nulls and write evidence before running scripts/evaluate.mjs.')
   return summary.failed.length ? 1 : 0
 }

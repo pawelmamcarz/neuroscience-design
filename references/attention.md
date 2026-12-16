@@ -58,7 +58,7 @@ A distinctive item may be remembered better. Pair one unusual status with a mean
 
 ## Reading load
 
-Long lines, tight spacing and justified text can make blocks of text harder to track. Set instructions, consequences and error text left-aligned at a moderate width. Keep layouts intact when users change text size or spacing.
+Long lines, tight spacing and justified text can make blocks of text harder to track for some readers. Set instructions, consequences and error text left-aligned at a moderate width. Keep layouts intact when users change text size or spacing.
 
 **Limit.** The cited criterion is Level AAA and requires that a mechanism exists. Its character count is a ceiling for that mechanism, not an optimum. Dense tables for trained operators are a different task. Scripts and languages differ.
 

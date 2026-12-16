@@ -82,6 +82,17 @@ test('multi-step flow with simulated writes', async t => {
     assert.equal(result.passed,false)
     assert.equal(result.writes,0)
   })
+  await t.test('interrupt fails when reload keeps the step but drops values', async () => {
+    const result = await audit(browser,variant('valueless'),'interrupt')
+    assert.equal(result.states.at(-1).text,'Step 3 of 3')
+    assert.equal(result.restored,false)
+    assert.equal(result.passed,false)
+    assert.equal(result.writes,0)
+    const stepOnly = {...variant('valueless'), interrupt:{...flow.interrupt, values:false}}
+    const relaxed = await audit(browser,stepOnly,'interrupt')
+    assert.equal(relaxed.restored,true)
+    assert.equal(relaxed.passed, true, JSON.stringify(relaxed))
+  })
   await t.test('forgetful variant still passes the uninterrupted path', async () => {
     const result = await audit(browser,variant('forgetful'),'normal')
     assert.equal(result.passed, true, JSON.stringify(result))
@@ -89,6 +100,7 @@ test('multi-step flow with simulated writes', async t => {
   await t.test('mobile fails when the action is covered', async () => {
     const result = await audit(browser,variant('covered'),'mobile')
     assert.equal(result.targets[0].covered,true)
+    assert.match(result.failure,/covered/)
     assert.equal(result.passed,false)
     assert.equal(result.attempts,0)
     assert.equal((await audit(browser,variant('covered'),'normal')).passed,true)
@@ -98,6 +110,7 @@ test('multi-step flow with simulated writes', async t => {
     const target = result.targets.at(-1)
     assert.deepEqual([target.width,target.height,target.belowMinimum,target.spacing],[16,16,true,false])
     assert.equal(result.writes,1)
+    assert.match(result.failure,/24 by 24/)
     assert.equal(result.passed,false)
   })
   await t.test('nocolor fails when success is conveyed by color only', async () => {
@@ -105,6 +118,7 @@ test('multi-step flow with simulated writes', async t => {
     assert.equal(result.emulated,true)
     assert.equal(result.writes,1)
     assert.equal(result.states.at(-1).text.trim(),'')
+    assert.match(result.failure,/Terminal status text/)
     assert.equal(result.passed,false)
   })
   await t.test('wrong step text fails before any write', async () => {
@@ -117,7 +131,10 @@ test('multi-step flow with simulated writes', async t => {
   await t.test('rejects remote pages, cross-origin endpoints and malformed steps', async () => {
     await assert.rejects(audit(browser,{...flow,url:'https://example.com/'},'normal'),/loopback/)
     await assert.rejects(audit(browser,{...flow,endpoint:'http://localhost:1/save'},'normal'),/same-origin/)
+    await assert.rejects(audit(browser,{...flow,url:'http://127.0.0.1.example.com/'},'normal'),/loopback/)
     await assert.rejects(audit(browser,{...flow,steps:[{action:'#next1'}]},'normal'),/Each step/)
+    await assert.rejects(audit(browser,{...flow,steps:[{...flow.steps[0],fill:['x']}]},'normal'),/Each step/)
+    await assert.rejects(audit(browser,{...flow,steps:[{...flow.steps[0],status:1}]},'normal'),/Each step/)
   })
 })
 
@@ -137,4 +154,5 @@ test('static report escapes content and needs no scripts', () => {
   assert.ok(html.includes('boom &amp; &lt;b&gt;'))
   assert.ok(html.includes('not scanned'))
   assert.throws(() => render({}),/array/)
+  assert.throws(() => render([null]),/array/)
 })

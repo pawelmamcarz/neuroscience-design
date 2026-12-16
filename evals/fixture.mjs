@@ -27,9 +27,10 @@ const single = broken => `<!doctype html><html lang="en">
       </script></html>`
 
 // Synthetic three-step order. Variants break one behavior each:
-// forgetful keeps step and values in memory only, covered puts a banner over the page on narrow screens,
+// forgetful keeps step and values in memory only, valueless keeps the step but drops values on reload,
+// puts a banner over the page on narrow screens,
 // small crowds two undersized targets, coloronly reports success by color without text.
-const variants = ['forgetful', 'covered', 'small', 'coloronly']
+const variants = ['forgetful', 'valueless', 'covered', 'small', 'coloronly']
 const wizard = variant => `<!doctype html><html lang="en">
       <meta name="viewport" content="width=device-width, initial-scale=1"><title>Order test</title>
       <style>
@@ -53,6 +54,7 @@ const wizard = variant => `<!doctype html><html lang="en">
       ${variant === 'covered' ? '<p id="banner">Synthetic notice</p>' : ''}</main>
       <script>
       const keep = ${variant !== 'forgetful'}
+      const keepValues = ${!['forgetful', 'valueless'].includes(variant)}
       const one = id => document.querySelector('#' + id)
       const button = one('save'), message = one('status')
       const fields = ['name','qty'].map(one)
@@ -65,8 +67,8 @@ const wizard = variant => `<!doctype html><html lang="en">
       const go = n => { if (keep) location.hash = 'step-' + n; else show(n, true) }
       const fromHash = () => Number(location.hash.slice(6)) || 1
       for (const field of fields) {
-        if (keep) field.value = sessionStorage.getItem(field.id) ?? ''
-        field.oninput = () => { if (keep) sessionStorage.setItem(field.id, field.value) }
+        if (keepValues) field.value = sessionStorage.getItem(field.id) ?? ''
+        field.oninput = () => { if (keepValues) sessionStorage.setItem(field.id, field.value) }
       }
       addEventListener('hashchange', () => show(fromHash(), true))
       one('next1').onclick = () => go(2)

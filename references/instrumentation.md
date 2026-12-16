@@ -25,6 +25,7 @@ One client event cannot describe a write. Emit separate events for each state th
 | `unknown` | No response arrived, or the response was ambiguous | A retry is still in flight under the same attempt |
 | `reconciled` | A status check resolved an earlier `unknown` | The person simply navigated away |
 
+- Pending is the interval between `attempted` and a terminal state (`committed`, `rejected` or a resolved `unknown`). Record its duration as a bucket. Do not emit a success event to close it.
 - Give every attempt one `attempt_id`. Reuse it across retries, status checks and reopen. Without it, duplicates and recoveries cannot be counted.
 - Emit `committed` from the server or from a confirmed status read. A client-only success event measures the animation.
 - Count `unknown` as its own outcome. Folding it into failure or success hides the case this skill cares about most.
@@ -53,29 +54,32 @@ Finding: after Save, a dropped connection leaves the form idle. People tap Save 
 
 Hypothesis: showing "Save status unknown · Check status" and reusing one idempotent attempt reduces duplicate committed saves without raising abandonment.
 
+Both variants send the same `attempt_id` for one save intent, so the baseline can be counted the same way. Only the new variant uses it to deduplicate.
+
 | Event | Side | Trigger | Properties |
 | --- | --- | --- | --- |
-| `save_attempted` | client | Save activated | `attempt_id`, `input_method`, `is_retry` |
+| `save_attempted` | client | Save activated | `attempt_id`, `variant`, `input_method`, `is_retry` |
 | `save_accepted` | server | Request received | `attempt_id` |
 | `save_committed` | server | Record durably written | `attempt_id`, `was_duplicate_intent` |
 | `save_rejected` | server | Validation or permission refusal | `attempt_id`, `reason_code` |
-| `save_unknown_shown` | client | Timeout or lost response, unknown state rendered | `attempt_id`, `elapsed_bucket` |
+| `save_response_lost` | client | Timeout or lost response detected, in both variants | `attempt_id`, `elapsed_bucket` |
+| `save_unknown_shown` | client | Unknown state rendered, new variant only | `attempt_id` |
 | `save_status_checked` | client | Check status activated or run on reopen | `attempt_id`, `trigger` |
 | `save_reconciled` | server | Status read resolved the attempt | `attempt_id`, `resolved_as` |
 
-- **Denominator.** Save attempts that reached `save_unknown_shown`, by distinct `attempt_id`.
+- **Denominator.** Save attempts that reached `save_response_lost`, by distinct `attempt_id`, in each variant. `save_unknown_shown` cannot be the denominator. The baseline never emits it.
 - **Primary metric.** Share of those attempts with more than one committed record for the same intent.
 - **Guardrails.** Attempts never reconciled. Forms abandoned after the unknown state. Support contacts tagged to saving. Edits lost on reopen. Keyboard and screen-reader completion of Check status.
 - **Comparison.** Concurrent randomized split by account. If only before/after is possible, list releases, traffic mix and outage periods in the same window.
 - **Falsifier.** Duplicate share does not fall, or unreconciled attempts or abandonment rise.
 - **Privacy.** No field contents, no record titles, no free-text error strings. `reason_code` is an enumeration.
-- **Verification.** On the fixture, drop the response once. Confirm one `attempt_id` spans attempt, unknown, check and reconcile, and that exactly one committed record exists.
+- **Verification.** On the fixture, drop the response once. Confirm one `attempt_id` spans attempt, lost response, unknown, check and reconcile, and that exactly one committed record exists. Confirm the queued client events arrive after the connection returns, or count the loss.
 
 The numbers come from the product. Do not quote an expected effect size.
 
 ## Privacy
 
-- Collect the minimum the stated hypothesis needs. Drop properties no metric uses. GDPR Article 5(1)(c) states this as data minimisation for personal data where that regulation applies. [Source](https://gdpr-info.eu/art-5-gdpr/)
+- Collect the minimum the stated hypothesis needs. Drop properties no metric uses. GDPR Article 5(1)(c) states this as data minimisation for personal data where that regulation applies. [Source, unofficial copy of the text](https://gdpr-info.eu/art-5-gdpr/)
 - Keep free text, field values, search queries, file names and message bodies out of events. Use enumerations and buckets.
 - Do not log health, financial, identity or location values as properties. Do not derive sensitive traits from behavior.
 - Do not infer assistive-technology use to segment people without their agreement. Measure whether the accessible path works instead.

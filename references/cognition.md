@@ -92,6 +92,6 @@ A visible value can pull a later numeric estimate toward it. Treat suggested tip
 
 A slip is a right intention carried out wrongly. A mistake is a wrong plan, often from a wrong model of the system. Meet slips with constraints, separated look-alike controls and undo. Meet mistakes with clearer labels, previews and stated consequences.
 
-**Limit.** The type is inferred from behavior and what the person reports. A confirmation dialog rarely corrects a wrong belief. Classifying an error assigns no blame. Examine the [conditions that produced it](https://pmc.ncbi.nlm.nih.gov/articles/PMC1117770/).
+**Limit.** The type is inferred from behavior and what the person reports. A confirmation dialog may not correct a wrong belief. The source covers slips and constraints. Undo and previews are proposed applications. Classifying an error assigns no blame. Examine the [conditions that produced it](https://pmc.ncbi.nlm.nih.gov/articles/PMC1117770/).
 
 **Test.** For each observed error record what the person intended. Tally slips and mistakes separately and check each fix against its type. [Source](https://www.nngroup.com/articles/slips/)

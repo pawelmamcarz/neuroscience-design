@@ -41,7 +41,7 @@ function detail(r, files) {
 }
 
 export function render(results, {files = [], source = ''} = {}) {
-  if (!Array.isArray(results)) throw Error('Expected an array of scenario results')
+  if (!Array.isArray(results) || results.some(r => !r || typeof r !== 'object')) throw Error('Expected an array of scenario results')
   const tally = {pass:0, fail:0, untested:0}
   for (const r of results) tally[verdict(r)]++
   const axe = r => r.scanned === false || !r.violations ? 'not scanned'

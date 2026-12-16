@@ -9,7 +9,7 @@ Review procedure for manipulative design. Judge the interface and its effect on 
 3. For each direction record steps, screens, required inputs, wording, default states and visual weight. Record the first screen where each cost appears and the final total.
 4. Compare what the person can know at each step with what the system knows.
 5. Match observations to the patterns below. Report the symptom, the evidence, the missing evidence, the fairer alternative and one acceptance check.
-6. Rank by harm: money or data taken without informed agreement, then blocked exit, then repeated pressure, then misleading emphasis. Report severity and evidence confidence separately.
+6. Rank by harm: money or data taken without informed agreement, then blocked exit, then repeated pressure, then misleading emphasis. Use the skill's severity terms. Report severity and evidence confidence separately.
 7. Separate ethics from law, as described at the end. A clean review is valid.
 
 ## Evidence
@@ -21,7 +21,7 @@ Review procedure for manipulative design. Judge the interface and its effect on 
 
 ## Confirmshaming
 
-The decline option is worded to make the person feel guilt or foolishness. Decline reads as a judgment on the person instead of a choice.
+The decline option is worded as a negative judgment of the person. Declining then costs more than the choice itself.
 
 **Symptom.** Decline label such as "No thanks, I don't care about saving". Accept is neutral or flattering.
 
@@ -63,7 +63,7 @@ Leaving takes more effort than joining. Extra steps, a different channel, hidden
 
 **Evidence.** Count steps, screens, channels and required inputs for both paths on a test account. A screenshot shows one screen of one path.
 
-**Alternative.** Cancel in the same channel as sign-up, from account settings, with one optional retention offer and a clear decline. Confirm the result and the date access ends.
+**Alternative.** Cancel in the same channel as sign-up, from account settings, with any retention offer optional, not repeated after a decline, and a clear decline. Confirm the result and the date access ends.
 
 **Check.** A person who signed up unaided can find and finish cancellation unaided. The outcome is confirmed in the interface and by message. No further charge follows.
 
@@ -83,7 +83,7 @@ A default commits the person to cost, data sharing or a recurring obligation the
 
 A trial or introductory term converts to paid without a clear statement at sign-up and without notice before the charge.
 
-**Symptom.** Payment details required for a "free" trial. Renewal terms in small or remote text. No reminder. Cancellation removes access immediately although the period was paid.
+**Symptom.** Payment details required for a "free" trial with the conversion terms unstated or unclear. Renewal terms in small or remote text. No reminder. Cancellation removes access immediately although the period was paid.
 
 **Evidence.** Sign-up screens show disclosure. Reminder, charge and post-cancel access need a time-advanced test account, billing configuration or message logs.
 

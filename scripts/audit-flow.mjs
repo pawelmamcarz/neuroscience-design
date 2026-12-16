@@ -52,8 +52,10 @@ export async function audit(browser, config, scenario, output) {
     throw Error('Provide same-origin endpoint, action and status selectors')
   const steps = config.steps ?? []
   if (!Array.isArray(steps) || steps.some(s => !s || typeof s.action !== 'string' || typeof s.expected !== 'string'
-      || (s.fill && (typeof s.fill !== 'object' || Object.values(s.fill).some(v => typeof v !== 'string')))))
-    throw Error('Each step needs an action selector, expected status text and optional string fill values')
+      || (s.status !== undefined && typeof s.status !== 'string')
+      || (s.fill !== undefined && (!s.fill || typeof s.fill !== 'object' || Array.isArray(s.fill)
+        || Object.values(s.fill).some(v => typeof v !== 'string')))))
+    throw Error('Each step needs an action selector, expected status text and optional status selector and string fill values')
   const timeout = config.timeout ?? 5000
   if (!Number.isInteger(timeout) || timeout < 100 || timeout > 30000) throw Error('Use a timeout of 100 to 30000 ms')
   if (scenario === 'back' && !(steps.length && config.back))
