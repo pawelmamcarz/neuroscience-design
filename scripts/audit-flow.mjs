@@ -2,11 +2,18 @@ import { chromium } from 'playwright'
 import AxeBuilder from '@axe-core/playwright'
 import { readFile, mkdir, writeFile, readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { createServer, request as forward } from 'node:http'
+import { once } from 'node:events'
 import { pathToFileURL } from 'node:url'
 import { render } from './report.mjs'
 
 export const cases = ['normal', 'slow', 'reject', 'lost', 'double', 'keyboard',
   'back', 'interrupt', 'mobile', 'nocolor']
+
+// Response delay for the slow and double scenarios, in ms.
+export const delay = 900
+// Pause after each press and release of the double click, in ms.
+const gap = 40
 
 const untested = (scenario, reason) => ({scenario, passed:null, untested:reason, attempts:0, writes:0,
   reconciled:null, preserved:null, restored:null, blocked:0, states:[], scanned:false, violations:[], incomplete:0})
@@ -63,28 +70,61 @@ export async function audit(browser, config, scenario, output) {
   if (scenario === 'interrupt' && !(steps.length && config.interrupt))
     return untested(scenario, 'Needs steps and an interrupt declaration')
   const keyboard = scenario === 'keyboard', mobile = scenario === 'mobile'
-  const context = await browser.newContext({
-    reducedMotion: keyboard ? 'reduce' : 'no-preference',
-    forcedColors: scenario === 'nocolor' ? 'active' : 'none',
-    serviceWorkers: 'block',
-    ...(mobile ? {viewport:{width:360, height:640}, hasTouch:true, isMobile:true} : {})
-  })
+  const delayed = scenario === 'slow' || scenario === 'double'
   let reconciled = null, preserved = null, restored = null, emulated = null
   let attempts = 0, writes = 0, blocked = 0, failure = null, scanned = false, incomplete = 0
-  const states = [], focusOrder = [], targets = []
+  let phase = 'Page', committing = false, proxied = 0
+  const states = [], focusOrder = [], targets = [], inflight = new Set()
   let violations = []
+  // The first failure is the root cause. Later ones do not replace it.
+  const fail = reason => { failure ??= reason }
+  const outside = () => 'Blocked ' + blocked + ' request' + (blocked === 1 ? '' : 's') + ' outside the allowed set'
+  // Every request the route handler lets through, and every redirect hop after it, passes this proxy.
+  // Playwright does not route redirect hops, so the origin check has to sit on the network path.
+  const proxy = createServer((incoming, outgoing) => {
+    proxied++
+    let target = null
+    try { target = new URL(incoming.url) } catch {}
+    if (!target || target.origin !== url.origin || incoming.method !== 'GET') {
+      blocked++
+      return incoming.socket.destroy()
+    }
+    const upstream = forward({host:url.hostname.replace(/^\[|\]$/g, ''), port:url.port || 80, method:'GET',
+      path:target.pathname + target.search, headers:incoming.headers}, response => {
+      outgoing.writeHead(response.statusCode, response.rawHeaders)
+      response.pipe(outgoing)
+    })
+    upstream.on('error', () => outgoing.destroy())
+    outgoing.on('close', () => upstream.destroy())
+    upstream.end()
+  }).on('connect', (incoming, socket) => { proxied++; blocked++; socket.destroy() })
+    .on('clientError', (error, socket) => socket.destroy())
+  proxy.listen(0, '127.0.0.1')
+  await once(proxy, 'listening')
+  let context = null
   try {
+    context = await browser.newContext({
+      reducedMotion: keyboard ? 'reduce' : 'no-preference',
+      forcedColors: scenario === 'nocolor' ? 'active' : 'none',
+      serviceWorkers: 'block',
+      proxy: {server:'http://127.0.0.1:' + proxy.address().port, bypass:'<-loopback>'},
+      ...(mobile ? {viewport:{width:360, height:640}, hasTouch:true, isMobile:true} : {})
+    })
     await context.routeWebSocket('**/*', socket => socket.close())
-    await context.route('**/*', async route => {
+    const handle = async route => {
       const request = route.request()
       const target = new URL(request.url())
       if (config.recovery && request.method() === 'GET' &&
           target.href === new URL(config.recovery.endpoint,url).href && target.origin === url.origin)
         return route.fulfill({ json: writes ? config.recovery.committed : config.recovery.empty })
       if (target.href === endpoint.href && request.method() === 'POST') {
+        if (!committing) {
+          blocked++
+          fail(phase + ' wrote before commit')
+          return route.abort()
+        }
         attempts++
-        if (scenario === 'slow' || scenario === 'double')
-          await new Promise(done => setTimeout(done, 900))
+        if (delayed) await new Promise(done => setTimeout(done, delay))
         if (scenario === 'reject') return route.fulfill({ status: 422, json: config.failure ?? {ok:false} })
         writes++
         if (scenario === 'lost') return route.abort('failed')
@@ -94,22 +134,39 @@ export async function audit(browser, config, scenario, output) {
         return route.continue()
       blocked++
       return route.abort()
+    }
+    await context.route('**/*', route => {
+      // A handler can outlive its page. Its counts still have to land before the result is read.
+      const running = handle(route).catch(() => {})
+      inflight.add(running)
+      return running.finally(() => inflight.delete(running))
     })
     const page = await context.newPage()
     page.setDefaultTimeout(timeout)
     await page.goto(url.href)
+    if (!proxied) throw Error('Browser ignored the per-context proxy, so redirects cannot be checked')
     const read = async selector => {
       const element = page.locator(selector)
-      if (await element.count() !== 1) return {text:null, visible:false}
+      const matches = await element.count()
+      if (matches !== 1) {
+        // A blocked navigation leaves no page to read. Name the block, not the missing element.
+        if (blocked) fail(outside())
+        fail('Status selector must match exactly one element, matched ' + matches + ': ' + selector)
+        return {text:null, visible:false}
+      }
       return {text:await element.innerText(), visible:await element.isVisible()}
     }
     const capture = async (label, selector = config.status) => {
       states.push({label, ...await read(selector)})
       if (output) await page.screenshot({path:resolve(output, scenario + '-' + label + '.png')})
     }
-    const holds = (check, arg) => page.waitForFunction(check, arg).then(() => true, () => false)
-    const reaches = (selector, text) =>
-      holds(([s,t]) => document.querySelector(s)?.innerText.trim() === t, [selector,text])
+    const holds = (check, arg, wait = timeout) =>
+      page.waitForFunction(check, arg, {timeout:wait}).then(() => true, () => false)
+    // Same rule as read: exactly one match, never the first of several.
+    const reaches = (selector, text, wait) => holds(([s,t]) => {
+      const found = document.querySelectorAll(s)
+      return found.length === 1 && found[0].innerText.trim() === t
+    }, [selector,text], wait)
     const filled = steps.flatMap(s => Object.entries(s.fill ?? {}))
     const kept = () => holds(pairs => pairs.every(([s,v]) => document.querySelector(s)?.value === v), filled)
     const focused = locator => locator.evaluate(el => document.activeElement === el)
@@ -136,32 +193,39 @@ export async function audit(browser, config, scenario, output) {
         const target = await locator.evaluate(measureTarget, selector)
         targets.push(target)
         if (!target.inViewport || target.covered) {
-          failure = 'Action outside viewport or covered: ' + selector
+          fail('Action outside viewport or covered: ' + selector)
           return false
         }
         await locator.tap()
-      } else if (commit && scenario === 'double') await locator.dblclick({delay:40})
-      else await locator.click()
+      } else if (commit && scenario === 'double') {
+        // The pauses alone can outlast a short timeout, so they are added to it.
+        await locator.dblclick({delay:gap, timeout:timeout + 4 * gap})
+      } else await locator.click()
       return true
     }
     await capture('initial')
     if (scenario === 'nocolor') emulated = await page.evaluate(() => matchMedia('(forced-colors: active)').matches)
     const stepStatus = step => step.status ?? config.status
     for (const [index, step] of steps.entries()) {
+      if (failure) break
+      phase = 'Step ' + (index + 1)
       for (const [selector, value] of Object.entries(step.fill ?? {})) {
         if (keyboard) {
           await tabTo(page.locator(selector), selector)
           await page.keyboard.press('ControlOrMeta+A')
-          await page.keyboard.type(value)
+          // Typing an empty string types nothing, so delete the selection to match fill('').
+          if (value === '') await page.keyboard.press('Backspace')
+          else await page.keyboard.type(value)
         } else await page.locator(selector).fill(value)
       }
       if (!await activate(step.action, false)) break
       const reached = await reaches(stepStatus(step), step.expected)
       await capture('step-' + (index + 1), stepStatus(step))
-      if (!reached) { failure = 'Step ' + (index + 1) + ' did not reach expected status'; break }
+      if (!reached) fail('Step ' + (index + 1) + ' did not reach expected status')
     }
     const last = steps.at(-1)
     if (!failure && scenario === 'back') {
+      phase = 'Back or forward'
       const selector = config.back.status ?? stepStatus(last)
       const prior = config.back.expected ?? steps.at(-2)?.expected
       if (!prior) throw Error('Supply back.expected for a single step')
@@ -174,32 +238,36 @@ export async function audit(browser, config, scenario, output) {
         await capture('forward', selector)
       }
       if (preserved && config.back.values !== false) preserved = await kept()
-      if (!preserved) failure = 'Back and forward did not preserve step or values'
+      if (!preserved) fail('Back and forward did not preserve step or values')
     }
     if (!failure && scenario === 'interrupt') {
+      phase = 'Reload'
       const selector = config.interrupt.status ?? stepStatus(last)
       await page.reload()
       restored = await reaches(selector, config.interrupt.expected ?? last.expected)
       if (restored && config.interrupt.values !== false) restored = await kept()
       await capture('interrupted', selector)
-      if (!restored) failure = 'Reload did not restore step or values'
+      if (!restored) fail('Reload did not restore step or values')
     }
     const expected = config.expected?.[scenario] ?? config.expected?.normal
     if (!expected || (['lost','reject'].includes(scenario) && !config.expected[scenario]))
       throw Error('Supply expected terminal text for normal, reject and lost')
     let terminal = null
+    // Only now may the endpoint be written. The flag goes up before the action so its POST counts.
+    if (!failure) committing = true
     if (!failure && await activate(config.action, true)) {
-      if (['slow','double'].includes(scenario)) await capture('pending')
-      const reached = await reaches(config.status, expected)
+      if (delayed) await capture('pending')
+      // The delayed response cannot arrive inside a timeout shorter than the delay, so wait for both.
+      const reached = await reaches(config.status, expected, timeout + (delayed ? delay : 0))
       await capture('final')
       terminal = states.at(-1)
-      if (!reached) failure = 'Terminal status text not shown'
+      if (!reached) fail('Terminal status text not shown')
       else if (scenario === 'lost' && config.recovery) {
         await page.reload()
         reconciled = await reaches(config.status, config.recovery.expected)
         await capture('reopened')
         reconciled = reconciled && states.at(-1).visible
-        if (!reconciled) failure = 'Reload did not reconcile the unknown outcome'
+        if (!reconciled) fail('Reload did not reconcile the unknown outcome')
       }
     }
     if (page.url().startsWith(url.origin + '/')) {
@@ -208,10 +276,22 @@ export async function audit(browser, config, scenario, output) {
       incomplete = scan.incomplete.length
       scanned = true
     }
+    // Let delayed handlers finish so attempts, writes and blocked describe the whole run.
+    await Promise.all(inflight)
     const pending = states.find(s => s.label === 'pending')
     const undersized = targets.filter(t => t.belowMinimum && !t.spacing)
-    if (!failure && undersized.length) failure = 'Target under 24 by 24 CSS px without spacing: ' + undersized[0].selector
-    let passed = !failure && attempts === 1 && writes === (scenario === 'reject' ? 0 : 1)
+    if (undersized.length) fail('Target under 24 by 24 CSS px without spacing: ' + undersized[0].selector)
+    const due = scenario === 'reject' ? 0 : 1
+    // Every reason for a fail gets a message. Order runs from cause to symptom.
+    if (failure?.startsWith('Blocked ')) failure = outside()
+    if (blocked) fail(outside())
+    if (attempts !== 1) fail('Expected 1 POST to the endpoint, counted ' + attempts)
+    if (writes !== due) fail('Expected ' + due + ' simulated write' + (due === 1 ? '' : 's') + ', counted ' + writes)
+    if (pending && !(pending.visible && pending.text.trim() === config.expected.pending))
+      fail('Pending status text not shown')
+    if (terminal && terminal.text?.trim() !== expected) fail('Terminal status text not shown')
+    if (terminal && !terminal.visible) fail('Terminal status not visible')
+    let passed = !failure && attempts === 1 && writes === due
       && !blocked && reconciled !== false && preserved !== false && restored !== false
       && terminal?.visible === true && terminal.text.trim() === expected
       && (!pending || (pending.visible && pending.text.trim() === config.expected.pending))
@@ -224,7 +304,11 @@ export async function audit(browser, config, scenario, output) {
     }
     if (failure) result.failure = failure
     return {...result, passed, scanned, violations, incomplete}
-  } finally { await context.close() }
+  } finally {
+    await context?.close()
+    proxy.closeAllConnections()
+    proxy.close()
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

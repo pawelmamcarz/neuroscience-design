@@ -17,7 +17,7 @@ Covers an experienced operator keying repeated transactions and posting batches 
 ## Common failures
 
 - **Whole batch resubmitted after partial failure.** Potential critical. Retry sends every row again after some had posted. Duplicate postings, payments or stock movements may follow. Give each row one identity the server deduplicates and target retry at failed rows only.
-- **Bulk change applied to more records than reviewed.** Potential critical. "Select all" covers rows hidden by a filter or on later pages, or the confirmation shows a count without identifying records. The change may land on records the operator never saw. Show the affected records and state the scope before commitment.
+- **Bulk change applied to more records than reviewed.** Potential critical where the action is destructive or hard to reverse, otherwise high. "Select all" covers rows hidden by a filter or on later pages, or the confirmation shows a count without identifying records. The change may land on records the operator never saw. Show the affected records and state the scope before commitment.
 - **Unknown shown as failed, or as done.** Potential critical. A timeout renders "Import failed" or a success toast while rows committed in part. The operator may re-run the batch or skip reconciliation. Show unknown status and reconcile that batch before offering retry.
 - **Rejected rows lose edits.** Potential high. A failed row reverts to stored values, or the grid reloads and clears corrections. Re-keying may add new errors and costly recovery. Keep the operator's values on rejected rows with the reason in text beside each row.
 - **Redesign breaks the operator's rhythm.** Potential high where it blocks trained work, otherwise medium. Columns move, shortcuts change, a wizard replaces a grid, or direct ID entry gives way to a picker. Experienced operators may slow down and pick wrong records. Observe repeated entry first. Preserve shortcuts, stable columns and direct lookup.
@@ -27,7 +27,7 @@ Covers an experienced operator keying repeated transactions and posting batches 
 
 ## Probes
 
-Run on an isolated fixture with synthetic records, a fixture ledger and a second synthetic user. Never use a production tenant, real vendors or an open accounting period. The [runner](../scripts/README.md) covers a single local POST action. Batches need app-specific setup. Give the rest as manual steps and mark unexecuted probes.
+Run on an isolated fixture with synthetic records, a fixture ledger and a second synthetic user. Never use a production tenant, real vendors or an open accounting period. The [runner](../scripts/README.md) covers one local POST with optional steps before it, Back and reload checks, a narrow touch viewport and forced colors. Steps may send only same-origin GETs. Batches need app-specific setup. Give the rest as manual steps and mark unexecuted probes.
 
 1. Have an experienced operator key a fixed set of synthetic transactions on the current screen. Record keystrokes or steps per transaction, wrong records, corrections and time per correct transaction. Use this as the baseline for any change.
 2. Enter codes directly, including a near-duplicate code and a partial code. Record what is shown as resolved and count wrong records accepted.

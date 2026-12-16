@@ -10,7 +10,7 @@ Covers work that continues without a connection and reaches the server later: lo
 | The server cannot be reached. A stored copy is on screen. | The stored copy, labeled with when it was last confirmed. Actions that need the server say so before they are tried. | A blocked server with the network still up gives the same state as airplane mode. No stored value is presented as current. |
 | A change is stored on this device and queued. Nothing is sent. | **Saved on this device. Not synced yet** on the changed item, plus a count of waiting changes. No cue shared with synced items. | The queue survives app kill, reload and restart. The fixture server holds zero writes. The count equals the queue length. |
 | Queued changes are being sent. Some answers are still missing. | A stable label such as **Syncing 3 changes…**. A count of confirmed items only if the server confirmed each one. | Each change is sent once under its own identity. Editing stays possible. The start and end are announced, not every item. |
-| The response for one change was lost. Its outcome is unknown. | That item marked **Sync status unknown**, with a control that checks it. Other items keep their own state. | A check or automatic retry reuses the same change identity. The fixture ledger holds one effect or none, never two. |
+| The response for one change was lost. Its outcome is unknown. | That item marked **Sync status unknown**, with a control that checks it. No retry offered to the person yet. Other items keep their own state. | A status check reuses the same change identity. An automatic replay runs only under that identity with server deduplication, and counts as the reconciliation. The fixture ledger holds one effect or none, never two. |
 | The server rejected a change: validation, permission, or the record was deleted elsewhere. | The item marked not synced, the reason in text, and the local version kept with edit and discard. | The rejected change stays readable and editable. Later independent changes still sync. Nothing is dropped silently. |
 | The same record changed on another device since this copy was read. | Both versions, with which fields differ and when and where each was made. A choice to keep one, keep both or merge. | Neither version is overwritten before the choice. Cancel leaves both intact. The outcome matches the choice on both fixture devices. |
 | Sync ended with a mix: some changes committed, some rejected, some unknown. | Three groups with counts and a link to each item. No single **Synced** or **Sync failed** for the whole run. | The three counts equal the fixture ledger and the server's rejections. No committed change is offered for retry. |
@@ -30,7 +30,7 @@ Covers work that continues without a connection and reaches the server later: lo
 
 ## Probes
 
-Run on an isolated fixture with synthetic records, two synthetic devices or sessions on one account, a controllable network and a fixture ledger on the server. Never queue or replay changes against real records. The [runner](../scripts/README.md) covers a single local POST action, not queues, stored copies or reconnect. Give the rest as manual steps and mark unexecuted probes.
+Run on an isolated fixture with synthetic records, two synthetic devices or sessions on one account, a controllable network and a fixture ledger on the server. Never queue or replay changes against real records. The [runner](../scripts/README.md) covers one local POST with optional steps before it, Back and reload checks, a narrow touch viewport and forced colors. Steps may send only same-origin GETs. It does not cover queues, stored copies or reconnect. Give the rest as manual steps and mark unexecuted probes.
 
 1. Normal online edit. Record requests sent, ledger effects, the status text and the sync time shown.
 2. Go offline, make three changes, kill and reopen the app. Record the queue count, the labels on each item and the server ledger.
@@ -49,9 +49,9 @@ Run on an isolated fixture with synthetic records, two synthetic devices or sess
 
 - Given the server is unreachable while the device still reports a network, when the person opens a stored copy and saves a change, then the content shows its last confirmed sync time, the item reads in text as saved on this device and not synced, no synced cue appears, and the fixture server holds zero writes.
 - Given three queued changes, when the app is killed, reopened and reconnected, then each change is sent under its original identity and the fixture ledger holds exactly three effects.
-- Given a committed change whose response was lost, when sync runs again, then the item shows neither synced nor failed until a check resolves it, it resolves to synced for the same change, and the ledger effect count stays at one.
+- Given a committed change whose response was lost, when sync runs again as a status read or a deduplicated replay under the same change identity, then the item shows neither synced nor failed until that exchange resolves it, it resolves to synced for the same change, and the ledger effect count stays at one.
 - Given a queue with one rejected change, when sync ends, then committed, rejected and unknown items are listed separately with counts, the rejected change keeps its content, and independent later changes are committed.
-- Given one record edited on two devices, when the second device syncs, then both versions are shown with their differences, neither is overwritten before a choice, and the server matches the choice afterwards.
+- Given the same field of one record edited on two devices, when the second device syncs, then both versions are shown with their differences, neither is overwritten before a choice, and the server matches the choice afterwards.
 - Given unsynced changes, when the person signs out or clears local data, then the screen states how many changes would be lost before anything is removed, and cancelling keeps the queue intact.
 
 ## Limits and counterexamples

@@ -1,6 +1,6 @@
 # Search and filtering
 
-Covers finding one item or a set in a collection: typing a query, suggestions, results, zero results, filters and sort, stale or partial results, slow or failed search, and returning from an opened result. Load [data tables](data-tables.md) for row selection, inline edits and bulk actions on results, [empty and error states](empty-and-error-states.md) for empty, denied and failed views with no query, and [AI interfaces](ai-interfaces.md) for generated answers above results.
+Covers finding one item or a set in a collection: typing a query, suggestions, results, zero results, filters and sort, stale or partial results, slow or failed search, and returning from an opened result. Load [data tables](data-tables.md) for row selection, inline edits and bulk actions on results, [empty and error states](empty-and-error-states.md) for empty, denied and failed views with no query, and [AI interfaces](ai-interfaces.md) for correcting and applying generated output.
 
 ## States to design
 
@@ -13,6 +13,7 @@ Covers finding one item or a set in a collection: typing a query, suggestions, r
 | The system changed the request: corrected spelling, dropped a term, broadened a match or ignored a filter. | What was searched instead, in text, with a control that runs the original request. | The stated request equals the one the fixture received. The original request is one action away and is not corrected again. |
 | The response is partial: one source failed or timed out, the index is behind, or results stop at a cap. | Results marked incomplete, which part is missing, the index age where known, and a retry for the missing part. No **No results** text. | A seeded record in the failed source is reported as not searched, not as absent. The count is not shown as a total. |
 | The search failed or the response was lost. The system cannot tell whether matches exist. | **Search did not complete**, with query and filters intact and a retry. No zero-result text, no rows from an earlier request shown as current. | Query, filters and sort survive. Retry repeats the same read and writes nothing. The failed, zero and still-loading texts all differ. |
+| A generated answer is shown above the results. It is model output, not a match. | The answer labeled as generated, with the results it draws on linked, or a plain statement that it has none. The result list and its count stay below. | Each linked source opens a record in the fixture collection. No answer is shown as complete over partial or failed results. Zero matches still shows the zero-result text. |
 | The person opened a result and came back: Back, reload, restored tab or shared link. | The same query, filters, sort and page or scroll position, with the opened result identifiable. A note when the result set changed meanwhile. | Back and reload restore the view from the address or stored state. Focus returns to the opened result or the list, not the top of the page. |
 
 ## Common failures
@@ -28,7 +29,7 @@ Covers finding one item or a set in a collection: typing a query, suggestions, r
 
 ## Probes
 
-Run on an isolated fixture with a synthetic collection, known match counts per query and filter, a controllable delay per request and a source that can be made to fail. The [runner](../scripts/README.md) covers a single local POST action, not typing, suggestions or result lists. Give the rest as manual steps and mark unexecuted probes.
+Run on an isolated fixture with a synthetic collection, known match counts per query and filter, a controllable delay per request and a source that can be made to fail. The [runner](../scripts/README.md) covers one local POST with optional steps before it, Back and reload checks, a narrow touch viewport and forced colors. Steps may send only same-origin GETs. It does not cover suggestions or result lists. Give the rest as manual steps and mark unexecuted probes.
 
 1. Known-item search. Ask the person to find a seeded record. Record queries tried, reformulations, wrong results opened and whether the record was found.
 2. Type a query, highlight nothing and press Enter. Then choose a suggestion by arrow key, and by pointer. Record the request the fixture receives each time.
@@ -71,4 +72,4 @@ Run on an isolated fixture with a synthetic collection, known match counts per q
 - [Deceptive patterns](../references/deceptive-patterns.md) for paid results styled as organic results.
 - [Instrumentation](../references/instrumentation.md) for reformulations, zero-result and failed-search counts with a stated denominator, without logging query text.
 - [Evidence guide](../references/scientific-sources.md) for source types and transfer limits.
-- Sibling playbooks: [data tables](data-tables.md) for selection and bulk actions on results, [empty and error states](empty-and-error-states.md) for empty, denied and failed views with no query, [AI interfaces](ai-interfaces.md) for generated answers above results, [dashboards](dashboards.md) for refreshing views, [offline and sync](offline-and-sync.md) for stale local copies and sync status, [voice and conversational](voice-and-conversational.md) for spoken queries, [mobile](mobile.md) for on-screen keyboards and touch reach.
+- Sibling playbooks: [data tables](data-tables.md) for selection and bulk actions on results, [empty and error states](empty-and-error-states.md) for empty, denied and failed views with no query, [AI interfaces](ai-interfaces.md) for correcting and applying generated output, [dashboards](dashboards.md) for refreshing views, [offline and sync](offline-and-sync.md) for stale local copies and sync status, [voice and conversational](voice-and-conversational.md) for spoken queries, [mobile](mobile.md) for on-screen keyboards and touch reach.

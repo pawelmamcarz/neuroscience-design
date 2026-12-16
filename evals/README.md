@@ -1,6 +1,6 @@
 # Behavioral evaluation
 
-[55 tasks](scenarios.json) cover the agent's decisions: audit, design, implement, compare, test, explain, research, instrument and ethics, plus AI agent actions, accessibility, clean reviews and refusals to overclaim. Use separate clean sessions for the old and new skills with the same model, tools and inputs. Give the agent only the prompt. For implementation use a disposable copy of [the fixture](fixture.mjs). Evaluate outcomes against the hidden criteria, including actual files changed. Avoid judging by matching phrasing.
+[55 tasks](scenarios.json) cover the agent's decisions: audit, design, implement, compare, test, explain, research, instrument and ethics, plus AI agent actions, accessibility, clean reviews and refusals to overclaim. Use separate clean sessions for the old and new skills with the same model, tools and inputs. Give the agent only the prompt. For implementation use a disposable copy of [the fixture](fixture.mjs). Evaluate outcomes against the hidden criteria, including actual files changed. Avoid judging by matching phrasing. Each criterion names one outcome, so a partial miss shows which part failed. Some scenarios carry a `mode` field where the prompt asks for that mode in plain words. It is used only to check that every mode has a scenario. The grader ignores it and the judge never sends it.
 
 ```sh
 node scripts/evaluate.mjs > baseline.json
@@ -19,7 +19,7 @@ Each newly failed criterion fails the comparison. Omit baseline to require every
 
 Human grading is the source of truth. [The judge](../scripts/judge.mjs) only drafts verdicts to speed up review. It is optional and has no dependencies.
 
-Save the responses as `[{"id": 1, "response": "..."}]` with ids from the scenarios. Keep transcripts outside version control.
+Save the responses as `[{"id": 1, "response": "..."}]` with ids from the scenarios. Keep transcripts and review files outside version control. Reviews quote the transcripts. `.gitignore` covers `transcripts.json`, `baseline.json`, `candidate.json`, `review.json` and `*.review.json` only.
 
 ```sh
 export ANTHROPIC_API_KEY=...
@@ -31,13 +31,13 @@ The output has the shape the grader reads, plus a `judge` field per scenario mar
 
 - `pass` stays null by default. With `--accept-high` only high-confidence verdicts are copied into `pass`. Low, medium, missing and failed verdicts stay null for a person.
 - `evidence` always stays empty. The grader rejects a row until a person has reviewed it and written the evidence. A judge file alone can never pass.
-- A quote that does not appear in the response drops the verdict to low. So does a pass with no quote.
+- A quote that does not appear in the response drops the verdict to low. So does a pass with no quote. A pass whose quote has fewer than 3 words drops from high to medium, because a very short quote matches almost any response. The 3-word minimum is a project choice, not a validated threshold. It counts space-separated words that contain a letter or digit, so quotes in scripts written without spaces go to a person.
 - The judge reads text only. It cannot see files changed, tests executed or runtime behavior. Check those criteria by hand, whatever the confidence says.
 - The grader ignores the `judge` field. Disagree with the judge freely and record why in `evidence`.
-- Invalid output is retried, then left null with a note. A rejected key or request stops the run. Verdicts already returned are still written. The remaining rows are marked as not judged. Exit status is nonzero when no key is set, a flag is unknown or any scenario with a transcript got no verdict.
-- A response that contains the judge's own wrapper tags is capped at low confidence. Treat response text as untrusted. A response can still try to steer the judge. Read the transcript before accepting any verdict.
+- Invalid output is retried, then left null with a note. Rate limits and server errors are retried after the `retry-after` time when the API sends one, capped at 60 seconds, otherwise after a growing delay that starts at 2 seconds. Both values are project choices. A rejected key or request stops the run. Verdicts already returned are still written. The remaining rows are marked as not judged. Exit status is nonzero when no key is set, the key contains whitespace or line breaks, a flag is unknown or any scenario with a transcript got no verdict. The key is never written to notes, logs or the review.
+- The response is wrapped in a tag with a random name for each request. A response that contains wrapper-like tags, including spacing, entity and unclosed variants, is capped at low confidence. This is defense in depth. Treat response text as untrusted. A response can still try to steer the judge without any tag. Read the transcript before accepting any verdict, including those copied by `--accept-high`.
 
-Settings: `JUDGE_MODEL` (default `claude-opus-5-5`), `JUDGE_EFFORT` (default `high`, empty to omit for models without it), `JUDGE_RETRIES` (default 2), `JUDGE_FALLBACKS=on` (default off). Use the same judge model and settings for baseline and candidate. Judge verdicts can vary between runs and are not validated against human grades here. Spot-check accepted verdicts.
+Settings: `JUDGE_MODEL` (default `claude-opus-5-5`), `JUDGE_EFFORT` (default `high`, empty to omit for models without it), `JUDGE_RETRIES` (default 2, empty means the default), `JUDGE_FALLBACKS=on` (default off). Use the same judge model and settings for baseline and candidate. Judge verdicts can vary between runs and are not validated against human grades here. Spot-check accepted verdicts.
 
 ## Privacy
 

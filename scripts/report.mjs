@@ -61,7 +61,8 @@ ${results.map(r => '<tr><td><a href="#' + escape(encodeURIComponent(r.scenario))
   + count(r.blocked) + '</td><td>' + escape(axe(r)) + '</td></tr>').join('\n')}</table>
 ${results.map(r => '<section id="' + escape(encodeURIComponent(r.scenario)) + '"><h2>' + escape(r.scenario) + ': '
   + verdict(r).toUpperCase() + '</h2>' + detail(r, files) + '</section>').join('\n')}
-<section><h2>Limits</h2><p>Requests are intercepted POSTs. Writes are simulated. Untested means not exercised, not passed.
+<section><h2>Limits</h2><p>Requests are intercepted POSTs. Writes are simulated. Blocked counts requests outside the allowed set,
+including redirect hops to another origin and endpoint POSTs before the commit action. Untested means not exercised, not passed.
 Automated checks cannot establish accessibility. Review incomplete axe checks, focus order and pointer targets manually.
 The runner is a test harness, not a network sandbox. Screenshots and text may contain visible data. Redact before sharing.</p></section>
 </main></html>

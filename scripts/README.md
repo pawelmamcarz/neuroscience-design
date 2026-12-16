@@ -19,7 +19,7 @@ Stop the fixture with Ctrl+C. Look under `artifacts/<timestamp>/` for screenshot
 
 ## Adapt to a single local POST action
 
-Copy [flow.json](../evals/flow.json) and run `npm run audit -- path/to/flow.json`. Use a disposable HTTP loopback page with an immediately available action and a persistent status element. Use unique CSS selectors in the main document. Configure the exact endpoint including query, expected visible status text and optional success and failure JSON bodies. The rejection response uses HTTP 422. For a status lookup on reload provide recovery with its own GET endpoint, response bodies and expected text. Omit recovery to skip this check. A null reconciled field means untested. Optional `timeout` sets the wait per check in ms. The default is 5000.
+Copy [flow.json](../evals/flow.json) and run `npm run audit -- path/to/flow.json`. Use a disposable HTTP loopback page with an immediately available action and a persistent status element. Use unique CSS selectors in the main document. A status selector must match exactly one element. Any other count fails the scenario and the reason names the selector. Configure the exact endpoint including query, expected visible status text and optional success and failure JSON bodies. The rejection response uses HTTP 422. For a status lookup on reload provide recovery with its own GET endpoint, response bodies and expected text. Omit recovery to skip this check. A null reconciled field means untested. Optional `timeout` sets the wait per check in ms. Use an integer from 100 to 30000. The default is 5000. The slow and double scenarios add their 900 ms response delay to the wait for the terminal text, so a timeout below the delay still works. The double click adds its own pauses to the wait for that action.
 
 ## Add steps before the commit
 
@@ -29,7 +29,7 @@ Copy [flow-multistep.json](../evals/flow-multistep.json) for a flow that needs i
 npm run audit -- evals/flow-multistep.json
 ```
 
-`steps` is an optional array that runs in order before the final action. Each step has `action` (selector to activate), `expected` (exact status text after it), optional `fill` (selector to string value, text inputs and textareas only) and optional `status` (selector to read, default the top-level status). A step that misses its expected text fails the scenario before any write. Steps may load same-origin pages with GET. Any other request from a step is blocked and fails the scenario.
+`steps` is an optional array that runs in order before the final action. Each step has `action` (selector to activate), `expected` (exact status text after it), optional `fill` (selector to string value, text inputs and textareas only) and optional `status` (selector to read, default the top-level status). A step that misses its expected text fails the scenario and the commit action is not activated. Steps may load same-origin pages with GET. Any other request from a step is blocked and fails the scenario. That includes a POST to the endpoint before the commit action: it is aborted, counted as blocked, not counted as a request or write, and reported as `Step N wrote before commit`. An empty `fill` value clears the field in every scenario.
 
 Declare what the flow promises. Undeclared checks report untested, never passed.
 
@@ -38,12 +38,12 @@ Declare what the flow promises. Undeclared checks report untested, never passed.
 
 ## Scenarios
 
-Every scenario runs the steps, activates the action once and checks the exact terminal text. A pass needs one intercepted POST, one simulated write (none for reject), no blocked request and a visible status.
+Every scenario runs the steps, activates the action once and checks the exact terminal text. A pass needs one intercepted POST, one simulated write (none for reject), no blocked request and a visible status. A failed scenario carries a `failure` reason. The first cause found is kept. The CLI records `error` instead when a scenario throws.
 
 | Scenario | Condition | Extra evidence |
 | --- | --- | --- |
 | normal | Immediate success. | |
-| slow | Response delayed 900 ms. The delay is a fixture parameter. | Pending text. |
+| slow | Response delayed 900 ms. The delay is a runner parameter. | Pending text. |
 | reject | HTTP 422. | No write. |
 | lost | Write committed, response dropped. | `reconciled` after reload when recovery is set, else null. |
 | double | Rapid double click with the delay. | Pending text, one POST. |
@@ -61,7 +61,7 @@ The runner scans the final page in each exercised scenario with axe, after reloa
 
 ## Read the report
 
-Each audit writes report.html beside report.json. It is static and self-contained: escaped content, no scripts, no external resources, relative links to the screenshots. It lists pass, fail or untested per scenario, request and write counts, axe violations and captured states. Rebuild it from an existing run.
+Each audit writes report.html beside report.json. It is static and self-contained: escaped content, no scripts, no external resources, relative links to the screenshots. It lists pass, fail or untested per scenario, the failure reason, request, write and blocked counts, axe violations and captured states. Rebuild it from an existing run.
 
 ```sh
 node scripts/report.mjs artifacts/<timestamp>/report.json
@@ -71,7 +71,7 @@ The report copies visible page text. Keep the folder together and redact before 
 
 ## Limits
 
-Use an isolated fixture with no side effects. Only HTTP loopback pages and a same-origin endpoint are accepted. Same-origin GET requests can reach the local server. Other HTTP requests are blocked unless mocked. This is a test harness, not a network sandbox. It cannot prove backend idempotency, exact screen reader output, physical reach or real perception. Automated checks cannot establish accessibility. For several writes or branching workflows use app-specific setup and assertions in a dedicated test. Verify the record identity in a test ledger.
+Use an isolated fixture with no side effects. Only HTTP loopback pages and a same-origin endpoint are accepted. Same-origin GET requests can reach the local server. They pass through a loopback proxy that the runner starts per scenario and that forwards only same-origin GETs. A redirect hop to another origin is dropped there, never reaches its target and counts as blocked. Same-origin redirects are followed. A configured URL that redirects off-origin ends the scenario with an error. Other HTTP requests are blocked unless mocked. WebSockets are closed. The scenario stops with an error if the browser ignores the per-context proxy. This is a test harness, not a network sandbox. It cannot prove backend idempotency, exact screen reader output, physical reach or real perception. Automated checks cannot establish accessibility. For several writes or branching workflows use app-specific setup and assertions in a dedicated test. Verify the record identity in a test ledger.
 
 ## Score a review
 

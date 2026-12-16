@@ -27,7 +27,7 @@ Covers entering, validating, correcting and submitting one record, from first fi
 
 ## Probes
 
-Run on an isolated fixture with synthetic records and a fixture ledger. The [runner](../scripts/README.md) covers a single local POST action. Multi-step forms need app-specific setup. Give the rest as manual steps and mark unexecuted probes.
+Run on an isolated fixture with synthetic records and a fixture ledger. The [runner](../scripts/README.md) covers one local POST with optional steps before it, Back and reload checks, a narrow touch viewport and forced colors. Steps may send only same-origin GETs. Branching, several writes, server-saved drafts or server validation per step need app-specific setup. Give the rest as manual steps and mark unexecuted probes.
 
 1. Complete the form with valid data. Record the values entered, the review values and the stored record. Count mismatched fields and values asked more than once.
 2. Enter one invalid value among valid ones and submit. Count fields that lost their value. Record where focus lands and whether the summary link reaches the field.

@@ -31,7 +31,7 @@ Covers what a view shows when its content is absent, still loading or could not 
 
 ## Probes
 
-Run on an isolated fixture with a synthetic collection that can be empty, seeded, delayed, denied by role, failed whole or failed in one section. The [runner](../scripts/README.md) covers a single local POST action, not reads, lists or offline behavior. Give the rest as manual steps and mark unexecuted probes.
+Run on an isolated fixture with a synthetic collection that can be empty, seeded, delayed, denied by role, failed whole or failed in one section. The [runner](../scripts/README.md) covers one local POST with optional steps before it, Back and reload checks, a narrow touch viewport and forced colors. Steps may send only same-origin GETs. It does not cover reads, lists or offline behavior. Give the rest as manual steps and mark unexecuted probes.
 
 1. Seeded load. Record the loading text, the terminal content and whether any count appeared before the response.
 2. True empty, never used. Record the exact text, the offered action and whether that action completes for this role.
@@ -51,7 +51,7 @@ Run on an isolated fixture with a synthetic collection that can be empty, seeded
 
 - Given a true empty collection, a failed read and a still-loading read on the fixture, when each renders, then the three texts differ, and only the true empty states that nothing exists.
 - Given a read that fails, or stalls past the fixture-chosen limit, when the failure returns or the limit passes, then no skeleton or spinner remains, the screen shows the failed text with a retry control, and filters and scroll position equal their values before the load.
-- Given a denied role and an empty collection, when each renders, then the texts differ, the denied state offers no create control and no retry, and it names who grants access or how to ask.
+- Given a denied role and an empty collection, when each renders, then the texts differ, the denied state offers no create control and no retry, and it names who grants access or how to ask. Where the permission owner agreed a not-found response instead, that text names no grantor and still differs from the failed-load text.
 - Given loaded content and a refresh that fails, when the failure renders, then the earlier content is still readable, is marked with its load time, and the failure is reported in a status region present in the accessibility tree.
 - Given one failed section of several, when the page renders, then the failed section is named in place with its own retry, every total that depends on it is marked incomplete, and retry sends a request for that section only.
 - Given a committed write whose response was lost, when the error state renders, then it shows unknown status with a status check, offers no retry until that attempt resolves, and the fixture ledger holds exactly one effect.

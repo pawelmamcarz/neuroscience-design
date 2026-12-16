@@ -29,7 +29,7 @@ Covers messages the product starts on its own: in-app notices and inbox, push an
 
 ## Probes
 
-Run on an isolated fixture with synthetic recipients, a fixture outbox that captures in-app, push and email messages, a fixture ledger for notification actions, a fixture clock and no live provider. Never send to real addresses or device tokens. The [runner](../scripts/README.md) covers a single local POST action. Give the rest as manual steps and mark unexecuted probes.
+Run on an isolated fixture with synthetic recipients, a fixture outbox that captures in-app, push and email messages, a fixture ledger for notification actions, a fixture clock and no live provider. Never send to real addresses or device tokens. The [runner](../scripts/README.md) covers one local POST with optional steps before it, Back and reload checks, a narrow touch viewport and forced colors. Steps may send only same-origin GETs. Give the rest as manual steps and mark unexecuted probes.
 
 1. Fire one event of each priority. Record channel, wording, sound, badge and whether action-required and FYI can be told apart as text.
 2. Fire a burst for one object and for several. Record grouping, the count against the fixture event count, and where the action-required item sits.

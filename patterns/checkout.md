@@ -27,7 +27,7 @@ Covers the path from reviewing an order to a verified receipt for one consequent
 
 ## Probes
 
-Run on an isolated fixture with synthetic cards, a fixture ledger and no live processor. The [runner](../scripts/README.md) covers a single local POST action. Give the rest as manual steps and mark unexecuted probes.
+Run on an isolated fixture with synthetic cards, a fixture ledger and no live processor. The [runner](../scripts/README.md) covers one local POST with optional steps before it, Back and reload checks, a narrow touch viewport and forced colors. Steps may send only same-origin GETs. Give the rest as manual steps and mark unexecuted probes.
 
 1. Normal payment. Record requests sent, ledger effects and the exact terminal text.
 2. Second tap and Enter during pending. Count requests and ledger effects.

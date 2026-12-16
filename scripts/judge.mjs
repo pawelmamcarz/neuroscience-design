@@ -67,9 +67,10 @@ const NO_TRANSCRIPT = 'No transcript'
 const STOPPED = 'Not judged. Run stopped: '
 export const TIMEOUT_MS = 600000
 // A response that contains wrapper-like tags may be trying to close the data block and pose as instructions.
-// Matches spacing, attribute, suffix and HTML-entity variants. Defense in depth only: it cannot catch
-// an injection that uses no tag, so accepted verdicts still need a human.
-export const DELIMITER = /(?:<|&lt;)\s*\/?\s*(?:task_prompt|criteria|response)\b[^<>]*?(?:>|&gt;)/i
+// Matches spacing, attribute, suffix, HTML-entity, full-width and unclosed variants. Defense in depth only:
+// it cannot catch an injection that uses no tag, so accepted verdicts still need a human.
+const OPEN = '(?:<|＜|&lt;|&#0*60;|&#x0*3c;)', CLOSE = '(?:>|＞|&gt;|&#0*62;|&#x0*3e;)', NAMES = '(?:task_prompt|criteria|response)\\b'
+export const DELIMITER = RegExp(`${OPEN}\\s*\\/?\\s*${NAMES}[^<>]*?${CLOSE}|${OPEN}\\/?${NAMES}`, 'i')
 // Project choice, not a validated threshold: a passing quote shorter than this cannot stay high confidence.
 export const MIN_QUOTE_WORDS = 3
 // Retry waits. Project choices. A retry-after header overrides the backoff, up to the cap.
@@ -101,7 +102,8 @@ export function parseVerdicts(text, scenario, response) {
     if (quote_verified === false) confidence = 'low' // not a verbatim quote
     if (v.pass && !quote) confidence = 'low' // a pass needs quoted support
     // A quote of a word or two matches almost any response. It cannot settle a pass on its own.
-    else if (v.pass && confidence === 'high' && quote.split(' ').length < MIN_QUOTE_WORDS) confidence = 'medium'
+    // Only tokens with a letter or digit count, so punctuation cannot pad a quote.
+    else if (v.pass && confidence === 'high' && quote.split(' ').filter(w => /[\p{L}\p{N}]/u.test(w)).length < MIN_QUOTE_WORDS) confidence = 'medium'
     out[i] = { pass: v.pass, confidence, evidence: v.evidence.trim(), quote_verified, reason: v.reason.trim() }
   }
   return out

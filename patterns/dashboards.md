@@ -27,7 +27,7 @@ Covers an operator finding a target exception among routine rows on a refreshing
 
 ## Probes
 
-Run on an isolated fixture with synthetic rows, a controllable feed, labeled true exceptions and a fixture ledger for row actions. The [runner](../scripts/README.md) covers a single local POST action, so it can check one row action. Give the rest as manual steps and mark unexecuted probes.
+Run on an isolated fixture with synthetic rows, a controllable feed, labeled true exceptions and a fixture ledger for row actions. The [runner](../scripts/README.md) covers one local POST with optional steps before it, Back and reload checks, a narrow touch viewport and forced colors. Steps may send only same-origin GETs. It can check one row action. Give the rest as manual steps and mark unexecuted probes.
 
 1. Search. Ask the operator to find the target exception among routine rows. Record time to find, misses and wrong selections. Repeat with the target in another position.
 2. Injected change. While the operator reads another row, change a value on the fixture. Afterwards ask which item changed and how. Record hits, misses and false reports with denominators.

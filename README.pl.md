@@ -2,7 +2,7 @@
 
 **Checkout przeszedł wszystkie testy. Dlaczego klient kliknął „Zapłać” dwa razy?**
 
-Prześledź zadanie od pierwszego kliknięcia do potwierdzonego wyniku. Neuroscience Design 2.1 daje agentom kodującym 27 heurystyk projektowych opartych na badaniach, 16 playbooków produktowych, przykładowe przeglądy i opcjonalne testy w przeglądarce.
+Prześledź zadanie od pierwszego kliknięcia do potwierdzonego wyniku. Neuroscience Design 2.1 daje agentom kodującym 27 heurystyk projektowych inspirowanych badaniami, 16 playbooków produktowych, przykładowe przeglądy i opcjonalne testy w przeglądarce.
 
 [Przeczytaj skill](SKILL.md) · [English](README.md) · [Wypróbuj przegląd](#wypróbuj-przegląd) · [Zobacz przykład](#jeden-przycisk-trzy-stany)
 
@@ -16,7 +16,7 @@ Kupujący klika **Zapłać 42 zł**. Przycisk szarzeje. Trzy sekundy później z
 | --- | --- | --- |
 | Żądanie zostało wysłane | **Wysyłanie płatności…** z widocznym komunikatem o stanie | Drugie kliknięcie nie wysyła drugiego żądania. Technologia asystująca ogłasza zmianę. |
 | Odpowiedź zaginęła | **Stan płatności nieznany.** · Sprawdź stan | Ponowne otwarcie aplikacji odzyskuje tę samą próbę płatności. Wibracja sukcesu jeszcze się nie odtwarza. |
-| Serwer potwierdza płatność | **Zapłacono 42 zł** · Zobacz potwierdzenie | Kwota i potwierdzenie zgadzają się z transakcją. Potwierdzenie jest zrozumiałe przy wyłączonym dźwięku i wibracjach. |
+| Serwer potwierdza płatność | **Zapłacono 42 zł** · Zobacz paragon | Kwota i paragon zgadzają się z transakcją. Potwierdzenie zapłaty jest zrozumiałe przy wyłączonym dźwięku i wibracjach. |
 
 Krótszy spinner nadal zostawiłby kupującego w niepewności. Decyzja projektowa dotyczy tego, które fakty interfejs może obiecać na każdym kroku.
 

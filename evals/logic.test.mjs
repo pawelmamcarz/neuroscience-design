@@ -15,8 +15,11 @@ test('scores only observed checks and preserves critical issues', () => {
   assert.throws(()=>score({critical:[],load:[true,null]}))
 })
 
+// The number the READMEs quote. Change all of them together.
+const SCENARIO_COUNT = 55
+
 test('incomplete reviews cannot pass and failures identify the criterion', () => {
-  assert.ok(scenarios.length >= 40)
+  assert.equal(scenarios.length, SCENARIO_COUNT)
   assert.equal(new Set(scenarios.map(s=>s.id)).size,scenarios.length)
   assert.throws(()=>grade([]))
   const rows = scenarios.map(s=>({id:s.id,pass:s.criteria.map(()=>true),evidence:'test fixture'}))
@@ -24,18 +27,39 @@ test('incomplete reviews cannot pass and failures identify the criterion', () =>
   assert.deepEqual(grade(rows).failures,[{id:1,criterion:scenarios[0].criteria[0]}])
 })
 
-test('scenarios are well formed and cover every mode', () => {
+test('scenarios are well formed and cover every mode', async () => {
+  const { readFile, readdir } = await import('node:fs/promises')
+  const root = new URL('../', import.meta.url)
+  const modes = (await readdir(new URL('commands/', root))).map(f => f.replace(/\.md$/, '')).sort()
+  assert.equal(modes.length, 9)
   scenarios.forEach((s,i) => {
     assert.equal(s.id, i+1)
-    assert.deepEqual(Object.keys(s), ['id','prompt','criteria'])
+    // mode is optional: set only where the prompt asks for that mode in plain words.
+    assert.deepEqual(Object.keys(s).filter(k => k !== 'mode'), ['id','prompt','criteria'])
+    if ('mode' in s) assert.ok(modes.includes(s.mode), 'Unknown mode in scenario ' + s.id)
     assert.ok(typeof s.prompt === 'string' && s.prompt.trim())
     assert.ok(Array.isArray(s.criteria) && s.criteria.length >= 2)
     assert.ok(s.criteria.every(c => typeof c === 'string' && c.trim()))
     assert.equal(new Set(s.criteria).size, s.criteria.length)
   })
-  const prompts = scenarios.map(s=>s.prompt).join('\n')
-  for (const mode of [/audit/i,/design/i,/implement/i,/compare/i,/test/i,/explain/i,/research/i,/instrument/i,/ethics/i])
-    assert.match(prompts, mode)
+  // Coverage comes from the explicit field. A mode name appearing as an incidental word does not count.
+  for (const mode of modes) assert.ok(scenarios.some(s => s.mode === mode), 'No scenario for mode ' + mode)
+  const covers = list => modes.every(mode => list.some(s => s.mode === mode))
+  assert.ok(!covers(scenarios.filter(s => s.mode !== 'design')))
+  assert.ok(!covers(scenarios.filter(s => s.mode !== 'test')))
+  // The stated count stays true in every document that quotes it.
+  assert.equal(scenarios.length, SCENARIO_COUNT)
+  for (const [doc, pattern] of [['README.md', /\[(\d+) human-graded scenarios\]/], ['README.pl.md', /\[(\d+) scenariuszach/], ['evals/README.md', /\[(\d+) tasks\]/]])
+    assert.equal(Number((await readFile(new URL(doc, root), 'utf8')).match(pattern)?.[1]), SCENARIO_COUNT, doc)
+  // One outcome per criterion, so a partial miss shows which part failed.
+  const skill = await readFile(new URL('SKILL.md', root), 'utf8')
+  const explain = scenarios.find(s => s.id === 27).criteria
+  assert.equal(explain.length, 4)
+  assert.ok(scenarios.every(s => s.criteria.every(c => !/a mechanism, a counterexample and a measurable prediction/i.test(c) && !skill.includes(c))))
+  const rows = scenarios.map(s=>({id:s.id,pass:s.criteria.map(()=>true),evidence:'test fixture'}))
+  rows[26].pass[1] = false
+  assert.deepEqual(grade(rows).failures, [{id:27, criterion:explain[1]}])
+  assert.equal(scenarios.find(s => s.id === 26).criteria.length, 4)
 })
 
 test('grading tolerates preliminary judge fields but never reads them', () => {

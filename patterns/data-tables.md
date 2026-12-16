@@ -28,7 +28,7 @@ Covers selecting rows in a paged, sortable, filterable table, editing cells in p
 
 ## Probes
 
-Run on an isolated fixture with synthetic rows spread over several pages, a fixture ledger and a second synthetic user. Never run a bulk action or deletion on real records. The [runner](../scripts/README.md) covers a single local POST action. Selection, inline edit and bulk results need app-specific setup. Give the rest as manual steps and mark unexecuted probes.
+Run on an isolated fixture with synthetic rows spread over several pages, a fixture ledger and a second synthetic user. Never run a bulk action or deletion on real records. The [runner](../scripts/README.md) covers one local POST with optional steps before it, Back and reload checks, a narrow touch viewport and forced colors. Steps may send only same-origin GETs. Selection, inline edit and bulk results need app-specific setup. Give the rest as manual steps and mark unexecuted probes.
 
 1. Use the header checkbox on a filtered, paged table. Open a bulk action. Compare the stated count and scope with the identities the fixture receives.
 2. Select rows on two pages. Narrow the filter so some selected rows are hidden. Record what the selection count says, then run the action and list changed records.
@@ -46,7 +46,8 @@ Run on an isolated fixture with synthetic rows spread over several pages, a fixt
 
 ## Acceptance checks
 
-- Given rows selected across pages, when the table is sorted, refreshed, receives an inserted row or is filtered so some selected rows are hidden, and the person opens a bulk action, then the confirmation states count, scope and the hidden selected count, and the records changed in the fixture equal the identities selected before the change.
+- Given rows selected across pages, when the table is sorted, refreshed or receives an inserted row, and the person opens a bulk action, then the confirmation states count and scope, and the records changed in the fixture equal the identities selected before the change.
+- Given selected rows that a filter then hides, when the person opens a bulk action, then the screen says whether the selection was kept or cleared. Where it was kept, the confirmation states the hidden selected count and the records changed equal the identities selected before the filter. Where it was cleared, no hidden record changes.
 - Given an unsaved inline edit, when the person sorts, filters, pages or a refresh arrives, then the fixture receives no write the person did not commit, and the value is either kept on the same record or discarded only after the person agrees.
 - Given a bulk action with changed, rejected and not processed rows, when the result renders and the person retries, then each row appears in exactly one group, requests are sent only for rows not changed, and each row has at most one ledger effect.
 - Given a committed bulk action whose response was lost, when the person reloads and checks status, then the screen shows the per-row result for the same action, neither retry nor undo was offered before the check, and no row has two effects.
