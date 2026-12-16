@@ -58,6 +58,7 @@ export function buildRequest({ scenario, response, model = DEFAULT_MODEL, effort
   return { body, betas: useFallback ? [FALLBACK_BETA] : [] }
 }
 
+const NO_TRANSCRIPT = 'No transcript'
 const squash = s => s.replace(/\s+/g, ' ').trim()
 
 // Strict parse and validation. Throws on any shape problem so the caller can retry.
@@ -139,7 +140,7 @@ export async function judgeAll({ scenarios, transcripts, acceptHigh = false, ...
   const review = []
   for (const scenario of scenarios) {
     const row = { id: scenario.id, pass: scenario.criteria.map(() => null), evidence: '' }
-    if (!responses.has(scenario.id)) row.judge = { model: null, verdicts: null, note: 'No transcript' }
+    if (!responses.has(scenario.id)) row.judge = { model: null, verdicts: null, note: NO_TRANSCRIPT }
     else {
       row.judge = await judgeScenario({ scenario, response: responses.get(scenario.id), ...options })
       if (acceptHigh && row.judge.verdicts) row.pass = row.judge.verdicts.map(v => v.confidence === 'high' ? v.pass : null)
@@ -155,7 +156,8 @@ export function summarize(review) {
   return {
     scenarios: review.length,
     judged: review.filter(r => r.judge?.verdicts).length,
-    unjudged: review.filter(r => !r.judge?.verdicts).map(r => r.id),
+    missing: review.filter(r => r.judge?.note === NO_TRANSCRIPT).map(r => r.id),
+    failed: review.filter(r => !r.judge?.verdicts && r.judge?.note !== NO_TRANSCRIPT).map(r => r.id),
     criteria: all.length,
     prefilled: all.filter(v => v !== null).length,
     for_human: all.filter(v => v === null).length
@@ -196,7 +198,7 @@ export async function main(argv, env, { fetchImpl, log = console.error, write } 
   const summary = summarize(review)
   log(JSON.stringify(summary))
   log('Preliminary. Review every row, resolve nulls and write evidence before running scripts/evaluate.mjs.')
-  return summary.unjudged.length ? 1 : 0
+  return summary.failed.length ? 1 : 0
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
