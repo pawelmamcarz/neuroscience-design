@@ -39,3 +39,19 @@ Ease of processing can influence aesthetic judgment. Use consistent units and re
 **Limit.** Fluent wording can also make a wrong claim persuasive. Keep uncertainty visible.
 
 **Test.** Ask users to interpret units and explain consequences in their own words. [Source](https://pubmed.ncbi.nlm.nih.gov/15582859/)
+
+## Familiar conventions
+
+People bring expectations from the other products they use. This is often called Jakob's law. Keep conventional placement and behavior for search, cart, Back and close unless a tested alternative does better.
+
+**Limit.** This is a practitioner maxim, not an experimental result. Conventions differ by platform, domain, locale and user group. A familiar pattern can still be inaccessible or deceptive.
+
+**Test.** Before showing a control ask first-time users where they expect it and what it will do. Compare first-attempt success on conventional and novel variants. [Source](https://www.nngroup.com/videos/jakobs-law-internet-ux/)
+
+## System response time
+
+Delay between input and visible reaction changes how people work. A long silence invites a second attempt. Acknowledge input at once. Keep acknowledgement separate from the confirmed result.
+
+**Limit.** The often-quoted limits of about 0.1, 1 and 10 seconds are approximations from older work. The "Doherty threshold" of 400 ms is attributed to a [1982 IBM report](https://jlelliotton.blogspot.com/p/the-economic-value-of-rapid-response.html) on programmers and engineers at mainframe terminals. The republished text reports output at several response times and states no 400 ms rule. Treat these figures as history, not requirements. Never fake a fast acknowledgement of an uncommitted write.
+
+**Test.** Inject delays on a fixture. Record time to first acknowledgement and time to confirmed result separately. Count second attempts and abandonment at each delay. [Source](https://www.nngroup.com/articles/response-times-3-important-limits/)
