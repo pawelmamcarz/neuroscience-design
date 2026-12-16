@@ -1,0 +1,6 @@
+{
+  "critical": ["Two orders created in run 4"],
+  "feedback": ["+ Receipt displayed immediately", "+ Receipt matched ledger"],
+  "recovery": ["+ Draft retained", "- Second tap created another order"],
+  "waiting": [null, "+ Check status available"]
+}
