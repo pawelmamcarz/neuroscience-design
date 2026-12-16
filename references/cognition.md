@@ -63,3 +63,35 @@ Recall can vary with list position. Recap essential instructions at the point of
 **Limit.** Free recall differs from scanning a visible menu. Preserve meaningful order.
 
 **Test.** Check unaided recall separately from lookup accuracy. [Source](https://doi.org/10.1037/h0045106)
+
+## Task switching and resumption
+
+Responses are slower and usually more error-prone right after a switch between tasks. Put the data for one decision on one surface. On return show where the person stopped.
+
+**Limit.** The studies switch between simple tasks within seconds. They give no cost in minutes for office work. Preparation reduces the cost and does not remove it. Some switching is the job.
+
+**Test.** Compare errors and time on the first action after a forced switch with the same action in an uninterrupted run. [Source](https://pubmed.ncbi.nlm.nih.gov/12639695/)
+
+## Default effect
+
+A preselected option is chosen more often. Preselect only the safe option an informed person would likely choose. Leave paid add-ons, consent and data sharing unselected.
+
+**Limit.** Effects vary by domain. Some studies find none or a reversal. A default is not consent. Never use one to add cost or exposure.
+
+**Test.** Compare choices with and without the preselection. Count later reversals and people who cannot say what they chose. [Source](https://doi.org/10.1017/bpp.2018.43)
+
+## Anchoring
+
+A visible value can pull a later numeric estimate toward it. Treat suggested tips, prefilled quantities, reference prices and AI-proposed amounts as anchors. Show the basis of a suggested value.
+
+**Limit.** The original tasks were numeric estimates under uncertainty, not product screens. Never show an inflated reference value to make an offer look better.
+
+**Test.** Vary or remove the suggested value on a fixture. Compare entered amounts and later corrections. [Source](https://pubmed.ncbi.nlm.nih.gov/17835457/)
+
+## Slips and mistakes
+
+A slip is a right intention carried out wrongly. A mistake is a wrong plan, often from a wrong model of the system. Meet slips with constraints, separated look-alike controls and undo. Meet mistakes with clearer labels, previews and stated consequences.
+
+**Limit.** The type is inferred from behavior and what the person reports. A confirmation dialog may not correct a wrong belief. The source covers slips and constraints. Undo and previews are proposed applications. Classifying an error assigns no blame. Examine the [conditions that produced it](https://pmc.ncbi.nlm.nih.gov/articles/PMC1117770/).
+
+**Test.** For each observed error record what the person intended. Tally slips and mistakes separately and check each fix against its type. [Source](https://www.nngroup.com/articles/slips/)

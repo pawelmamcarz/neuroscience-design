@@ -55,3 +55,11 @@ A distinctive item may be remembered better. Pair one unusual status with a mean
 **Limit.** Memory differs from immediate detection. Avoid color-only or competing highlights.
 
 **Test.** Compare later identification and immediate detection separately. [Source](https://pubmed.ncbi.nlm.nih.gov/24203592/)
+
+## Reading load
+
+Long lines, tight spacing and justified text can make blocks of text harder to track for some readers. Set instructions, consequences and error text left-aligned at a moderate width. Keep layouts intact when users change text size or spacing.
+
+**Limit.** The cited criterion is Level AAA and requires that a mechanism exists. Its character count is a ceiling for that mechanism, not an optimum. Dense tables for trained operators are a different task. Scripts and languages differ.
+
+**Test.** Apply zoom and the [text spacing overrides](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html) and check for clipped or overlapping text. Ask people to find and restate one consequence. Compare misreadings across variants. [Source](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html)

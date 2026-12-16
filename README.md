@@ -2,9 +2,9 @@
 
 **Your checkout passed every test. Why did the customer tap Pay twice?**
 
-Follow a task from the first tap to a verified result. Neuroscience Design 2.0 gives coding agents 20 research-informed design heuristics, seven product playbooks and optional browser checks.
+Follow a task from the first tap to a verified result. Neuroscience Design 2.1 gives coding agents 27 research-informed design heuristics, 16 product playbooks, worked example reviews and optional browser checks.
 
-[Read the skill](SKILL.md) · [Try a review](#try-a-review) · [See an example](#one-button-three-states)
+[Read the skill](SKILL.md) · [Polski](README.pl.md) · [Try a review](#try-a-review) · [See an example](#one-button-three-states)
 
 ## One button, three states
 
@@ -20,14 +20,37 @@ A shorter spinner would still leave the shopper guessing. The design decision is
 
 ## Install
 
-For Codex, run this in a terminal on macOS or Linux.
+### Claude Code
+
+Install the plugin from this repository. The one-step form needs Claude Code 2.1.275 or later.
+
+```text
+/plugin install neuroscience-design --marketplace pawelmamcarz/neuroscience-design
+```
+
+On an older version, add the marketplace first.
+
+```text
+/plugin marketplace add pawelmamcarz/neuroscience-design
+/plugin install neuroscience-design@neuroscience-design
+```
+
+The skill loads on its own when a request fits. Each mode also has a command, for example `/neuroscience-design:audit the flow from tapping Save to reopening the app`. The plugin pins its version, so run `/plugin update neuroscience-design@neuroscience-design` to pick up a new release.
+
+### Codex
+
+Run this in a terminal on macOS or Linux.
 
 ```sh
 mkdir -p "$HOME/.codex/skills"
 git clone https://github.com/pawelmamcarz/neuroscience-design.git "$HOME/.codex/skills/neuroscience-design"
 ```
 
-Start a new session and invoke `$neuroscience-design`. For another assistant, include [SKILL.md](SKILL.md) and the relevant linked guides alongside your screenshots, code or recording. Markdown reviews need no runtime or API key.
+Start a new session and invoke `$neuroscience-design`.
+
+### Other assistants
+
+For another assistant, include [SKILL.md](SKILL.md) and the relevant linked guides alongside your screenshots, code or recording. Markdown reviews need no runtime or API key.
 
 ## Try a review
 
@@ -55,11 +78,11 @@ These are design heuristics. They help you form hypotheses. Validate them with p
 
 ## Share a case
 
-Have a before-and-after example? [Open an issue](https://github.com/pawelmamcarz/neuroscience-design/issues) with the task, the friction, and what changed. A case where a recommendation failed is particularly useful. Use fictional data and remove private details.
+Have a before-and-after example? [Open an issue](https://github.com/pawelmamcarz/neuroscience-design/issues) with the task, the friction, and what changed. A case where a recommendation failed is particularly useful. Use fictional data and remove private details. See [worked examples](examples/README.md) for the format, the contribution rules and the privacy rules.
 
 ## Choose a workflow
 
-Use natural language or name a mode after `$neuroscience-design`.
+Use natural language, name a mode after `$neuroscience-design`, or in Claude Code run `/neuroscience-design:<mode>`.
 
 | Mode | Example |
 | --- | --- |
@@ -70,11 +93,18 @@ Use natural language or name a mode after `$neuroscience-design`.
 | test | Simulate a lost response and reopening on the fixture. |
 | explain | Explain when hiding filters can increase effort. |
 | research | Check the evidence for grouping choices in this menu. |
+| instrument | Define events and guardrails to test whether the new Save state reduces duplicate saves. |
+| ethics | Review the cancellation flow and consent banner for manipulative patterns. |
 
-The [skill](SKILL.md) routes to focused guides for cognition, attention, feedback, accessibility and AI. Start with [source notes](references/scientific-sources.md) for limitations.
+The [skill](SKILL.md) routes to focused guides for cognition, attention, feedback, accessibility, AI, instrumentation and deceptive patterns, and to playbooks for checkout, forms, wizards, onboarding, settings, permissions and consent, search and filtering, data tables, dashboards, enterprise ERP, notifications, empty and error states, offline and sync, mobile, AI interfaces, and voice and conversational flows. Start with [source notes](references/scientific-sources.md) for limitations.
 
 ## Verify a change
 
 - Use the [review template](assets/audit-template.md) to record observations and acceptance tests.
-- Run the [optional Playwright and axe checks](scripts/README.md) on synthetic data. The same guide explains the weighted score and coverage.
-- Compare agent behavior using [22 human-graded scenarios](evals/README.md). GitHub Actions runs the automated fixture and logic tests on pushes and pull requests.
+- Run the [optional Playwright and axe checks](scripts/README.md) on synthetic data. They cover single and multi-step local flows, write a static report.html, and explain the weighted score and coverage.
+- Read a [scored example](examples/scored-save-flow.md) to see coverage, untested checks and critical findings reported beside the score.
+- Compare agent behavior using [55 human-graded scenarios](evals/README.md). An optional LLM first pass (`npm run judge`, needs `ANTHROPIC_API_KEY`) sends scenario prompts, criteria and response text to the Anthropic API. Human grading stays the source of truth. GitHub Actions runs the automated fixture and logic tests on pushes and pull requests.
+
+## License
+
+[MIT](LICENSE)

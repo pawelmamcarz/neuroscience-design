@@ -1,0 +1,11 @@
+{
+  "critical": ["Second tap during pending created two note records in runs 2 and 5", "Try again after a committed save with a lost response created a second note record in 3 of 3 runs"],
+  "load": ["+ Note title and site name stayed beside Save in all runs", "+ No field was re-entered after a rejected save"],
+  "predictability": ["+ Save label matched the outcome on the normal path", "- Back during pending returned to the list with the draft discarded"],
+  "feedback": ["+ Saving… label appeared on activation in all runs", "- Saved checkmark appeared after a dropped request while the fixture ledger held no record"],
+  "recovery": ["+ Rejected save kept all valid field values", "- Second tap during pending created a second record"],
+  "attention": [null, null],
+  "accessibility": ["+ Task completed by keyboard with a visible focus ring", null],
+  "waiting": ["+ No percentage or stage was shown during pending", "- Committed save with a lost response offered Try again only, with no status check"],
+  "sensory": ["+ Status text was readable with sound off", null]
+}

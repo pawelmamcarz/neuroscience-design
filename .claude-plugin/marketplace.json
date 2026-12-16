@@ -1,0 +1,13 @@
+{
+  "name": "neuroscience-design",
+  "description": "Neuroscience Design: research-informed UX review for coding agents.",
+  "owner": { "name": "pawelmamcarz", "url": "https://github.com/pawelmamcarz" },
+  "plugins": [
+    {
+      "name": "neuroscience-design",
+      "source": "./",
+      "description": "Design, audit, compare and test product interfaces for cognitive load, attention, feedback, waiting, error recovery and accessibility.",
+      "category": "design"
+    }
+  ]
+}
