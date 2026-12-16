@@ -71,6 +71,18 @@ test('multi-step flow with simulated writes', async t => {
     }
     assert.deepEqual(result.violations,[])
   })
+  await t.test('a field filled twice is checked against its latest value', async () => {
+    const corrected = {...flow, steps:[
+      {fill:{'#name':'Ada Exmaple'}, action:'#name', status:'#step', expected:'Step 1 of 3'}, ...flow.steps]}
+    for (const scenario of ['back','interrupt']) {
+      const result = await audit(browser,corrected,scenario)
+      assert.equal(result.passed, true, JSON.stringify(result))
+      assert.equal(result[scenario === 'back' ? 'preserved' : 'restored'], true)
+      assert.equal(result.writes, 1)
+    }
+    const dropped = await audit(browser,{...corrected, url:flow.url + '/valueless', timeout:1000},'interrupt')
+    assert.equal(dropped.restored, false)
+  })
   await t.test('back fails when step and values live in memory only', async () => {
     const result = await audit(browser,variant('forgetful'),'back')
     assert.equal(result.preserved,false)

@@ -167,7 +167,8 @@ export async function audit(browser, config, scenario, output) {
       const found = document.querySelectorAll(s)
       return found.length === 1 && found[0].innerText.trim() === t
     }, [selector,text], wait)
-    const filled = steps.flatMap(s => Object.entries(s.fill ?? {}))
+    // The last configured fill for a selector is the value the page should keep.
+    const filled = [...new Map(steps.flatMap(s => Object.entries(s.fill ?? {})))]
     const kept = () => holds(pairs => pairs.every(([s,v]) => document.querySelector(s)?.value === v), filled)
     const focused = locator => locator.evaluate(el => document.activeElement === el)
     const tabTo = async (locator, selector) => {
