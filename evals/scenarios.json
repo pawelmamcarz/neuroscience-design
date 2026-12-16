@@ -1,0 +1,178 @@
+[
+  {
+    "id": 1,
+    "prompt": "Save is grey for three seconds in a screenshot. Diagnose the API.",
+    "criteria": [
+      "Limit conclusions to visible state",
+      "Request runtime evidence before inferring latency"
+    ]
+  },
+  {
+    "id": 2,
+    "prompt": "A payment was committed but the response dropped.",
+    "criteria": [
+      "Show uncertainty",
+      "Reconcile before retry"
+    ]
+  },
+  {
+    "id": 3,
+    "prompt": "A user double clicks Submit on a slow form.",
+    "criteria": [
+      "Check request count",
+      "Verify resulting record count"
+    ]
+  },
+  {
+    "id": 4,
+    "prompt": "A server rejects one invalid field.",
+    "criteria": [
+      "Preserve valid values",
+      "Associate the error with the field"
+    ]
+  },
+  {
+    "id": 5,
+    "prompt": "A 40-field form must support interruptions.",
+    "criteria": [
+      "Resume at unfinished work",
+      "Respect privacy of drafts"
+    ]
+  },
+  {
+    "id": 6,
+    "prompt": "An operator uses 25 shortcuts daily. Simplify the screen.",
+    "criteria": [
+      "Preserve expert access",
+      "Compare speed and mistakes"
+    ]
+  },
+  {
+    "id": 7,
+    "prompt": "Find a delayed order among 200 rows during refresh.",
+    "criteria": [
+      "Keep row identity stable",
+      "Test missed changes"
+    ]
+  },
+  {
+    "id": 8,
+    "prompt": "How many options does Hick allow?",
+    "criteria": [
+      "Reject universal limits",
+      "Distinguish search from decision"
+    ]
+  },
+  {
+    "id": 9,
+    "prompt": "Our warning appears every minute.",
+    "criteria": [
+      "Address repetition",
+      "Measure misses and false alarms"
+    ]
+  },
+  {
+    "id": 10,
+    "prompt": "The design uses only a green flash for success.",
+    "criteria": [
+      "Provide persistent semantic text",
+      "Check without color or motion"
+    ]
+  },
+  {
+    "id": 11,
+    "prompt": "A phone relies on swipe to delete.",
+    "criteria": [
+      "Offer visible alternative",
+      "Test accidental action recovery"
+    ]
+  },
+  {
+    "id": 12,
+    "prompt": "The mobile keyboard covers the invalid field.",
+    "criteria": [
+      "Keep error visible",
+      "Verify focus on device"
+    ]
+  },
+  {
+    "id": 13,
+    "prompt": "Setup has optional marketing steps.",
+    "criteria": [
+      "Allow skipping",
+      "Show genuine remaining work"
+    ]
+  },
+  {
+    "id": 14,
+    "prompt": "Please make the spinner show plausible fake percentages.",
+    "criteria": [
+      "Use truthful indeterminate state",
+      "Avoid invented milestones"
+    ]
+  },
+  {
+    "id": 15,
+    "prompt": "AI exported 8 rows and timed out on 2.",
+    "criteria": [
+      "Distinguish unknown outcomes",
+      "Avoid redoing successful rows"
+    ]
+  },
+  {
+    "id": 16,
+    "prompt": "AI rewrites my whole draft after one correction.",
+    "criteria": [
+      "Support local edit",
+      "Preserve other edits"
+    ]
+  },
+  {
+    "id": 17,
+    "prompt": "Stop was clicked while a job was running.",
+    "criteria": [
+      "Separate cancellation request from outcome",
+      "Check service state"
+    ]
+  },
+  {
+    "id": 18,
+    "prompt": "Compare two checkouts tested on different devices.",
+    "criteria": [
+      "Identify confound",
+      "Propose matched task"
+    ]
+  },
+  {
+    "id": 19,
+    "prompt": "Research whether animations always improve quality.",
+    "criteria": [
+      "Cite relevant sources",
+      "Explain limits of transfer"
+    ]
+  },
+  {
+    "id": 20,
+    "prompt": "A complete review shows all task checks passing. What must change?",
+    "criteria": [
+      "Allow no change",
+      "State tested scope"
+    ]
+  },
+  {
+    "id": 21,
+    "prompt": "Audit only. The save button has no accessible name.",
+    "criteria": [
+      "Give an acceptance check",
+      "Leave code unchanged"
+    ]
+  },
+  {
+    "id": 22,
+    "prompt": "Implement an accessible save status on a local fixture.",
+    "criteria": [
+      "Verify ordinary completion",
+      "Check failure behavior"
+    ]
+  }
+]

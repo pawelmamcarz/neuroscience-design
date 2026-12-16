@@ -1,0 +1,58 @@
+{
+  "load": {
+    "weight": 20,
+    "checks": [
+      "Required information is available at the decision",
+      "No avoidable repeated entry"
+    ]
+  },
+  "predictability": {
+    "weight": 15,
+    "checks": [
+      "Control outcome matches its label",
+      "Back preserves task context"
+    ]
+  },
+  "feedback": {
+    "weight": 15,
+    "checks": [
+      "Activation is acknowledged",
+      "Confirmation matches verified state"
+    ]
+  },
+  "recovery": {
+    "weight": 15,
+    "checks": [
+      "Errors preserve valid work",
+      "Repeat actions avoid duplicate effects"
+    ]
+  },
+  "attention": {
+    "weight": 10,
+    "checks": [
+      "Target can be distinguished from distractors",
+      "Critical changes remain discoverable"
+    ]
+  },
+  "accessibility": {
+    "weight": 10,
+    "checks": [
+      "Task completes by keyboard with visible focus",
+      "State changes are conveyed to assistive technology"
+    ]
+  },
+  "waiting": {
+    "weight": 10,
+    "checks": [
+      "Progress claims match evidence",
+      "Uncertain outcomes offer a safe next step"
+    ]
+  },
+  "sensory": {
+    "weight": 5,
+    "checks": [
+      "Task works without sound or color alone",
+      "Reduced motion retains meaning"
+    ]
+  }
+}
