@@ -104,3 +104,7 @@ The [skill](SKILL.md) routes to focused guides for cognition, attention, feedbac
 - Run the [optional Playwright and axe checks](scripts/README.md) on synthetic data. They cover single and multi-step local flows, write a static report.html, and explain the weighted score and coverage.
 - Read a [scored example](examples/scored-save-flow.md) to see coverage, untested checks and critical findings reported beside the score.
 - Compare agent behavior using [55 human-graded scenarios](evals/README.md). An optional LLM first pass (`npm run judge`, needs `ANTHROPIC_API_KEY`) sends scenario prompts, criteria and response text to the Anthropic API. Human grading stays the source of truth. GitHub Actions runs the automated fixture and logic tests on pushes and pull requests.
+
+## License
+
+[MIT](LICENSE)

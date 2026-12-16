@@ -2,9 +2,21 @@
   "name": "neuroscience-design",
   "version": "2.1.0",
   "description": "Design, audit, compare and test product interfaces for cognitive load, attention, feedback, waiting, error recovery and accessibility.",
-  "author": { "name": "pawelmamcarz", "url": "https://github.com/pawelmamcarz" },
+  "author": {
+    "name": "pawelmamcarz",
+    "url": "https://github.com/pawelmamcarz"
+  },
   "homepage": "https://github.com/pawelmamcarz/neuroscience-design",
   "repository": "https://github.com/pawelmamcarz/neuroscience-design",
-  "keywords": ["ux", "design-review", "accessibility", "cognitive-load", "human-ai-interaction"],
-  "skills": ["."]
+  "keywords": [
+    "ux",
+    "design-review",
+    "accessibility",
+    "cognitive-load",
+    "human-ai-interaction"
+  ],
+  "skills": [
+    "."
+  ],
+  "license": "MIT"
 }
