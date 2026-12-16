@@ -1,10 +1,8 @@
 # AI interfaces
 
-Covers generating, correcting and applying model output, and approving actions a model proposes or runs on the person's behalf, from prompt to a verified external effect. Load [forms](forms.md) for field entry around a prompt, [checkout](checkout.md) for a delegated purchase, and [enterprise ERP](enterprise-erp.md) for suggested bulk changes to many records.
+Covers generating, correcting and applying model output, and approving actions a model proposes or runs on the person's behalf, from prompt to a verified external effect. Separate four things: generated text, a proposed change, an authorized execution and a verified external effect. Label each with what actually happened. See [AI states](../references/human-ai-interaction.md). Load [voice and conversational](voice-and-conversational.md) for turn-taking, readback, repair and interruption in a spoken or chat-style dialogue, [forms](forms.md) for field entry around a prompt, [checkout](checkout.md) for a delegated purchase, and [enterprise ERP](enterprise-erp.md) for suggested bulk changes to many records.
 
 ## States to design
-
-Separate four things: generated text, a proposed change, an authorized execution and a verified external effect. Label each with what actually happened. See [AI states](../references/human-ai-interaction.md).
 
 | What the system knows | What the person sees | What to verify |
 | --- | --- | --- |
@@ -72,4 +70,4 @@ Run on an isolated fixture with a stubbed model, synthetic records and a fixture
 - [Human–AI interaction](../references/human-ai-interaction.md) for the generated, proposed, authorized and verified states.
 - [Instrumentation](../references/instrumentation.md) for measuring corrections, reversals and duplicate effects.
 - [Evidence guide](../references/scientific-sources.md) for source types and transfer limits.
-- Sibling playbooks: [forms](forms.md) for field entry around a prompt, [checkout](checkout.md) for delegated purchases, [enterprise ERP](enterprise-erp.md) for suggested bulk actions, [dashboards](dashboards.md) for generated summaries, [onboarding](onboarding.md) for generated setup suggestions, [mobile](mobile.md) for stopping, approving and returning on a phone.
+- Sibling playbooks: [voice and conversational](voice-and-conversational.md) for turn-taking, readback and repair in a dialogue, [forms](forms.md) for field entry around a prompt, [checkout](checkout.md) for delegated purchases, [enterprise ERP](enterprise-erp.md) and [data tables](data-tables.md) for suggested bulk actions, [permissions and consent](permissions-and-consent.md) for capability prompts and access requests, [notifications](notifications.md) for messages an agent sends or a run reports after the person left, [search and filtering](search-and-filtering.md) for generated answers above results, [settings](settings.md) for stored memory and assistant controls, [dashboards](dashboards.md) for generated summaries, [onboarding](onboarding.md) for generated setup suggestions, [mobile](mobile.md) for stopping, approving and returning on a phone.

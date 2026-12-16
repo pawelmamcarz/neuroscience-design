@@ -1,6 +1,6 @@
 # Onboarding
 
-Covers first-run setup, from first sign-in to the first valuable outcome the person came for, including skip, close and resume. Load [forms](forms.md) for field entry and validation inside a step, [checkout](checkout.md) when setup includes a payment or paid plan, and [AI interfaces](ai-interfaces.md) for generated setup suggestions.
+Covers first-run setup, from first sign-in to the first valuable outcome the person came for, including skip, close and resume. Load [wizards](wizards.md) for an ordered sequence that ends in a single commit, [forms](forms.md) for field entry and validation inside a step, [permissions and consent](permissions-and-consent.md) for a permission or consent prompt met during setup, [checkout](checkout.md) when setup includes a payment or paid plan, and [AI interfaces](ai-interfaces.md) for generated setup suggestions.
 
 ## States to design
 
@@ -71,4 +71,4 @@ Run on an isolated fixture with a synthetic account, synthetic contacts and a fi
 - [Deceptive patterns](../references/deceptive-patterns.md) for nagging, preselected consequential options and trials that convert to paid.
 - [Instrumentation](../references/instrumentation.md) for first successful task, later corrections and reversals with a stated denominator.
 - [Evidence guide](../references/scientific-sources.md) for source types and transfer limits.
-- Sibling playbooks: [forms](forms.md) for field entry and validation inside a step, [checkout](checkout.md) when setup includes a payment or paid plan, [mobile](mobile.md) for permission prompts and return after leaving the app, [enterprise ERP](enterprise-erp.md) for provisioning many accounts, [AI interfaces](ai-interfaces.md) for generated setup suggestions.
+- Sibling playbooks: [wizards](wizards.md) for an ordered sequence with a single commit, [forms](forms.md) for field entry and validation inside a step, [permissions and consent](permissions-and-consent.md) for permission and consent prompts, [notifications](notifications.md) for when to ask for the notification permission, [settings](settings.md) for changing a setup choice later, [empty and error states](empty-and-error-states.md) for first-use empty views after setup, [checkout](checkout.md) when setup includes a payment or paid plan, [mobile](mobile.md) for touch and return after leaving the app, [enterprise ERP](enterprise-erp.md) for provisioning many accounts, [AI interfaces](ai-interfaces.md) for generated setup suggestions.

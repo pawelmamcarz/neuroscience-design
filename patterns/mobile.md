@@ -1,6 +1,6 @@
 # Mobile
 
-Covers one task done by touch on a phone-sized screen: reaching and hitting controls, typing with the on-screen keyboard, gestures, rotation and return after leaving the app. Load [forms](forms.md) for field rules and validation, and [checkout](checkout.md) for payment states and wallet sheets.
+Covers one task done by touch on a phone-sized screen: reaching and hitting controls, typing with the on-screen keyboard, gestures, rotation and return after leaving the app. Load [forms](forms.md) for field rules and validation, [checkout](checkout.md) for payment states and wallet sheets, [permissions and consent](permissions-and-consent.md) for system permission prompts, [notifications](notifications.md) for push messages and where they land, and [offline and sync](offline-and-sync.md) for work queued without a connection.
 
 ## States to design
 
@@ -67,4 +67,4 @@ Run on an isolated fixture build with synthetic records and a fixture ledger. Ru
 - [Accessibility and ethics](../references/accessibility.md) for [status messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html), zoom, reduced motion and shared-device drafts.
 - [Instrumentation](../references/instrumentation.md) for attempted, accepted, committed, rejected, unknown and reconciled events under one attempt identity.
 - [Evidence guide](../references/scientific-sources.md) for source types and transfer limits.
-- Sibling playbooks: [forms](forms.md) for field rules and validation, [checkout](checkout.md) for payment states and wallet sheets, [onboarding](onboarding.md) for permission prompts and first run, [dashboards](dashboards.md) for dense tables at narrow widths.
+- Sibling playbooks: [forms](forms.md) for field rules and validation, [checkout](checkout.md) for payment states and wallet sheets, [permissions and consent](permissions-and-consent.md) for system permission prompts, grant and revocation, [notifications](notifications.md) for push messages and deep links, [offline and sync](offline-and-sync.md) for queued changes, sync status and conflicts, [onboarding](onboarding.md) for first run, [voice and conversational](voice-and-conversational.md) for speech input and output, [dashboards](dashboards.md) and [data tables](data-tables.md) for dense tables at narrow widths.

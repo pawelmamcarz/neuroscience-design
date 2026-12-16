@@ -1,6 +1,6 @@
 # Forms
 
-Covers entering, validating, correcting and submitting a record across one or more steps, from first field to a saved record that matches the review. Load [checkout](checkout.md) for payment commitment, [enterprise ERP](enterprise-erp.md) for repeated expert entry or batches, and [onboarding](onboarding.md) for first-run setup.
+Covers entering, validating, correcting and submitting one record, from first field to a saved record that matches the review. Where the record spans steps, this playbook covers field rules and preserved values only. Load [wizards](wizards.md) for step order, progress, branching, edit from review and resume, [checkout](checkout.md) for payment commitment, [enterprise ERP](enterprise-erp.md) for repeated expert entry or batches, [data tables](data-tables.md) for editing cells in place, and [onboarding](onboarding.md) for first-run setup.
 
 ## States to design
 
@@ -58,7 +58,7 @@ Run on an isolated fixture with synthetic records and a fixture ledger. The [run
 - Preserving and prefilling values conflicts with privacy on shared devices and with rules for credentials, payment details and some regulated fields. Restore only where appropriate and check sign-out and draft isolation.
 - Regulated flows may require re-entry, explicit re-confirmation or a fixed question order. A required repetition is not a finding. Record the requirement and its source.
 - Platform controls for dates, selects and autofill differ. A custom control that looks consistent can remove familiar keyboard and assistive behavior. An error summary that takes focus adds a step on a short form with a single error. Validation on leaving a field comes too late for constraints that need feedback during entry, such as a character limit. Decide timing per field and test it.
-- A screenshot supports layout and wording findings only. Code can suggest validation timing and focus handling but cannot show what is announced, what survives a real reload, or whether the server deduplicates. Automated checks cannot establish that errors are understandable. There is no universal field count or step limit. Compare error rate, completion, repeated entry and correction time on like tasks before speed.
+- A screenshot supports layout and wording findings only. Code can suggest validation timing and focus handling but cannot show what is announced, what survives a real reload, or whether the server deduplicates. Automated checks cannot establish accessibility or that errors are understandable. There is no universal field count or step limit. Compare error rate, completion, repeated entry and correction time on like tasks before speed.
 
 ## Related
 
@@ -69,4 +69,4 @@ Run on an isolated fixture with synthetic records and a fixture ledger. The [run
 - [Deceptive patterns](../references/deceptive-patterns.md) for preselected consequential options and asymmetric accept and decline.
 - [Instrumentation](../references/instrumentation.md) for attempted, accepted, committed, rejected, unknown and reconciled events under one attempt identity.
 - [Evidence guide](../references/scientific-sources.md) for source types and transfer limits.
-- Sibling playbooks: [checkout](checkout.md) for payment commitment, [onboarding](onboarding.md) for first-run setup, [enterprise ERP](enterprise-erp.md) for repeated expert entry and batches, [mobile](mobile.md) for on-screen keyboards and touch, [AI interfaces](ai-interfaces.md) for generated or suggested values.
+- Sibling playbooks: [wizards](wizards.md) for step order, branching, review and resume, [checkout](checkout.md) for payment commitment, [onboarding](onboarding.md) for first-run setup, [enterprise ERP](enterprise-erp.md) for repeated expert entry and batches, [data tables](data-tables.md) for editing cells in place, [settings](settings.md) for preferences saved one at a time, [offline and sync](offline-and-sync.md) for drafts and submissions made without a connection, [mobile](mobile.md) for on-screen keyboards and touch, [voice and conversational](voice-and-conversational.md) for values given by speech, [AI interfaces](ai-interfaces.md) for generated or suggested values.
