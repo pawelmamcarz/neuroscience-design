@@ -88,6 +88,9 @@ The numbers come from the product. Do not quote an expected effect size.
 
 ## Limits
 
+- Effectiveness is accuracy and completeness, reported separately. Accuracy is wrong outcomes among attempts. Completeness is attempts that reached the goal. Report time, steps or effort only after errors, completion and recovery, and only with the denominator. This is the ISO 9241-11 split. The wording here comes from a [public extract](https://www.iso.org/obp/ui/en/?_escaped_fragment_=iso:std:63500:en), not from the standard opened in full.
+- Record satisfaction only when a stated question was asked of people. Otherwise say it was not measured. Do not fill the answer in.
+- There is no single usability score. Do not collapse completion, errors, time and a survey into one number. HEART task success is that same trio and must not be averaged. Engagement, adoption, retention, happiness, likelihood to recommend, page views and seven-day active users are not evidence that an interface change worked. Latency and uptime can be engineering facts. They are not usability results. [Source](https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/36299.pdf)
 - Before/after cannot isolate causality. Seasonality, releases, traffic mix and outages change at the same time.
 - Novelty and learning effects fade or reverse. Read the early window and the later window separately.
 - Small samples produce wide uncertainty. Report the interval or say the sample cannot decide. Do not repeat peeks until a difference appears.

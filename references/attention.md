@@ -32,6 +32,14 @@ Changes may escape notice across disruptions. Preserve row identity and show old
 
 **Test.** After a refresh ask which item changed and how. [Source](https://doi.org/10.1016/S1364-6613(97)01080-2)
 
+## Inattentional blindness
+
+An unexpected object that is fully visible can still go unreported while attention is on another event. This is not change blindness, which is a missed difference across views. Put the required action on the task already being tracked, or make the critical object similar to the objects being followed. Nearness to the focus is not enough.
+
+**Limit.** Do not infer inattention from one miss, and do not quote a product miss rate. The laboratory result is an unexpected object during a monitoring task. It does not apply when the person is already searching for that object. Similarity and task difficulty change detection. Some meaningful unexpected stimuli, such as one's own name, are often noticed. The often-quoted gorilla percentage was not in the passages used here. Do not add it.
+
+**Test.** Compare three builds while the instructed task tracks one stream: an unlike object off the task path, a similar object, and the same object when it is the instructed target. "It is on screen" or "it is near the focus" is not a pass. A notice-rate comparison with people stays unexecuted until someone reports it. [Source](http://www.chabris.com/Simons1999.pdf)
+
 ## Signal detection theory
 
 Detection and response thresholds differ. Label true incidents in a fixture and separate action-required alerts from FYIs.
@@ -39,6 +47,14 @@ Detection and response thresholds differ. Label true incidents in a fixture and 
 **Limit.** Fewer alerts can conceal misses. Calibrate priorities with domain owners.
 
 **Test.** Report hits, false alarms, misses and correct rejections with denominators. [Source](https://pubmed.ncbi.nlm.nih.gov/6062422/)
+
+## Vigilance decrement
+
+On a long watch for occasional brief targets, detection can fall as time on task increases. Do not treat "stay alert" copy as the fix. In the classic account, a salient interruption or feedback about performance reduced or removed the drop. Urging the person to be especially attentive did not.
+
+**Limit.** Forms, chat and ordinary coding are not vigils. Do not diagnose fatigue or a loss of sensitivity from the screen. A hit-rate drop with almost no false alarms is not by itself a sensitivity loss. The review's summary of earlier effect sizes is not a dashboard threshold. Do not copy it. The review covers laboratory vigils and some applied watchkeeping, not software dashboards. Signal detection above is the measurement frame. Habituation is one historical explanation, not this entry.
+
+**Test.** Log hits and false alarms in the first window and the last of a long rare-target fixture. An arm that only says "stay alert" is not a fix. Without participants, mark the comparison unexecuted. Fail a design whose only answer to that watch is exhortation. [Source](https://www.frontiersin.org/journals/cognition/articles/10.3389/fcogn.2025.1632885/full)
 
 ## Habituation
 

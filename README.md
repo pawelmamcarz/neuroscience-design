@@ -2,7 +2,7 @@
 
 **Your checkout passed every test. Why did the customer tap Pay twice?**
 
-Follow a task from the first tap to a verified result. Neuroscience Design 2.1 gives coding agents 27 research-informed design heuristics, 16 product playbooks, worked example reviews and optional browser checks.
+Follow a task from the first tap to a verified result. Neuroscience Design 2.2 gives coding agents 30 research-informed design heuristics, 21 product playbooks, worked example reviews and optional browser checks.
 
 [Read the skill](SKILL.md) · [Polski](README.pl.md) · [Try a review](#try-a-review) · [See an example](#one-button-three-states)
 
@@ -96,14 +96,14 @@ Use natural language, name a mode after `$neuroscience-design`, or in Claude Cod
 | instrument | Define events and guardrails to test whether the new Save state reduces duplicate saves. |
 | ethics | Review the cancellation flow and consent banner for manipulative patterns. |
 
-The [skill](SKILL.md) routes to focused guides for cognition, attention, feedback, accessibility, AI, instrumentation and deceptive patterns, and to playbooks for checkout, forms, wizards, onboarding, settings, permissions and consent, search and filtering, data tables, dashboards, enterprise ERP, notifications, empty and error states, offline and sync, mobile, AI interfaces, and voice and conversational flows. Start with [source notes](references/scientific-sources.md) for limitations.
+The [skill](SKILL.md) routes to focused guides for cognition, attention, feedback, accessibility, AI, instrumentation and deceptive patterns, and to playbooks for checkout, forms, wizards, onboarding, settings, permissions and consent, search and filtering, data tables, dashboards, enterprise ERP, notifications, empty and error states, offline and sync, mobile, AI interfaces, voice and conversational flows, bidirectional text, collaboration, account recovery, medication orders and spatial windows. Start with [source notes](references/scientific-sources.md) for limitations.
 
 ## Verify a change
 
 - Use the [review template](assets/audit-template.md) to record observations and acceptance tests.
 - Run the [optional Playwright and axe checks](scripts/README.md) on synthetic data. They cover single and multi-step local flows, write a static report.html, and explain the weighted score and coverage.
 - Read a [scored example](examples/scored-save-flow.md) to see coverage, untested checks and critical findings reported beside the score.
-- Compare agent behavior using [55 human-graded scenarios](evals/README.md). An optional LLM first pass (`npm run judge`, needs `ANTHROPIC_API_KEY`) sends scenario prompts, criteria and response text to the Anthropic API. Human grading stays the source of truth. GitHub Actions runs the automated fixture and logic tests on pushes and pull requests.
+- Compare agent behavior using [62 human-graded scenarios](evals/README.md). An optional LLM first pass (`npm run judge`, needs `ANTHROPIC_API_KEY`) sends scenario prompts, criteria and response text to the Anthropic API. Human grading stays the source of truth. GitHub Actions runs the automated fixture and logic tests on pushes and pull requests.
 
 ## License
 

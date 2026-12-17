@@ -48,6 +48,14 @@ Effort can increase near a reward in loyalty programs. Try a checklist of actual
 
 **Test.** Track successful activation and later reversals alongside completion. [Source](https://doi.org/10.1509/jmkr.43.1.39)
 
+## Motivation
+
+In prompts and controls, give a short reason, a real option and feedback about the result. Do not use threats, surveillance framing or rewards whose point is pressure.
+
+**Limit.** A review associates support for autonomy, competence and relatedness with more autonomous motivation. Do not infer need satisfaction, enjoyment or a rise in intrinsic motivation from a screen. One extra control is not support for autonomy. Badges, streaks and endowed progress stay under goal gradient. The technology subsection was not in the opened extract. Meta-analyses the review cites were not opened.
+
+**Test.** Compare the same task in controlling wording and with a stated reason plus a real option. Count whether the option changes the outcome. A badge as the only change fails this entry. [Source](https://selfdeterminationtheory.org/wp-content/uploads/2019/06/2019_RyanDeci_BrickByBrick_PrePrint.pdf)
+
 ## Loss aversion
 
 Reference points can affect valuations. State what will be discarded and offer real undo.

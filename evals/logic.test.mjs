@@ -16,7 +16,7 @@ test('scores only observed checks and preserves critical issues', () => {
 })
 
 // The number the READMEs quote. Change all of them together.
-const SCENARIO_COUNT = 55
+const SCENARIO_COUNT = 62
 
 test('incomplete reviews cannot pass and failures identify the criterion', () => {
   assert.equal(scenarios.length, SCENARIO_COUNT)

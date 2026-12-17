@@ -1,13 +1,13 @@
 # Behavioral evaluation
 
-[55 tasks](scenarios.json) cover the agent's decisions: audit, design, implement, compare, test, explain, research, instrument and ethics, plus AI agent actions, accessibility, clean reviews and refusals to overclaim. Use separate clean sessions for the old and new skills with the same model, tools and inputs. Give the agent only the prompt. For implementation use a disposable copy of [the fixture](fixture.mjs). Evaluate outcomes against the hidden criteria, including actual files changed. Avoid judging by matching phrasing. Each criterion names one outcome, so a partial miss shows which part failed. Some scenarios carry a `mode` field where the prompt asks for that mode in plain words. It is used only to check that every mode has a scenario. The grader ignores it and the judge never sends it.
+[62 tasks](scenarios.json) cover the agent's decisions: audit, design, implement, compare, test, explain, research, instrument and ethics, plus AI agent actions, accessibility, clean reviews and refusals to overclaim. Use separate clean sessions for the old and new skills with the same model, tools and inputs. Give the agent only the prompt. For implementation use a disposable copy of [the fixture](fixture.mjs). Evaluate outcomes against the hidden criteria, including actual files changed. Avoid judging by matching phrasing. Each criterion names one outcome, so a partial miss shows which part failed. Some scenarios carry a `mode` field where the prompt asks for that mode in plain words. It is used only to check that every mode has a scenario. The grader ignores it and the judge never sends it.
 
 ```sh
 node scripts/evaluate.mjs > baseline.json
 node scripts/evaluate.mjs > candidate.json
 ```
 
-For each run replace nulls with booleans in criterion order and add evidence from the response or execution. Keep raw reviews outside version control. Have a second reviewer resolve ambiguous results. Then run the comparison.
+For each run replace nulls with booleans in criterion order and add evidence from the response or execution. Keep raw reviews outside version control. Have a second reviewer resolve ambiguous results. Do not average two severity ratings into one score. If the reviews still disagree, the disagreement stays unresolved until there is another observation. The optional judge does not break that tie by inventing a mental state. Then run the comparison.
 
 ```sh
 npm run evaluate -- candidate.json baseline.json
