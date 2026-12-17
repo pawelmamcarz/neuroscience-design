@@ -1,6 +1,6 @@
 # Worked examples
 
-Complete reviews that follow [the report template](../assets/audit-template.md). Every product, team, record and number here is fictional. No example reports a real study, a real product or a real measurement. Use them to see the shape of a review, not to quote results.
+Complete reviews that follow [the report template](../assets/audit-template.md). Every product, team, record and number in the reviews in this directory is fictional. No worked review reports a real study, a real product or a real measurement. Use them to see the shape of a review, not to quote results.
 
 Each review separates what was observed from what was inferred, reports potential severity and evidence confidence separately, and lists what was not tested.
 
@@ -15,6 +15,10 @@ Each review separates what was observed from what was inferred, reports potentia
 | [Failed recommendation: progressive disclosure](failed-recommendation-progressive-disclosure.md) | compare | A recommendation that was tried and measured worse on the fixture task. Illustrative only. |
 | [Scored save flow](scored-save-flow.md) with [input](scored-save-flow.json) | audit with score | Rubric input, real `score.mjs` output, coverage and a critical finding kept visible beside the score. |
 
+## Field cases
+
+[Field cases](field-cases/README.md) are kept apart in `field-cases/`. They are real fixes, anonymized: one defect, its cause, the change and a check to reuse. A worked review is invented and shows the shape of a report. A field case is real and shows one defect class. Neither is evidence about the product under review. For how the fixes themselves fell short, see [how first fixes fail](../references/fix-pitfalls.md).
+
 ## Read an example
 
 1. Read the header line first: task, audience, environment, evidence, untested states.
@@ -24,7 +28,7 @@ Each review separates what was observed from what was inferred, reports potentia
 
 ## Contribute a case
 
-Open an issue or a pull request with one file in this directory.
+Open an issue or a pull request with one file in this directory. For a real fix, follow [contribute a field case](field-cases/README.md) instead.
 
 - Use [the report template](../assets/audit-template.md) headings unchanged. Add subsections only below them.
 - State the task, the completion criterion, the audience and their experience level.
@@ -39,10 +43,12 @@ Open an issue or a pull request with one file in this directory.
 
 ## Privacy and data rules
 
+These rules cover the worked reviews in this directory. Field cases follow the anonymization and truthfulness rules in [their own README](field-cases/README.md).
+
 - Fictional product and organization names only. Do not describe a recognizable real product.
 - Synthetic data only. No real names, emails, account numbers, order numbers, card data, health data or free-text user content.
 - No screenshots, logs or recordings from production. Rebuild the state on an isolated fixture.
 - Never run a probe against a live payment, a live record or another person's account.
 - Do not include participant quotes that could identify a person. Report counts from fixture runs, not from people, unless the participants consented and the data is aggregated.
-- If a case comes from real work, change the domain, numbers and wording until the source cannot be recognized, and label it as an illustrative reconstruction.
+- If a worked review draws on real work, change the domain, numbers and wording until the source cannot be recognized, and label it as an illustrative reconstruction. A real fix reported as real goes to field cases, anonymized under their rules.
 - State plainly when numbers are invented for illustration.

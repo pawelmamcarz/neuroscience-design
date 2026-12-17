@@ -2,7 +2,7 @@
 
 **Your checkout passed every test. Why did the customer tap Pay twice?**
 
-Follow a task from the first tap to a verified result. Neuroscience Design 2.2 gives coding agents 30 research-informed design heuristics, 21 product playbooks, worked example reviews and optional browser checks.
+Follow a task from the first tap to a verified result. Neuroscience Design 2.2 gives coding agents 30 research-informed design heuristics, 21 product playbooks, worked example reviews, anonymized field cases and optional browser checks.
 
 [Read the skill](SKILL.md) · [Polski](README.pl.md) · [Try a review](#try-a-review) · [See an example](#one-button-three-states)
 
@@ -78,7 +78,7 @@ These are design heuristics. They help you form hypotheses. Validate them with p
 
 ## Share a case
 
-Have a before-and-after example? [Open an issue](https://github.com/pawelmamcarz/neuroscience-design/issues) with the task, the friction, and what changed. A case where a recommendation failed is particularly useful. Use fictional data and remove private details. See [worked examples](examples/README.md) for the format, the contribution rules and the privacy rules.
+Have a before-and-after example? [Open an issue](https://github.com/pawelmamcarz/neuroscience-design/issues) with the task, the friction, and what changed. A case where a recommendation failed is particularly useful. Use fictional data and remove private details. See [worked examples](examples/README.md) for the format, the contribution rules and the privacy rules. A real fix, anonymized, goes to [field cases](examples/field-cases/README.md).
 
 ## Choose a workflow
 
@@ -98,10 +98,13 @@ Use natural language, name a mode after `$neuroscience-design`, or in Claude Cod
 
 The [skill](SKILL.md) routes to focused guides for cognition, attention, feedback, accessibility, AI, instrumentation and deceptive patterns, and to playbooks for checkout, forms, wizards, onboarding, settings, permissions and consent, search and filtering, data tables, dashboards, enterprise ERP, notifications, empty and error states, offline and sync, mobile, AI interfaces, voice and conversational flows, bidirectional text, collaboration, account recovery, medication orders and spatial windows. Start with [source notes](references/scientific-sources.md) for limitations.
 
+It also routes to [127 field cases](examples/field-cases/README.md): real fixes, anonymized, each with a check to reuse. Use them to recognize a defect class, never as evidence about your product. [How first fixes fail](references/fix-pitfalls.md) lists the ways those fixes fell short and what to ask before merge.
+
 ## Verify a change
 
 - Use the [review template](assets/audit-template.md) to record observations and acceptance tests.
 - Run the [optional Playwright and axe checks](scripts/README.md) on synthetic data. They cover single and multi-step local flows, write a static report.html, and explain the weighted score and coverage.
+- Before calling a fix done, run the checklist in [how first fixes fail](references/fix-pitfalls.md).
 - Read a [scored example](examples/scored-save-flow.md) to see coverage, untested checks and critical findings reported beside the score.
 - Compare agent behavior using [62 human-graded scenarios](evals/README.md). An optional LLM first pass (`npm run judge`, needs `ANTHROPIC_API_KEY`) sends scenario prompts, criteria and response text to the Anthropic API. Human grading stays the source of truth. GitHub Actions runs the automated fixture and logic tests on pushes and pull requests.
 
