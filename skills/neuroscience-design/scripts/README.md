@@ -1,5 +1,7 @@
-# Optional browser checks
+# Manual review and optional browser checks
 
-The standalone skill includes the guides, examples and scoring rubric. You can review a flow manually without installing software.
+The [review template](../assets/audit-template.md), [rubric](../assets/scoring-rubric.json) and [worked calculation](../examples/scored-save-flow.md) contain everything needed to review and score supplied evidence by hand. Both tasks work offline without running code.
 
-For automated checks, use a full clone of [Neuroscience Design](https://github.com/pawelmamcarz/neuroscience-design). Follow the [Playwright and axe instructions](https://github.com/pawelmamcarz/neuroscience-design/blob/main/scripts/README.md) from the root of that clone. Run checks only on an authorized, isolated fixture with synthetic data. Mark any checks you did not run as untested.
+For a save flow, check whether the evidence shows one record after a normal save, a second tap while pending and a retry after a lost reply. Record the visible message and the number of records separately for each case. Mark missing evidence as untested.
+
+The full project repository includes a separate, optional example of local browser automation. Its use requires independent review of the code and dependencies and explicit authorization for an isolated local fixture with synthetic data. Report only checks supported by evidence.

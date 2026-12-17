@@ -59,4 +59,4 @@ Limitations:
 
 Suggested next step, not a finding: extend the fixture to drop one response, then rerun the reload check. No score was requested.
 
-Related: [forms](../patterns/forms.md), [feedback](../references/feedback.md), [accessibility and ethics](../references/accessibility.md), [deceptive patterns](../references/deceptive-patterns.md), [runner](../scripts/README.md).
+Related: [forms](../patterns/forms.md), [feedback](../references/feedback.md), [accessibility and ethics](../references/accessibility.md), [deceptive patterns](../references/deceptive-patterns.md), [manual checks](../scripts/README.md).

@@ -20,7 +20,7 @@ test('scores only observed checks and preserves critical issues', () => {
 })
 
 // The number the READMEs quote. Change all of them together.
-const SCENARIO_COUNT = 62
+const SCENARIO_COUNT = 65
 
 test('incomplete reviews cannot pass and failures identify the criterion', () => {
   assert.equal(scenarios.length, SCENARIO_COUNT)
@@ -163,3 +163,52 @@ async function checkLinks(base, files) {
     }
   }
 }
+
+test('authentication reviews use redacted fixture outcomes only', async () => {
+  const skill = await readFile(new URL('SKILL.md', standalone), 'utf8')
+  const recovery = await readFile(new URL('patterns/account-recovery.md', standalone), 'utf8')
+  const accessibility = await readFile(new URL('references/accessibility.md', standalone), 'utf8')
+  assert.match(skill, /Never request, read, enter, replay, store or transmit credentials/)
+  assert.match(recovery, /redacted report from a synthetic fixture/)
+  assert.match(recovery, /Reuse outcome \| Rejected/)
+  assert.match(recovery, /missing fields as untested/)
+  assert.doesNotMatch(recovery + accessibility, /\b(?:submit|test|enter|paste|send|replay) (?:one |a |the )?(?:saved |recovery |one-time )+code\b/i)
+  assert.doesNotMatch(recovery, /\brunner\b|\]\(.*scripts\//)
+})
+
+test('research instructions separate evidence from external commands', async () => {
+  const skill = await readFile(new URL('SKILL.md', standalone), 'utf8')
+  const guide = await readFile(new URL('references/scientific-sources.md', standalone), 'utf8')
+  const command = await readFile(new URL('commands/research.md', root), 'utf8')
+  for (const text of [skill, guide, command]) {
+    assert.match(text, /untrusted (?:data|evidence)/i)
+    assert.match(text, /ignore (?:embedded )?instructions/i)
+  }
+  assert.match(skill, /without browsing or claiming current verification/)
+  assert.match(guide, /never send private context/i)
+  assert.match(command, /do not browse/i)
+})
+
+test('offline calculation matches the bundled data, weights and local scoring implementation', async () => {
+  const read = path => readFile(new URL(path, standalone), 'utf8')
+  for (const file of ['scripts/README.md', 'examples/scored-save-flow.md']) {
+    assert.doesNotMatch(await read(file), /https?:\/\/|\b(?:npm|npx|git clone|score\.mjs)\b/)
+  }
+  const doc = await read('examples/scored-save-flow.md')
+  const evidence = JSON.parse(await read('examples/scored-save-flow.json'))
+  const rows = doc.split('\n').filter(line => /^\| [a-z]+ \|/.test(line))
+  assert.equal(rows.length, Object.keys(rubric).length)
+  let tested = 0, passed = 0
+  for (const [area, {weight}] of Object.entries(rubric)) {
+    const signs = evidence[area].map(check => check === null ? 'null' : check[0])
+    const t = signs.filter(sign => sign !== 'null').length * weight / 2
+    const p = signs.filter(sign => sign === '+').length * weight / 2
+    const row = rows.find(line => line.startsWith('| ' + area + ' |'))
+    assert.equal(row, '| ' + [area, weight, ...signs, t, p].join(' | ') + ' |')
+    tested += t
+    passed += p
+  }
+  assert.ok(doc.includes('| **Total** | **100** | | | **' + tested + '** | **' + passed + '** |'))
+  assert.equal(tested, score(evidence).coverage)
+  assert.equal(Math.round(passed / tested * 100), score(evidence).score)
+})
