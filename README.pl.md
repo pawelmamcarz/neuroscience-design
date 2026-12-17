@@ -2,11 +2,27 @@
 
 **Checkout przeszedł wszystkie testy. Dlaczego klient kliknął „Zapłać” dwa razy?**
 
-Prześledź zadanie od pierwszego kliknięcia do potwierdzonego wyniku. Neuroscience Design 2.2.2 daje agentom kodującym 30 heurystyk projektowych inspirowanych badaniami, 21 playbooków produktowych, przykładowe przeglądy i opcjonalne testy w przeglądarce.
+Prześledź zadanie od pierwszego kliknięcia do potwierdzonego wyniku. Neuroscience Design 2.2.3 daje agentom kodującym 30 heurystyk projektowych inspirowanych badaniami, 21 playbooków produktowych, przykładowe przeglądy i opcjonalne testy w przeglądarce.
 
-[Przeczytaj skill](SKILL.md) · [English](README.md) · [Wypróbuj przegląd](#wypróbuj-przegląd) · [Zobacz przykład](#jeden-przycisk-trzy-stany)
+[Przeczytaj skill](skills/neuroscience-design/SKILL.md) · [English](README.md) · [Wypróbuj przegląd](#wypróbuj-przegląd) · [Zobacz przykład](#jeden-przycisk-trzy-stany)
 
 Skill i materiały źródłowe są po angielsku. Agent odpowiada w języku użytkownika.
+
+## Demo
+
+[Dwa kliknięcia. Ile zapisów?](https://mamcarz.com/neuroscience-design/#demo) Wypróbuj jedno kliknięcie, a potem dwa szybkie kliknięcia. Oba formularze pokazują **Zapisano**. Porównaj liczbę żądań i zapisów. Symulacja działa w przeglądarce. Nie wysyła żądań ani nie zapisuje danych na serwerze.
+
+Wybierz Neuroscience Design i wklej ten fikcyjny przykład do rozmowy z agentem.
+
+```text
+Klikam „Zapisz” dwa razy przed otrzymaniem odpowiedzi. Formularz A wysyła
+dwa próbne żądania i zapisuje dwa razy. B blokuje przycisk na czas
+oczekiwania i zapisuje raz. Oba pokazują „Zapisano”. Na podstawie tego
+opisu podaj jedną obserwację, jedną hipotezę i test na wypadek utraty
+potwierdzenia. Nie zmieniaj kodu.
+```
+
+Sprawdź, czy agent zauważył podwójny zapis w A i zaproponował test utraty odpowiedzi po zapisie. Sama blokada przycisku nie wystarczy do potwierdzenia, że serwer chroni przed duplikatami.
 
 ## Jeden przycisk, trzy stany
 
@@ -50,18 +66,15 @@ codex plugin add neuroscience-design@neuroscience-design
 
 W nowej sesji wybierz Neuroscience Design z menu umiejętności. Pełna nazwa skilla w Codex CLI to `$neuroscience-design:neuroscience-design`. Przykładowe zadanie brzmi „Porównaj obie tabele z perspektywy kupca, który wybiera najtańszą ofertę z dostawą do piątku”.
 
-Jeśli wolisz używać samego skilla na macOS lub Linuksie, pomiń instalację pluginu i wykonaj poniższe polecenia. Git pobierze do katalogu skilla tylko wybrane pliki. Dzięki temu w menu Codexa zobaczysz jeden wpis.
+### Samodzielny skill
+
+Wybierz jedną metodę instalacji w danym narzędziu. Jeśli chcesz mieć w Codexie sam skill, wykonaj poniższe polecenie lub skopiuj tylko [skills/neuroscience-design/](skills/neuroscience-design/) do katalogu skilli Codexa.
 
 ```sh
-dir="$HOME/.codex/skills/neuroscience-design"
-mkdir -p "$HOME/.codex/skills"
-git clone --sparse https://github.com/pawelmamcarz/neuroscience-design.git "$dir"
-git -C "$dir" sparse-checkout set --no-cone \
-  '/SKILL.md' '/agents/' '/assets/' '/patterns/' '/examples/' '/references/' \
-  '/scripts/' '/evals/' '/package*.json' '/LICENSE' '/.gitignore'
+npx skills add pawelmamcarz/neuroscience-design --skill neuroscience-design --agent codex
 ```
 
-Jeśli masz już klon repozytorium w tym katalogu, zabezpiecz lokalne zmiany i pomiń wiersz z `git clone`. Wykonaj pozostałe polecenia, a następnie zaktualizuj skill przez `git -C "$dir" pull --ff-only`. W nowej sesji wywołaj `$neuroscience-design`.
+W nowej sesji wywołaj `$neuroscience-design`. Jeśli korzystasz z pełnego lub częściowego klonu repozytorium w katalogu skilli, przed instalacją 2.2.3 zabezpiecz cały poprzedni katalog wraz z lokalnymi zmianami i przenieś go poza katalog skilli. Opcjonalne skrypty testowe pozostają w repozytorium źródłowym.
 
 ### Grok Build CLI
 
@@ -76,12 +89,12 @@ W nowej sesji wpisz `/neuroscience-design` albo wybierz tryb, np. `/neuroscience
 
 ### Inni asystenci
 
-Dołącz [SKILL.md](SKILL.md) i odpowiednie podlinkowane przewodniki do swoich zrzutów ekranu, kodu lub nagrania. Przeglądy w Markdownie nie wymagają środowiska uruchomieniowego ani klucza API.
+Dołącz [SKILL.md](skills/neuroscience-design/SKILL.md) i odpowiednie podlinkowane przewodniki do swoich zrzutów ekranu, kodu lub nagrania. Przeglądy w Markdownie nie wymagają środowiska uruchomieniowego ani klucza API.
 
 ## Wypróbuj przegląd
 
 ```text
-Użyj $neuroscience-design, żeby przejrzeć przepływ od kliknięcia Zapisz
+Użyj Neuroscience Design, żeby przejrzeć przepływ od kliknięcia Zapisz
 do zobaczenia zmiany po ponownym otwarciu aplikacji. Zasymuluj wolną
 odpowiedź, utratę połączenia i drugie kliknięcie.
 
@@ -104,7 +117,7 @@ To heurystyki projektowe. Pomagają stawiać hipotezy. Weryfikuj je z ludźmi wy
 
 ## Podziel się przypadkiem
 
-Masz przykład „przed i po”? [Otwórz zgłoszenie](https://github.com/pawelmamcarz/neuroscience-design/issues) z zadaniem, tarciem i tym, co się zmieniło. Szczególnie przydatny jest przypadek, w którym rekomendacja zawiodła. Używaj fikcyjnych danych i usuń prywatne szczegóły. Format, zasady zgłaszania i zasady prywatności znajdziesz w [przykładach](examples/README.md).
+Masz przykład „przed i po”? [Otwórz zgłoszenie](https://github.com/pawelmamcarz/neuroscience-design/issues) z zadaniem, tarciem i tym, co się zmieniło. Szczególnie przydatny jest przypadek, w którym rekomendacja zawiodła. Używaj fikcyjnych danych i usuń prywatne szczegóły. Format, zasady zgłaszania i zasady prywatności znajdziesz w [przykładach](skills/neuroscience-design/examples/README.md).
 
 ## Wybierz tryb pracy
 
@@ -122,13 +135,13 @@ Pisz językiem naturalnym, podaj tryb po nazwie skilla albo w Claude Code i Grok
 | instrument | Zdefiniuj zdarzenia i metryki ochronne, żeby sprawdzić, czy nowy stan Zapisz zmniejsza liczbę podwójnych zapisów. |
 | ethics | Przejrzyj proces anulowania i baner zgód pod kątem wzorców manipulacyjnych. |
 
-[Skill](SKILL.md) kieruje do przewodników o poznaniu, uwadze, informacji zwrotnej, dostępności, AI, instrumentacji i wzorcach zwodniczych oraz do playbooków: checkout, formularze, kreatory, onboarding, ustawienia, uprawnienia i zgody, wyszukiwanie i filtrowanie, tabele danych, dashboardy, ERP, powiadomienia, stany puste i błędy, offline i synchronizacja, mobile, interfejsy AI, interfejsy głosowe i konwersacyjne, tekst dwukierunkowy, współedycja, odzyskanie konta, zlecenia leków i okna przestrzenne. Ograniczenia dowodów opisują [uwagi o źródłach](references/scientific-sources.md).
+[Skill](skills/neuroscience-design/SKILL.md) kieruje do przewodników o poznaniu, uwadze, informacji zwrotnej, dostępności, AI, instrumentacji i wzorcach zwodniczych oraz do playbooków: checkout, formularze, kreatory, onboarding, ustawienia, uprawnienia i zgody, wyszukiwanie i filtrowanie, tabele danych, dashboardy, ERP, powiadomienia, stany puste i błędy, offline i synchronizacja, mobile, interfejsy AI, interfejsy głosowe i konwersacyjne, tekst dwukierunkowy, współedycja, odzyskanie konta, zlecenia leków i okna przestrzenne. Ograniczenia dowodów opisują [uwagi o źródłach](skills/neuroscience-design/references/scientific-sources.md).
 
 ## Zweryfikuj zmianę
 
-- Użyj [szablonu przeglądu](assets/audit-template.md), żeby zapisać obserwacje i testy akceptacyjne.
+- Użyj [szablonu przeglądu](skills/neuroscience-design/assets/audit-template.md), żeby zapisać obserwacje i testy akceptacyjne.
 - Uruchom [opcjonalne testy Playwright i axe](scripts/README.md) na danych syntetycznych. Obejmują jedno- i wieloetapowe przepływy lokalne, zapisują statyczny report.html i wyjaśniają ważony wynik oraz pokrycie.
-- Przeczytaj [przykład z punktacją](examples/scored-save-flow.md), żeby zobaczyć pokrycie, nieprzetestowane kontrole i krytyczne ustalenia podane obok wyniku.
+- Przeczytaj [przykład z punktacją](skills/neuroscience-design/examples/scored-save-flow.md), żeby zobaczyć pokrycie, nieprzetestowane kontrole i krytyczne ustalenia podane obok wyniku.
 - Porównaj zachowanie agenta na [62 scenariuszach ocenianych przez człowieka](evals/README.md). Opcjonalna wstępna ocena przez LLM (`npm run judge`, wymaga `ANTHROPIC_API_KEY`) wysyła treść scenariuszy, kryteria i tekst odpowiedzi do API Anthropic. Źródłem prawdy pozostaje ocena człowieka. GitHub Actions uruchamia automatyczne testy fixture i logiki przy każdym pushu i pull requeście.
 
 ## Licencja

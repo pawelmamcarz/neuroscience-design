@@ -1,9 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFile, readdir, stat } from 'node:fs/promises'
 import { score } from '../scripts/score.mjs'
 import { grade } from '../scripts/evaluate.mjs'
 import scenarios from './scenarios.json' with {type:'json'}
-import rubric from '../assets/scoring-rubric.json' with {type:'json'}
+import rubric from '../skills/neuroscience-design/assets/scoring-rubric.json' with {type:'json'}
+
+const root = new URL('../', import.meta.url)
+const standalone = new URL('skills/neuroscience-design/', root)
 
 test('scores only observed checks and preserves critical issues', () => {
   assert.equal(Object.values(rubric).reduce((a,r)=>a+r.weight,0),100)
@@ -28,8 +32,6 @@ test('incomplete reviews cannot pass and failures identify the criterion', () =>
 })
 
 test('scenarios are well formed and cover every mode', async () => {
-  const { readFile, readdir } = await import('node:fs/promises')
-  const root = new URL('../', import.meta.url)
   const modes = (await readdir(new URL('commands/', root))).map(f => f.replace(/\.md$/, '')).sort()
   assert.equal(modes.length, 9)
   scenarios.forEach((s,i) => {
@@ -52,7 +54,7 @@ test('scenarios are well formed and cover every mode', async () => {
   for (const [doc, pattern] of [['README.md', /\[(\d+) human-graded scenarios\]/], ['README.pl.md', /\[(\d+) scenariuszach/], ['evals/README.md', /\[(\d+) tasks\]/]])
     assert.equal(Number((await readFile(new URL(doc, root), 'utf8')).match(pattern)?.[1]), SCENARIO_COUNT, doc)
   // One outcome per criterion, so a partial miss shows which part failed.
-  const skill = await readFile(new URL('SKILL.md', root), 'utf8')
+  const skill = await readFile(new URL('SKILL.md', standalone), 'utf8')
   const explain = scenarios.find(s => s.id === 27).criteria
   assert.equal(explain.length, 4)
   assert.ok(scenarios.every(s => s.criteria.every(c => !/a mechanism, a counterexample and a measurable prediction/i.test(c) && !skill.includes(c))))
@@ -75,19 +77,21 @@ test('grading tolerates preliminary judge fields but never reads them', () => {
 })
 
 test('plugin manifest, commands and worked example stay in step', async () => {
-  const { readFile, readdir } = await import('node:fs/promises')
-  const root = new URL('../', import.meta.url)
   const json = async p => JSON.parse(await readFile(new URL(p, root), 'utf8'))
   const [pkg, plugin, market, example] = await Promise.all(
-    ['package.json', '.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', 'examples/scored-save-flow.json'].map(json))
+    ['package.json', '.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', new URL('examples/scored-save-flow.json', standalone)].map(json))
   assert.equal(plugin.version, pkg.version)
   assert.equal(market.plugins[0].name, plugin.name)
-  const skill = await readFile(new URL('SKILL.md', root), 'utf8')
+  const skill = await readFile(new URL('SKILL.md', standalone), 'utf8')
   const modes = [...skill.split('## Walk the flow')[0].matchAll(/^- \*\*([a-z]+)\*\*/gm)].map(m => m[1]).sort()
   const commands = (await readdir(new URL('commands/', root))).map(f => f.replace(/\.md$/, '')).sort()
   assert.deepEqual(commands, modes)
-  for (const [, link] of skill.matchAll(/\]\(([^)#]+\.(?:md|json))\)/g))
-    await readFile(new URL(link, root))
+  for (const mode of modes) {
+    const command = await readFile(new URL('commands/' + mode + '.md', root), 'utf8')
+    const paths = [...command.matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/([\w./-]+?\.md)\b/g)].map(m => m[1])
+    assert.ok(paths.includes('skills/' + plugin.name + '/SKILL.md'), mode)
+    for (const path of paths) await readFile(new URL(path, root))
+  }
   const r = score(example)
   assert.equal(r.coverage, 82.5)
   assert.equal(r.score, 67)
@@ -95,8 +99,6 @@ test('plugin manifest, commands and worked example stay in step', async () => {
 })
 
 test('Codex and Grok load the same versioned workflow as Claude Code', async () => {
-  const { readFile, stat } = await import('node:fs/promises')
-  const root = new URL('../', import.meta.url)
   const read = path => readFile(new URL(path, root), 'utf8')
   const json = async path => JSON.parse(await read(path))
   const [pkg, lock, plugin, claude, marketplace] = await Promise.all([
@@ -120,10 +122,44 @@ test('Codex and Grok load the same versioned workflow as Claude Code', async () 
   assert.ok(!('skills' in claude))
 
   const path = new URL('skills/' + plugin.name + '/SKILL.md', base)
-  const adapter = await read(path)
-  const workflow = await read('SKILL.md')
-  const target = adapter.match(/\]\(([^)]+SKILL\.md)\)/)[1]
-  assert.equal(new URL(target, path).href, new URL('SKILL.md', root).href)
-  assert.equal(adapter.split('---')[1], workflow.split('---')[1])
-  assert.ok(workflow.split('---')[1].includes('version: "' + pkg.version + '"'))
+  assert.equal(path.href, new URL('SKILL.md', standalone).href)
+  const metadata = (await read(path)).split('---')[1]
+  assert.ok(metadata.includes('name: ' + pkg.name))
+  assert.ok(metadata.includes('version: "' + pkg.version + '"'))
 })
+
+test('skills add discovers one portable skill with all of its local guides', async () => {
+  // A root SKILL.md makes the CLI copy the entire plugin, including the nested skill.
+  assert.ok(!(await readdir(root)).some(name => name.toLowerCase() === 'skill.md'))
+  const files = await readdir(new URL('skills/', root), {recursive:true, withFileTypes:true})
+  assert.equal(files.filter(f => f.name.toLowerCase() === 'skill.md').length, 1)
+  assert.ok(!files.some(f => f.isSymbolicLink() || f.name === 'plugin.json'))
+  assert.equal(await readFile(new URL('LICENSE', standalone), 'utf8'), await readFile(new URL('LICENSE', root), 'utf8'))
+  await readFile(new URL('agents/openai.yaml', standalone))
+
+  await checkLinks(standalone, await readdir(standalone, {recursive:true}))
+})
+
+test('repository guides link to the current skill and optional runner', async () => {
+  const files = ['README.md', 'README.pl.md']
+  for (const dir of ['commands', 'scripts', 'evals', 'reports', 'research_notes']) {
+    const entries = await readdir(new URL(dir + '/', root), {recursive:true})
+    files.push(...entries.map(name => dir + '/' + name))
+  }
+  await checkLinks(root, files)
+})
+
+async function checkLinks(base, files) {
+  for (const file of files) {
+    if (!file.endsWith('.md')) continue
+    const source = new URL(file, base)
+    const text = await readFile(source, 'utf8')
+    for (const [, link] of text.matchAll(/\]\(([^)#\s]+)/g)) {
+      if (/^https?:\/\//.test(link)) continue
+      const target = new URL(link, source)
+      assert.ok(target.href.startsWith(base.href), file + ' links outside its package to ' + link)
+      const entry = await stat(target)
+      assert.ok(link.endsWith('/') ? entry.isDirectory() : entry.isFile(), file + ' links to ' + link)
+    }
+  }
+}

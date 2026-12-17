@@ -1,6 +1,6 @@
 # Optional browser checks
 
-Use Node 22.12+ and npm in the skill directory. Review the [runner](audit-flow.mjs) before using local data.
+Use Node 22.12+ and npm at the root of a full repository clone. Review the [runner](audit-flow.mjs) before using local data.
 
 ```sh
 npm ci --ignore-scripts
@@ -75,10 +75,10 @@ Use an isolated fixture with no side effects. Only HTTP loopback pages and a sam
 
 ## Score a review
 
-Use [the rubric](../assets/scoring-rubric.json) in check order. Supply a critical findings array and two entries per included area. Prefix evidence with `+ ` for a pass or `- ` for a failure. Use null for unknowns or omit an entire untested area.
+Use [the rubric](../skills/neuroscience-design/assets/scoring-rubric.json) in check order. Supply a critical findings array and two entries per included area. Prefix evidence with `+ ` for a pass or `- ` for a failure. Use null for unknowns or omit an entire untested area.
 
 ```sh
-npm run score -- assets/example-score.json
+npm run score -- skills/neuroscience-design/assets/example-score.json
 ```
 
 Each check receives half its area's weight. Coverage is the sum of tested weights out of 100. The rounded score is passed weight divided by tested weight times 100. No coverage yields null. Compare only matching tested lists, tasks and conditions. The example scores 79 at 35% coverage with a critical duplicate. This project-specific rubric has no clinical or psychometric validation. Never use a score to override a critical failure.

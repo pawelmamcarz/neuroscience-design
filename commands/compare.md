@@ -3,7 +3,7 @@ description: Compare two designs for the same task on errors, completion and rec
 argument-hint: <variant A> <variant B> [task]
 ---
 
-Use the neuroscience-design skill in **compare** mode. Read ${CLAUDE_PLUGIN_ROOT}/SKILL.md first if it is not already loaded, then load only the guides it routes to for this task.
+Use the neuroscience-design skill in **compare** mode. Read ${CLAUDE_PLUGIN_ROOT}/skills/neuroscience-design/SKILL.md first if it is not already loaded, then load only the guides it routes to for this task.
 
 Target: $ARGUMENTS
 
