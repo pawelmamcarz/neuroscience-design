@@ -48,14 +48,18 @@ codex plugin add neuroscience-design@neuroscience-design
 
 Open a new session and select Neuroscience Design in the skills menu. The full skill name in Codex CLI is `$neuroscience-design:neuroscience-design`. For example, ask it to `compare both tables for a buyer choosing the cheapest offer that arrives by Friday`.
 
-For a standalone installation on macOS or Linux, use the commands below. Choose one installation method. An existing clone can be updated with `git pull --ff-only` from its directory.
+If you prefer the standalone skill on macOS or Linux, use the following commands instead of installing the plugin. The sparse checkout keeps the plugin’s second entry out of the skills menu.
 
 ```sh
+dir="$HOME/.codex/skills/neuroscience-design"
 mkdir -p "$HOME/.codex/skills"
-git clone https://github.com/pawelmamcarz/neuroscience-design.git "$HOME/.codex/skills/neuroscience-design"
+git clone --sparse https://github.com/pawelmamcarz/neuroscience-design.git "$dir"
+git -C "$dir" sparse-checkout set --no-cone \
+  '/SKILL.md' '/agents/' '/assets/' '/patterns/' '/examples/' '/references/' \
+  '/scripts/' '/evals/' '/package*.json' '/LICENSE' '/.gitignore'
 ```
 
-Start a new session and invoke `$neuroscience-design`.
+If you already cloned the repository into this directory, save any local changes and skip the `git clone` line. Run the other commands, then update with `git -C "$dir" pull --ff-only`. Start a new session and invoke `$neuroscience-design`.
 
 ### Grok Build CLI
 

@@ -5,11 +5,11 @@ Use Node 22.12+ and npm in the skill directory. Review the [runner](audit-flow.m
 ```sh
 npm ci --ignore-scripts
 npx playwright install chromium --only-shell
-npm test
+node --test evals/browser.test.mjs
 node evals/fixture.mjs
 ```
 
-With the fixture running, use a second terminal in the same directory.
+With the fixture running, use a second terminal in the same directory. To run the full suite, including plugin packaging tests, use `npm test` in a full repository clone.
 
 ```sh
 npm run audit
