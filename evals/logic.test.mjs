@@ -116,6 +116,9 @@ test('Codex and Grok load the same versioned workflow as Claude Code', async () 
   const ui = plugin.extensions['com.openai'].interface
   assert.ok((await stat(new URL(ui.logo, base))).isFile())
 
+  // Claude Code scans skills/ by default. A skills key naming the root would load the workflow twice.
+  assert.ok(!('skills' in claude))
+
   const path = new URL('skills/' + plugin.name + '/SKILL.md', base)
   const adapter = await read(path)
   const workflow = await read('SKILL.md')
