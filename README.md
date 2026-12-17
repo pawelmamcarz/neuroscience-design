@@ -4,7 +4,9 @@
 
 Follow a task from the first tap to a verified result. Neuroscience Design 2.2.4 gives coding agents 30 research-informed design heuristics, 21 product playbooks, worked example reviews and optional browser checks.
 
-[Read the skill](skills/neuroscience-design/SKILL.md) · [Polski](README.pl.md) · [Try a review](#try-a-review) · [See an example](#one-button-three-states)
+[Open in Claude Directory][claude-directory] · [Read the skill](skills/neuroscience-design/SKILL.md) · [Polski](README.pl.md) · [Try a review](#try-a-review) · [See an example](#one-button-three-states)
+
+[claude-directory]: https://claude.ai/customize/plugins/id/a864a022-c7dd-4f98-9c10-155cc2b6a5b8%40anthropic-plugin-directory?via=directory
 
 ## Reviewing safely
 
@@ -39,9 +41,11 @@ A shorter spinner would still leave the shopper guessing. The design decision is
 
 ## Install
 
+For Claude Code, Cowork and the Claude apps, [install Neuroscience Design from Claude Directory][claude-directory]. Choose one installation method per client.
+
 ### Claude Code
 
-Install the plugin from this repository. The one-step form needs Claude Code 2.1.275 or later.
+To install directly from GitHub in Claude Code 2.1.275 or later, run the following command.
 
 ```text
 /plugin install neuroscience-design --marketplace pawelmamcarz/neuroscience-design
@@ -69,7 +73,7 @@ Open a new session and select Neuroscience Design in the skills menu. The full s
 
 ### Standalone skill
 
-Choose one installation method per host. For a standalone Codex skill, run the command below or copy only [skills/neuroscience-design/](skills/neuroscience-design/) into your Codex skills directory.
+For a standalone Codex skill, run the command below or copy only [skills/neuroscience-design/](skills/neuroscience-design/) into your Codex skills directory.
 
 ```sh
 npx skills add pawelmamcarz/neuroscience-design --skill neuroscience-design --agent codex

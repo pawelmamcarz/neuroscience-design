@@ -4,7 +4,9 @@
 
 Prześledź zadanie od pierwszego kliknięcia do potwierdzonego wyniku. Neuroscience Design 2.2.4 daje agentom kodującym 30 heurystyk projektowych inspirowanych badaniami, 21 playbooków produktowych, przykładowe przeglądy i opcjonalne testy w przeglądarce.
 
-[Przeczytaj skill](skills/neuroscience-design/SKILL.md) · [English](README.md) · [Wypróbuj przegląd](#wypróbuj-przegląd) · [Zobacz przykład](#jeden-przycisk-trzy-stany)
+[Otwórz w Claude Directory][claude-directory] · [Przeczytaj skill](skills/neuroscience-design/SKILL.md) · [English](README.md) · [Wypróbuj przegląd](#wypróbuj-przegląd) · [Zobacz przykład](#jeden-przycisk-trzy-stany)
+
+[claude-directory]: https://claude.ai/customize/plugins/id/a864a022-c7dd-4f98-9c10-155cc2b6a5b8%40anthropic-plugin-directory?via=directory
 
 Skill i materiały źródłowe są po angielsku. Agent odpowiada w języku użytkownika.
 
@@ -42,9 +44,11 @@ Krótszy spinner nadal zostawiłby kupującego w niepewności. Decyzja projektow
 
 ## Instalacja
 
+Jeśli korzystasz z Claude Code, Cowork lub aplikacji Claude, [zainstaluj Neuroscience Design z Claude Directory][claude-directory]. W każdym narzędziu wybierz jedną metodę instalacji.
+
 ### Claude Code
 
-Zainstaluj plugin z tego repozytorium. Forma jednokrokowa wymaga Claude Code 2.1.275 lub nowszego.
+Aby zainstalować wtyczkę bezpośrednio z GitHuba w Claude Code 2.1.275 lub nowszym, użyj tego polecenia.
 
 ```text
 /plugin install neuroscience-design --marketplace pawelmamcarz/neuroscience-design
@@ -72,7 +76,7 @@ W nowej sesji wybierz Neuroscience Design z menu umiejętności. Pełna nazwa sk
 
 ### Samodzielny skill
 
-Wybierz jedną metodę instalacji w danym narzędziu. Jeśli chcesz mieć w Codexie sam skill, wykonaj poniższe polecenie lub skopiuj tylko [skills/neuroscience-design/](skills/neuroscience-design/) do katalogu skilli Codexa.
+Jeśli chcesz mieć w Codexie sam skill, wykonaj poniższe polecenie lub skopiuj tylko [skills/neuroscience-design/](skills/neuroscience-design/) do katalogu skilli Codexa.
 
 ```sh
 npx skills add pawelmamcarz/neuroscience-design --skill neuroscience-design --agent codex
