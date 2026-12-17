@@ -37,6 +37,12 @@ Look for a review that identifies the duplicate in A and checks what happens if 
 
 **[Watch the 26-second demo (MP4)](docs/demo/ai-draft.mp4).** Compare immediate replacement with a preview that keeps the original until the user chooses. [Download the interactive HTML](docs/demo/ai-draft.html?raw=true) and open it locally to try **Keep mine**, **Replace draft**, and **Undo replacement**. It uses fixed fictional text and makes no network requests.
 
+### Checkout: recover a payment after a timeout
+
+[![Video preview: the checkout loses the response after the customer taps Pay](docs/demo/checkout-recovery.png)](docs/demo/checkout-recovery.mp4)
+
+**[Watch the 26-second demo (MP4)](docs/demo/checkout-recovery.mp4).** The connection drops after Pay. Keep the attempt visible as unconfirmed, check that same attempt after reload, and show a receipt only after confirmation. In a sandbox, verify that the recovered receipt is for the original attempt and that there is exactly one charge.
+
 ## Start with a task
 
 Pick a flow and paste a prompt into your coding agent with Neuroscience Design selected. Attach a redacted screenshot, code snippet, or short trace if you have one. Start in review mode; ask for edits separately.

@@ -40,6 +40,12 @@ Sprawdź, czy agent zauważył podwójny zapis w A i zaproponował test utraty o
 
 **[Obejrzyj 26-sekundowe demo (MP4)](docs/demo/ai-draft.mp4).** Film po angielsku, bez dźwięku. Porównuje natychmiastowe nadpisanie z podglądem, który zachowuje oryginał do chwili wyboru. [Pobierz interaktywny HTML](docs/demo/ai-draft.html?raw=true) i otwórz go lokalnie. Sprawdź **Keep mine** (zachowaj), **Replace draft** (zastąp) i **Undo replacement** (cofnij). Przykład używa fikcyjnego tekstu i nie łączy się z siecią.
 
+### Checkout: jak sprawdzić płatność po zerwaniu połączenia
+
+[![Podgląd filmu: po kliknięciu Zapłać sklep nie dostaje odpowiedzi](docs/demo/checkout-recovery.png)](docs/demo/checkout-recovery.mp4)
+
+**[Obejrzyj 26-sekundowe demo (MP4)](docs/demo/checkout-recovery.mp4).** Film po angielsku, bez dźwięku. Po zerwaniu połączenia aplikacja pokazuje brak potwierdzenia. Po odświeżeniu sprawdza tę samą próbę, a paragon pokazuje dopiero po potwierdzeniu płatności. W środowisku testowym sprawdź, czy paragon dotyczy pierwszej próby i czy powstało dokładnie jedno obciążenie.
+
 ## Zacznij od konkretnego zadania
 
 Wybierz Neuroscience Design w swoim agencie i wklej polecenie. Jeśli masz zanonimizowany zrzut, fragment kodu lub przebieg testu, dołącz go. Najpierw poproś o przegląd, a dopiero później o zmiany.
