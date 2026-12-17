@@ -2,7 +2,7 @@
 
 **Checkout przeszedł wszystkie testy. Dlaczego klient kliknął „Zapłać” dwa razy?**
 
-Prześledź zadanie od pierwszego kliknięcia do potwierdzonego wyniku. Neuroscience Design 2.2 daje agentom kodującym 30 heurystyk projektowych inspirowanych badaniami, 21 playbooków produktowych, przykładowe przeglądy i opcjonalne testy w przeglądarce.
+Prześledź zadanie od pierwszego kliknięcia do potwierdzonego wyniku. Neuroscience Design 2.2.2 daje agentom kodującym 30 heurystyk projektowych inspirowanych badaniami, 21 playbooków produktowych, przykładowe przeglądy i opcjonalne testy w przeglądarce.
 
 [Przeczytaj skill](SKILL.md) · [English](README.md) · [Wypróbuj przegląd](#wypróbuj-przegląd) · [Zobacz przykład](#jeden-przycisk-trzy-stany)
 
@@ -41,7 +41,16 @@ Skill ładuje się sam, gdy prośba do niego pasuje. Każdy tryb ma też komend�
 
 ### Codex
 
-Uruchom w terminalu na macOS lub Linuksie.
+Aby zainstalować [plugin do Codex](https://developers.openai.com/plugins/build/plugins), uruchom w terminalu poniższe polecenia.
+
+```sh
+codex plugin marketplace add pawelmamcarz/neuroscience-design
+codex plugin add neuroscience-design@neuroscience-design
+```
+
+W nowej sesji wybierz Neuroscience Design z menu umiejętności. Pełna nazwa skilla w Codex CLI to `$neuroscience-design:neuroscience-design`. Przykładowe zadanie brzmi „Porównaj obie tabele z perspektywy kupca, który wybiera najtańszą ofertę z dostawą do piątku”.
+
+Możesz też zainstalować sam skill na macOS lub Linuksie. Wybierz jeden sposób instalacji. Jeśli masz już klon repozytorium, zaktualizuj go poleceniem `git pull --ff-only` w jego katalogu.
 
 ```sh
 mkdir -p "$HOME/.codex/skills"
@@ -49,6 +58,17 @@ git clone https://github.com/pawelmamcarz/neuroscience-design.git "$HOME/.codex/
 ```
 
 Rozpocznij nową sesję i wywołaj `$neuroscience-design`.
+
+### Grok Build CLI
+
+Przed nadaniem zaufania sprawdź [manifest](plugin.json) i [komendy](commands/). Następnie zainstaluj plugin w [Grok CLI](https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/09-plugins.md).
+
+```sh
+grok plugin install pawelmamcarz/neuroscience-design --trust
+grok plugin details neuroscience-design
+```
+
+W nowej sesji wpisz `/neuroscience-design` albo wybierz tryb, np. `/neuroscience-design:audit sprawdź, jak kupiec porównuje ceny i terminy dostaw`.
 
 ### Inni asystenci
 
@@ -84,7 +104,7 @@ Masz przykład „przed i po”? [Otwórz zgłoszenie](https://github.com/pawelm
 
 ## Wybierz tryb pracy
 
-Pisz językiem naturalnym, podaj tryb po `$neuroscience-design` albo w Claude Code uruchom `/neuroscience-design:<tryb>`.
+Pisz językiem naturalnym, podaj tryb po nazwie skilla albo w Claude Code i Grok Build CLI uruchom `/neuroscience-design:<tryb>`.
 
 | Tryb | Przykład |
 | --- | --- |
