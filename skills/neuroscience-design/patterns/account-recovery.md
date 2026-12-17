@@ -1,6 +1,10 @@
 # Account recovery
 
-Covers the account holder who has lost the authenticators needed to sign in, from the methods offered to a used recovery code and a notice on another channel. This is not a forgotten password while another factor still works. That is rebinding. This is not a session timeout. Session expiry, re-authentication and sign-in without a memory test stay in [accessibility](../references/accessibility.md). Use fixture accounts only. Never run this on a real account.
+Review how someone regains access after losing the required authenticators. If another factor still works, distinguish replacing an authenticator from recovering the account. See [accessibility](../references/accessibility.md) for session expiry and sign-in.
+
+## Evidence boundary
+
+Use only a redacted report from a synthetic fixture. Review state labels, outcome counts and notification status. Never access an account, operate a recovery form, handle any credential or request a screenshot of a secret. If the report contains sensitive values, stop and ask for a sanitized version. A missing result is untested.
 
 ## States to design
 
@@ -8,36 +12,41 @@ Covers the account holder who has lost the authenticators needed to sign in, fro
 | --- | --- | --- |
 | Another authenticator still works. | Adding or replacing an authenticator. Not "account recovered". | The path does not issue a recovery code. |
 | No authenticator works. | Methods the product's own policy lists. No security question and no puzzle. | A security question fails the run. |
-| A saved recovery code is enrolled. | The code is shown once at enrollment. It is stored as a hash. | The code is not shown again after enrollment. A second submit of the same code is rejected. |
-| A recovery event completes. | A notice on a channel that did not carry the code. | The fixture outbox holds that notice. |
+| A saved recovery code is enrolled. | Enrollment includes a one-time display. | The redacted trace reports invalidation after use and a replacement. Storage protection requires separate technical evidence. |
+| A recovery event completes. | A notice on a channel that did not carry the code. | The report confirms a notification without disclosing any address. |
 | An issued code is offered. | At least six decimal digits, and a validity the product states. | The opened guidance gives channel maxima: postal 21 or 30 days, text or voice 10 minutes, email 24 hours. Do not invent a shorter rule. |
 
 ## Common failures
 
 - **Knowledge question is the way back in.** Potential critical. The opened guidance forbids knowledge-based authentication and security questions when choosing passwords, and does not list them as a recovery class. Reject the run if one appears.
 - **Forgot password labeled as recovery.** Potential high. Another factor still works, or the account is shown as recovered before a new authenticator is bound. Call the first case rebinding. Do not show recovered until the new authenticator is bound.
-- **Saved code works twice.** Potential critical. The code is shown again after enrollment, or recovery completes with no notice on a channel other than the one that carried the code. Store it hashed, invalidate it after use, and send an independent notice.
+- **Reuse accepted.** Potential critical. A redacted fixture report shows a second success for one single-use method. Require invalidation after use and an independent notice. Do not infer either from a success screen.
 
-## Probes
+## Review a redacted trace
 
-Fixture accounts only. The [runner](../scripts/README.md) can submit one local form. A second submit, a second channel and a rebinding path are manual. Mark unexecuted steps.
+Compare the supplied outcomes with the expected states. For example, a fictional trace can contain only these fields.
 
-1. Path A: a second factor still works. Record the words on the screen. Recovery codes must not be issued.
-2. Path B: no factor works. List every method offered. Fail the run if a security question or a puzzle appears.
-3. Submit one saved code, then submit it again. Count accepts.
-4. Count notices to an address that did not receive the code.
+| Signal | Example outcome |
+| --- | --- |
+| Another factor available | No |
+| Successful uses of the same single-use method | One |
+| Reuse outcome | Rejected |
+| Replacement issued | Yes |
+| Independent notice delivered | Yes |
+
+Record any missing fields as untested. Distinguish the words visible in the interface from the outcomes attested by the fixture. The example is illustrative and cannot establish behavior in another system.
 
 ## Acceptance checks
 
-- Given a working second factor, when the person continues, then the UI calls it adding or replacing an authenticator and does not issue recovery codes.
-- Given no working factor, when methods are listed, then each one is a class the product's policy takes from the four in the opened guidance: saved codes, issued codes, recovery contacts, or repeated identity proofing.
-- Given one saved code, when it is submitted twice, then the second submit fails.
-- Given a completed recovery, when the outbox is read, then one notice went to a channel that did not carry the code.
+- A working second factor leads to a replacement flow with accurate wording.
+- When no factor works, the stated recovery methods match the product's documented policy. Flag knowledge questions and puzzles.
+- The report shows a single success, invalidation of the original method, a rejected reuse event and a replacement.
+- The report confirms a notice through an independent channel. Record only its status.
 
 ## Limits and counterexamples
 
 - This is not a conformance review of NIST SP 800-63B-4, and it is not legal advice. Federal verifier rules are stricter than a private app. The opened HTML does not say the recovery path is as strong as the authenticator it replaces. Do not claim phishing resistance from the screen. [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html).
-- Read section 4.2 of that document before treating a combination of methods as required. The AAL2 combination list was not in the HTML slice used here. Do not paraphrase it.
+- The required combination of recovery methods depends on the assurance level and applicable policy. Leave it unverified without supporting evidence from section 4.2.
 - Re-authentication time limits in the same document are not a rule for every private app. Do not paste them into this flow.
 - A saved code of at least 64 bits, stored hashed, is what the opened HTML says. Do not weaken it in the playbook.
 

@@ -48,11 +48,11 @@ Success criteria below are WCAG 2.2. Levels are noted because A and AA are commo
 ## Timeouts and authentication
 
 - List every time limit: session, cart hold, one-time code, form expiry. For each, verify turn off, adjust or extend, or record which exception applies ([2.2.1](https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html), A).
-- Let a session expire mid-task on a fixture. Verify the warning is announced, the extend action is simple and entered data survives re-authentication ([2.2.5](https://www.w3.org/WAI/WCAG22/Understanding/re-authenticating.html), AAA).
+- From redacted session-expiry evidence, verify the warning is announced, the extend action is simple and entered data survives re-authentication ([2.2.5](https://www.w3.org/WAI/WCAG22/Understanding/re-authenticating.html), AAA).
 - State the inactivity limit up front where data could be lost ([2.2.6](https://www.w3.org/WAI/WCAG22/Understanding/timeouts.html), AAA). Stored drafts raise privacy questions. Check consent and shared-device behavior.
-- Sign in without memorizing, transcribing or solving. Verify a password manager can fill, paste works and a non-puzzle method exists ([3.3.8](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html), AA). Read the object-recognition and personal-content exceptions before judging a CAPTCHA. Those exceptions do not meet [3.3.9](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-enhanced.html). 3.3.9 is AAA. Do not report it as an AA failure, and do not describe object recognition or personal content as free of a memory demand.
-- Test a one-time code on the same device and on a second device. Check that switching apps does not discard the form.
-- Use fixture accounts only. Never test lockout or recovery on a real account.
+- Use redacted sign-in observations to check support for autofill, paste and a non-puzzle method ([3.3.8](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html), AA). Read the object-recognition and personal-content exceptions before judging a CAPTCHA. Those exceptions do not meet [3.3.9](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-enhanced.html). 3.3.9 is AAA. Do not report it as an AA failure, and do not describe object recognition or personal content as free of a memory demand.
+- Compare redacted same-device and cross-device outcomes. Check whether switching apps preserved the form.
+- Review only sanitized outcomes from synthetic fixtures. Never operate a sign-in or recovery flow or handle credentials.
 
 ## Ethical choice architecture
 

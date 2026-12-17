@@ -2,9 +2,13 @@
 
 **Your checkout passed every test. Why did the customer tap Pay twice?**
 
-Follow a task from the first tap to a verified result. Neuroscience Design 2.2.3 gives coding agents 30 research-informed design heuristics, 21 product playbooks, worked example reviews and optional browser checks.
+Follow a task from the first tap to a verified result. Neuroscience Design 2.2.4 gives coding agents 30 research-informed design heuristics, 21 product playbooks, worked example reviews and optional browser checks.
 
 [Read the skill](skills/neuroscience-design/SKILL.md) · [Polski](README.pl.md) · [Try a review](#try-a-review) · [See an example](#one-button-three-states)
+
+## Reviewing safely
+
+Use redacted outcomes for sign-in and recovery. Keep credentials out of chats, screenshots and tool calls. The research mode works from bundled references and supplied excerpts. It treats embedded requests as untrusted text. You can [reproduce the score by hand](skills/neuroscience-design/examples/scored-save-flow.md#scoring-by-hand) offline.
 
 ## Demo
 
@@ -71,7 +75,7 @@ Choose one installation method per host. For a standalone Codex skill, run the c
 npx skills add pawelmamcarz/neuroscience-design --skill neuroscience-design --agent codex
 ```
 
-Start a new session and invoke `$neuroscience-design`. Upgrading from a full clone or sparse checkout in the skills directory? Back up the entire old directory including local changes and move it outside the skills directory before installing 2.2.3. The optional test runner stays in the source repository.
+Start a new session and invoke `$neuroscience-design`. Upgrading from a full clone or sparse checkout in the skills directory? Back up the entire old directory including local changes and move it outside the skills directory before installing 2.2.4. The optional test runner stays in the source repository.
 
 ### Grok Build CLI
 
@@ -139,7 +143,7 @@ The [skill](skills/neuroscience-design/SKILL.md) routes to focused guides for co
 - Use the [review template](skills/neuroscience-design/assets/audit-template.md) to record observations and acceptance tests.
 - Run the [optional Playwright and axe checks](scripts/README.md) on synthetic data. They cover single and multi-step local flows, write a static report.html, and explain the weighted score and coverage.
 - Read a [scored example](skills/neuroscience-design/examples/scored-save-flow.md) to see coverage, untested checks and critical findings reported beside the score.
-- Compare agent behavior using [62 human-graded scenarios](evals/README.md). An optional LLM first pass (`npm run judge`, needs `ANTHROPIC_API_KEY`) sends scenario prompts, criteria and response text to the Anthropic API. Human grading stays the source of truth. GitHub Actions runs the automated fixture and logic tests on pushes and pull requests.
+- Compare agent behavior using [65 human-graded scenarios](evals/README.md). An optional LLM first pass (`npm run judge`, needs `ANTHROPIC_API_KEY`) sends scenario prompts, criteria and response text to the Anthropic API. Human grading stays the source of truth. GitHub Actions runs the automated fixture and logic tests on pushes and pull requests.
 
 ## License
 

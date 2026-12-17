@@ -7,4 +7,4 @@ Use the neuroscience-design skill in **test** mode. Read ${CLAUDE_PLUGIN_ROOT}/s
 
 Target: $ARGUMENTS
 
-Use only an authorized, isolated fixture with synthetic data. For browser automation follow ${CLAUDE_PLUGIN_ROOT}/scripts/README.md. Mark every unexecuted test as untested.
+Use only an authorized, isolated fixture with synthetic data. Follow ${CLAUDE_PLUGIN_ROOT}/skills/neuroscience-design/scripts/README.md. Review sign-in and recovery using redacted outcomes only. Never handle credentials or operate an authentication form. Mark every unexecuted test as untested.
