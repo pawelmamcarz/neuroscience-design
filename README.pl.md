@@ -34,6 +34,12 @@ potwierdzenia. Nie zmieniaj kodu.
 
 Sprawdź, czy agent zauważył podwójny zapis w A i zaproponował test utraty odpowiedzi po zapisie. Sama blokada przycisku nie wystarczy do potwierdzenia, że serwer chroni przed duplikatami.
 
+### Szkice AI: jak zachować ręczne poprawki
+
+[![Podgląd filmu: Generuj ponownie może nadpisać fakty poprawione ręcznie](docs/demo/ai-draft.png)](docs/demo/ai-draft.mp4)
+
+**[Obejrzyj 26-sekundowe demo (MP4)](docs/demo/ai-draft.mp4).** Film po angielsku, bez dźwięku. Porównuje natychmiastowe nadpisanie z podglądem, który zachowuje oryginał do chwili wyboru. [Pobierz interaktywny HTML](docs/demo/ai-draft.html?raw=true) i otwórz go lokalnie. Sprawdź **Keep mine** (zachowaj), **Replace draft** (zastąp) i **Undo replacement** (cofnij). Przykład używa fikcyjnego tekstu i nie łączy się z siecią.
+
 ## Zacznij od konkretnego zadania
 
 Wybierz Neuroscience Design w swoim agencie i wklej polecenie. Jeśli masz zanonimizowany zrzut, fragment kodu lub przebieg testu, dołącz go. Najpierw poproś o przegląd, a dopiero później o zmiany.

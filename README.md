@@ -31,6 +31,12 @@ for a lost confirmation. Leave the code unchanged.
 
 Look for a review that identifies the duplicate in A and checks what happens if a reply is lost after the write. A disabled button alone cannot verify server-side deduplication.
 
+### AI drafts: keep your edits when you regenerate
+
+[![Video preview: Regenerate can overwrite facts edited by hand](docs/demo/ai-draft.png)](docs/demo/ai-draft.mp4)
+
+**[Watch the 26-second demo (MP4)](docs/demo/ai-draft.mp4).** Compare immediate replacement with a preview that keeps the original until the user chooses. [Download the interactive HTML](docs/demo/ai-draft.html?raw=true) and open it locally to try **Keep mine**, **Replace draft**, and **Undo replacement**. It uses fixed fictional text and makes no network requests.
+
 ## Start with a task
 
 Pick a flow and paste a prompt into your coding agent with Neuroscience Design selected. Attach a redacted screenshot, code snippet, or short trace if you have one. Start in review mode; ask for edits separately.
