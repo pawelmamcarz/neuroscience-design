@@ -46,10 +46,10 @@ Unresolved critical risks: duplicate note on a second tap during pending, duplic
 
 ### Scoring
 
-Command, run from the skill directory:
+Run this command from the root of the [full repository](https://github.com/pawelmamcarz/neuroscience-design).
 
 ```sh
-node scripts/score.mjs examples/scored-save-flow.json
+node scripts/score.mjs skills/neuroscience-design/examples/scored-save-flow.json
 ```
 
 Output:

@@ -3,7 +3,7 @@ description: Make the smallest useful UX change, then rerun the failing path and
 argument-hint: <finding or change to implement>
 ---
 
-Use the neuroscience-design skill in **implement** mode. Read ${CLAUDE_PLUGIN_ROOT}/SKILL.md first if it is not already loaded, then load only the guides it routes to for this task.
+Use the neuroscience-design skill in **implement** mode. Read ${CLAUDE_PLUGIN_ROOT}/skills/neuroscience-design/SKILL.md first if it is not already loaded, then load only the guides it routes to for this task.
 
 Target: $ARGUMENTS
 

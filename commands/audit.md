@@ -3,7 +3,7 @@ description: Trace one task, rank findings by consequence and leave the code unc
 argument-hint: <flow, screen, file or URL of a local fixture>
 ---
 
-Use the neuroscience-design skill in **audit** mode. Read ${CLAUDE_PLUGIN_ROOT}/SKILL.md first if it is not already loaded, then load only the guides it routes to for this task.
+Use the neuroscience-design skill in **audit** mode. Read ${CLAUDE_PLUGIN_ROOT}/skills/neuroscience-design/SKILL.md first if it is not already loaded, then load only the guides it routes to for this task.
 
 Target: $ARGUMENTS
 

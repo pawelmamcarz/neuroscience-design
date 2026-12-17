@@ -3,7 +3,7 @@ description: Reproduce a scenario on an isolated fixture, or give concrete manua
 argument-hint: <scenario and fixture>
 ---
 
-Use the neuroscience-design skill in **test** mode. Read ${CLAUDE_PLUGIN_ROOT}/SKILL.md first if it is not already loaded, then load only the guides it routes to for this task.
+Use the neuroscience-design skill in **test** mode. Read ${CLAUDE_PLUGIN_ROOT}/skills/neuroscience-design/SKILL.md first if it is not already loaded, then load only the guides it routes to for this task.
 
 Target: $ARGUMENTS
 
