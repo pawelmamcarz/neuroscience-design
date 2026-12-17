@@ -2,7 +2,7 @@
 
 **Your checkout passed every test. Why did the customer tap Pay twice?**
 
-Follow a task from the first tap to a verified result. Neuroscience Design 2.2 gives coding agents 30 research-informed design heuristics, 21 product playbooks, worked example reviews and optional browser checks.
+Follow a task from the first tap to a verified result. Neuroscience Design 2.2.2 gives coding agents 30 research-informed design heuristics, 21 product playbooks, worked example reviews and optional browser checks.
 
 [Read the skill](SKILL.md) · [Polski](README.pl.md) · [Try a review](#try-a-review) · [See an example](#one-button-three-states)
 
@@ -39,14 +39,38 @@ The skill loads on its own when a request fits. Each mode also has a command, fo
 
 ### Codex
 
-Run this in a terminal on macOS or Linux.
+To install the [Codex plugin](https://developers.openai.com/plugins/build/plugins), run these commands in a terminal.
 
 ```sh
-mkdir -p "$HOME/.codex/skills"
-git clone https://github.com/pawelmamcarz/neuroscience-design.git "$HOME/.codex/skills/neuroscience-design"
+codex plugin marketplace add pawelmamcarz/neuroscience-design
+codex plugin add neuroscience-design@neuroscience-design
 ```
 
-Start a new session and invoke `$neuroscience-design`.
+Open a new session and select Neuroscience Design in the skills menu. The full skill name in Codex CLI is `$neuroscience-design:neuroscience-design`. For example, ask it to `compare both tables for a buyer choosing the cheapest offer that arrives by Friday`.
+
+If you prefer the standalone skill on macOS or Linux, use the following commands instead of installing the plugin. The sparse checkout keeps the plugin’s second entry out of the skills menu.
+
+```sh
+dir="$HOME/.codex/skills/neuroscience-design"
+mkdir -p "$HOME/.codex/skills"
+git clone --sparse https://github.com/pawelmamcarz/neuroscience-design.git "$dir"
+git -C "$dir" sparse-checkout set --no-cone \
+  '/SKILL.md' '/agents/' '/assets/' '/patterns/' '/examples/' '/references/' \
+  '/scripts/' '/evals/' '/package*.json' '/LICENSE' '/.gitignore'
+```
+
+If you already cloned the repository into this directory, save any local changes and skip the `git clone` line. Run the other commands, then update with `git -C "$dir" pull --ff-only`. Start a new session and invoke `$neuroscience-design`.
+
+### Grok Build CLI
+
+Review the [plugin](plugin.json) and [commands](commands/) before trusting this repository. Then install it with the [Grok CLI](https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/09-plugins.md).
+
+```sh
+grok plugin install pawelmamcarz/neuroscience-design --trust
+grok plugin details neuroscience-design
+```
+
+Open a new session. Use `/neuroscience-design` or a mode such as `/neuroscience-design:audit review how a buyer compares prices and delivery dates`.
 
 ### Other assistants
 
@@ -82,7 +106,7 @@ Have a before-and-after example? [Open an issue](https://github.com/pawelmamcarz
 
 ## Choose a workflow
 
-Use natural language, name a mode after `$neuroscience-design`, or in Claude Code run `/neuroscience-design:<mode>`.
+Describe your task in plain language or specify a mode. In Claude Code and Grok Build CLI, you can also run `/neuroscience-design:<mode>`.
 
 | Mode | Example |
 | --- | --- |

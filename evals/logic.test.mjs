@@ -93,3 +93,37 @@ test('plugin manifest, commands and worked example stay in step', async () => {
   assert.equal(r.score, 67)
   assert.equal(r.critical.length, 2)
 })
+
+test('Codex and Grok load the same versioned workflow as Claude Code', async () => {
+  const { readFile, stat } = await import('node:fs/promises')
+  const root = new URL('../', import.meta.url)
+  const read = path => readFile(new URL(path, root), 'utf8')
+  const json = async path => JSON.parse(await read(path))
+  const [pkg, lock, plugin, claude, marketplace] = await Promise.all([
+    'package.json', 'package-lock.json', 'plugin.json', '.claude-plugin/plugin.json', '.agents/plugins/marketplace.json'
+  ].map(json))
+  assert.equal(plugin.$schema, 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json')
+  for (const manifest of [plugin, claude, lock, lock.packages['']]) {
+    assert.equal(manifest.name, pkg.name)
+    assert.equal(manifest.version, pkg.version)
+  }
+  assert.equal(marketplace.name, plugin.name)
+  const entry = marketplace.plugins.find(p => p.name === plugin.name)
+  assert.equal(entry.source.source, 'local')
+  assert.equal(entry.policy.installation, 'AVAILABLE')
+  const base = new URL(entry.source.path, root)
+  assert.deepEqual(await json(new URL('plugin.json', base)), plugin)
+  const ui = plugin.extensions['com.openai'].interface
+  assert.ok((await stat(new URL(ui.logo, base))).isFile())
+
+  // Claude Code scans skills/ by default. A skills key naming the root would load the workflow twice.
+  assert.ok(!('skills' in claude))
+
+  const path = new URL('skills/' + plugin.name + '/SKILL.md', base)
+  const adapter = await read(path)
+  const workflow = await read('SKILL.md')
+  const target = adapter.match(/\]\(([^)]+SKILL\.md)\)/)[1]
+  assert.equal(new URL(target, path).href, new URL('SKILL.md', root).href)
+  assert.equal(adapter.split('---')[1], workflow.split('---')[1])
+  assert.ok(workflow.split('---')[1].includes('version: "' + pkg.version + '"'))
+})

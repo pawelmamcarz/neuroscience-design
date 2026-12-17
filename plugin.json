@@ -1,0 +1,36 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "neuroscience-design",
+  "version": "2.2.2",
+  "description": "Design, audit, compare and test product interfaces for cognitive load, attention, feedback, waiting, error recovery and accessibility.",
+  "author": {
+    "name": "pawelmamcarz",
+    "url": "https://github.com/pawelmamcarz"
+  },
+  "homepage": "https://github.com/pawelmamcarz/neuroscience-design",
+  "repository": "https://github.com/pawelmamcarz/neuroscience-design",
+  "license": "MIT",
+  "keywords": [
+    "ux",
+    "design-review",
+    "accessibility",
+    "cognitive-load",
+    "human-ai-interaction"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Neuroscience Design",
+        "shortDescription": "Review UX flows, feedback, error recovery and accessibility",
+        "longDescription": "Design, audit, compare and test product interfaces for cognitive load, attention, feedback, waiting, error recovery and accessibility.",
+        "developerName": "Paweł Mamcarz",
+        "category": "Design",
+        "websiteURL": "https://github.com/pawelmamcarz/neuroscience-design",
+        "defaultPrompt": [
+          "Review this flow with Neuroscience Design. Separate evidence from hypotheses and give a test for each fix."
+        ],
+        "logo": "./.claude-plugin/icon.png"
+      }
+    }
+  }
+}

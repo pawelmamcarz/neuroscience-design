@@ -1,6 +1,6 @@
 {
   "name": "neuroscience-design",
-  "version": "2.2.0",
+  "version": "2.2.2",
   "description": "Design, audit, compare and test product interfaces for cognitive load, attention, feedback, waiting, error recovery and accessibility.",
   "author": {
     "name": "pawelmamcarz",
@@ -14,9 +14,6 @@
     "accessibility",
     "cognitive-load",
     "human-ai-interaction"
-  ],
-  "skills": [
-    "."
   ],
   "license": "MIT"
 }
