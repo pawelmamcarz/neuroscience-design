@@ -4,7 +4,7 @@
 
 Follow a task from the first tap to a verified result. Neuroscience Design 2.2.4 gives coding agents 30 research-informed design heuristics, 21 product playbooks, worked example reviews and optional browser checks.
 
-[Open in Claude Directory][claude-directory] · [Read the skill](skills/neuroscience-design/SKILL.md) · [Polski](README.pl.md) · [Try a review](#try-a-review) · [See an example](#one-button-three-states)
+[Open in Claude Directory][claude-directory] · [Read the skill](skills/neuroscience-design/SKILL.md) · [Polski](README.pl.md) · [Try a review](#try-a-review) · [Use cases](#start-with-a-task) · [Watch the demo](#demo)
 
 [claude-directory]: https://claude.ai/customize/plugins/id/a864a022-c7dd-4f98-9c10-155cc2b6a5b8%40anthropic-plugin-directory?via=directory
 
@@ -13,6 +13,10 @@ Follow a task from the first tap to a verified result. Neuroscience Design 2.2.4
 Use redacted outcomes for sign-in and recovery. Keep credentials out of chats, screenshots and tool calls. The research mode works from bundled references and supplied excerpts. It treats embedded requests as untrusted text. You can [reproduce the score by hand](skills/neuroscience-design/examples/scored-save-flow.md#scoring-by-hand) offline.
 
 ## Demo
+
+[![Video preview: a slow Save button gives no feedback after two clicks](docs/demo/save-flow.png)](docs/demo/save-flow.mp4)
+
+**[Watch the 26-second demo (MP4)](docs/demo/save-flow.mp4).** No audio needed. The synthetic example starts with two clicks and no visible feedback. It separates that observation from the risk of a duplicate write, then shows a pending state and a test: two clicks while waiting should produce one write and announce the result.
 
 [Two clicks. How many saves?](https://mamcarz.com/en/neuroscience-design/#demo) Try a single click, then two quick clicks. Both forms say **Saved**. Compare their request and write counts. This simulation runs in your browser. It sends no requests and saves no data on a server.
 
@@ -26,6 +30,35 @@ for a lost confirmation. Leave the code unchanged.
 ```
 
 Look for a review that identifies the duplicate in A and checks what happens if a reply is lost after the write. A disabled button alone cannot verify server-side deduplication.
+
+### AI drafts: keep your edits when you regenerate
+
+[![Video preview: Regenerate can overwrite facts edited by hand](docs/demo/ai-draft.png)](docs/demo/ai-draft.mp4)
+
+**[Watch the 26-second demo (MP4)](docs/demo/ai-draft.mp4).** Compare immediate replacement with a preview that keeps the original until the user chooses. [Download the interactive HTML](docs/demo/ai-draft.html?raw=true) and open it locally to try **Keep mine**, **Replace draft**, and **Undo replacement**. It uses fixed fictional text and makes no network requests.
+
+### Checkout: recover a payment after a timeout
+
+[![Video preview: the checkout loses the response after the customer taps Pay](docs/demo/checkout-recovery.png)](docs/demo/checkout-recovery.mp4)
+
+**[Watch the 26-second demo (MP4)](docs/demo/checkout-recovery.mp4).** The connection drops after Pay. Keep the attempt visible as unconfirmed, check that same attempt after reload, and show a receipt only after confirmation. In a sandbox, verify that the recovered receipt is for the original attempt and that there is exactly one charge.
+
+## Start with a task
+
+Pick a flow and paste a prompt into your coding agent with Neuroscience Design selected. Attach a redacted screenshot, code snippet, or short trace if you have one. Start in review mode; ask for edits separately.
+
+| Surface | Try this prompt | What to look for |
+| --- | --- | --- |
+| **Slow Save** | `Review this save flow when the reply is slow or lost. Give me the smallest fix and one retry test.` | A visible pending state and a test that retrying the same action writes once. |
+| **Checkout** | `The payment response times out after I tap Pay. Review what the customer sees before retrying.` | A distinction between unknown and failed, with a way to recover the original attempt. |
+| **Onboarding** | `Review step 2 if I close the tab, return tomorrow, or go Back. Show where entered data is lost.` | A clear resume point and a test that valid entries survive. |
+| **ERP order entry** | `Review keyboard-only entry of 30 order lines. Rank interruptions and preserve expert shortcuts.` | The repeated-work bottleneck and a check for focus and row recovery. |
+| **Search and tables** | `Compare these two result tables for a buyer who needs the cheapest item delivered by Friday.` | The missing decision cue, plus a test that filters and sort survive opening an item. |
+| **AI drafts** | `Audit Regenerate after I edit an AI draft. Check how I compare, undo, or keep my version.` | A way to preserve human edits and compare revisions without guessing which is current. |
+| **Accessibility** | `Review this form using keyboard only and with sound off. Check errors, focus, and status updates.` | An observable keyboard path and an announcement to verify with assistive technology. |
+| **Consent and cancellation** | `Compare accepting and rejecting optional tracking. List extra steps and propose a neutral alternative.` | An exact list of asymmetries and a test that rejecting is as easy as accepting. |
+
+[Worked reviews](skills/neuroscience-design/examples/README.md) include [checkout recovery](skills/neuroscience-design/examples/checkout-lost-response.md), [expert ERP entry](skills/neuroscience-design/examples/erp-order-entry-experts.md) and [AI draft regeneration](skills/neuroscience-design/examples/ai-draft-regenerate.md). Read them for the evidence and the test, not just the recommendation.
 
 ## One button, three states
 
