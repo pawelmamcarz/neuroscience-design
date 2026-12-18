@@ -2,7 +2,7 @@
 
 **Your checkout passed every test. Why did the customer tap Pay twice?**
 
-Follow a task from the first tap to a verified result. Neuroscience Design 2.2.4 gives coding agents 30 research-informed design heuristics, 21 product playbooks, worked example reviews and optional browser checks.
+Follow a task from the first tap to a verified result. Neuroscience Design 2.2.4 gives coding agents 30 research-informed design heuristics, 21 product playbooks, worked example reviews, anonymized field cases and optional browser checks.
 
 [Open in Claude Directory][claude-directory] · [Read the skill](skills/neuroscience-design/SKILL.md) · [Polski](README.pl.md) · [Try a review](#try-a-review) · [Use cases](#start-with-a-task) · [Watch the demo](#demo)
 
@@ -155,7 +155,7 @@ These are design heuristics. They help you form hypotheses. Validate them with p
 
 ## Share a case
 
-Have a before-and-after example? [Open an issue](https://github.com/pawelmamcarz/neuroscience-design/issues) with the task, the friction, and what changed. A case where a recommendation failed is particularly useful. Use fictional data and remove private details. See [worked examples](skills/neuroscience-design/examples/README.md) for the format, the contribution rules and the privacy rules.
+Have a before-and-after example? [Open an issue](https://github.com/pawelmamcarz/neuroscience-design/issues) with the task, the friction, and what changed. A case where a recommendation failed is particularly useful. Use fictional data and remove private details. See [worked examples](skills/neuroscience-design/examples/README.md) for the format, the contribution rules and the privacy rules. A real fix, anonymized, goes to [field cases](skills/neuroscience-design/examples/field-cases/README.md).
 
 ## Choose a workflow
 
@@ -175,10 +175,13 @@ Describe your task in plain language or specify a mode. In Claude Code and Grok 
 
 The [skill](skills/neuroscience-design/SKILL.md) routes to focused guides for cognition, attention, feedback, accessibility, AI, instrumentation and deceptive patterns, and to playbooks for checkout, forms, wizards, onboarding, settings, permissions and consent, search and filtering, data tables, dashboards, enterprise ERP, notifications, empty and error states, offline and sync, mobile, AI interfaces, voice and conversational flows, bidirectional text, collaboration, account recovery, medication orders and spatial windows. Start with [source notes](skills/neuroscience-design/references/scientific-sources.md) for limitations.
 
+It also routes to [127 field cases](skills/neuroscience-design/examples/field-cases/README.md): real fixes, anonymized, each with a check to reuse. Use them to recognize a defect class, never as evidence about your product. [How first fixes fail](skills/neuroscience-design/references/fix-pitfalls.md) lists the ways those fixes fell short and what to ask before merge.
+
 ## Verify a change
 
 - Use the [review template](skills/neuroscience-design/assets/audit-template.md) to record observations and acceptance tests.
 - Run the [optional Playwright and axe checks](scripts/README.md) on synthetic data. They cover single and multi-step local flows, write a static report.html, and explain the weighted score and coverage.
+- Before calling a fix done, run the checklist in [how first fixes fail](skills/neuroscience-design/references/fix-pitfalls.md).
 - Read a [scored example](skills/neuroscience-design/examples/scored-save-flow.md) to see coverage, untested checks and critical findings reported beside the score.
 - Compare agent behavior using [65 human-graded scenarios](evals/README.md). An optional LLM first pass (`npm run judge`, needs `ANTHROPIC_API_KEY`) sends scenario prompts, criteria and response text to the Anthropic API. Human grading stays the source of truth. GitHub Actions runs the automated fixture and logic tests on pushes and pull requests.
 

@@ -55,3 +55,4 @@ Record any missing fields as untested. Distinguish the words visible in the inte
 - [Accessibility and ethics](../references/accessibility.md) for session timeout and accessible authentication. 3.3.8 is the sign-in step. This playbook is the lost-authenticator step.
 - [Deceptive patterns](../references/deceptive-patterns.md) for obstruction that is not a security control.
 - Sibling playbooks: [settings](settings.md) for replacing an authenticator while signed in, [notifications](notifications.md) for the notice on a channel that did not carry the code, [permissions and consent](permissions-and-consent.md) for what a new session may access.
+- Field cases, real fixes anonymized: [sessions, login and one-time links](../examples/field-cases/sessions-login-and-links.md). Reuse the checks, not the cases as evidence.

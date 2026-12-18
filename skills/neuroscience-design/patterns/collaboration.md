@@ -47,3 +47,4 @@ Run with two fixture users and one synthetic document. No live vendor sync. The 
 - [Attention and action](../references/attention.md) for a change the other person may miss.
 - [Evidence guide](../references/scientific-sources.md).
 - Sibling playbooks: [offline and sync](offline-and-sync.md), [notifications](notifications.md), [spatial windows](spatial-windows.md), [AI interfaces](ai-interfaces.md).
+- Field cases, real fixes anonymized: [time and stale state](../examples/field-cases/time-and-stale-state.md), [lost input and live refresh](../examples/field-cases/data-loss-and-live-refresh.md). Reuse the checks, not the cases as evidence.

@@ -98,6 +98,45 @@ test('plugin manifest, commands and worked example stay in step', async () => {
   assert.equal(r.critical.length, 2)
 })
 
+test('field cases keep their template, count and links', async () => {
+  const { readFile, readdir, access } = await import('node:fs/promises')
+  const root = new URL('../', import.meta.url)
+  const dir = new URL('examples/field-cases/', standalone)
+  const files = (await readdir(dir)).filter(f => f.endsWith('.md') && f !== 'README.md').sort()
+  assert.ok(files.length > 0)
+  const fields = ['Before', 'Cause', 'Fix', 'Evidence', 'Severity if unfixed', 'Check to reuse', 'See']
+  const index = await readFile(new URL('README.md', dir), 'utf8')
+  let total = 0
+  for (const file of files) {
+    const text = await readFile(new URL(file, dir), 'utf8')
+    assert.ok(text.split('\n').some(l => l.startsWith('> Real fixes, anonymized.')), file + ' lacks the disclaimer')
+    // A case runs from its heading to the next heading of any level.
+    const cases = text.split(/^### /m).slice(1).map(c => c.split(/^## /m)[0])
+    assert.ok(cases.length > 0, file)
+    cases.forEach((c, i) => {
+      const where = file + ' case ' + (i + 1)
+      assert.ok(c.startsWith(i + 1 + '. '), where + ' is misnumbered')
+      for (const f of fields) assert.ok(c.includes('**' + f + ':**'), where + ' lacks ' + f)
+      const check = c.match(/\*\*Check to reuse:\*\*(.*)/)[1]
+      for (const word of ['given', 'when', 'then']) assert.match(check, new RegExp('\\b' + word + '\\b', 'i'), where + ' check lacks ' + word)
+    })
+    // The index row states the same count as the file.
+    assert.equal(Number(index.match(new RegExp('\\]\\(' + file.replace(/\./g, '\\.') + '\\) \\| (\\d+) \\|'))?.[1]), cases.length, file + ' index count')
+    total += cases.length
+  }
+  // The stated count stays true in every document that quotes it.
+  for (const [doc, pattern] of [['README.md', /\[(\d+) field cases\]/], ['README.pl.md', /\[(\d+) przypadków z praktyki\]/]])
+    assert.equal(Number((await readFile(new URL(doc, root), 'utf8')).match(pattern)?.[1]), total, doc)
+  // Every relative link resolves to a file.
+  for (const path of [...files.map(f => 'skills/neuroscience-design/examples/field-cases/' + f), 'skills/neuroscience-design/examples/field-cases/README.md', 'skills/neuroscience-design/references/fix-pitfalls.md']) {
+    const base = new URL(path, root)
+    for (const [, link] of (await readFile(base, 'utf8')).matchAll(/\]\(([^)\s]+)\)/g)) {
+      if (/^[a-z]+:/i.test(link) || link.startsWith('#')) continue
+      await access(new URL(link.split('#')[0], base)).catch(() => assert.fail(path + ' links to missing ' + link))
+    }
+  }
+})
+
 test('Codex and Grok load the same versioned workflow as Claude Code', async () => {
   const read = path => readFile(new URL(path, root), 'utf8')
   const json = async path => JSON.parse(await read(path))
