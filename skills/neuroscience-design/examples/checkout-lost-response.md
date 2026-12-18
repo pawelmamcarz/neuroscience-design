@@ -66,4 +66,4 @@ Unresolved critical risks: duplicate charge after a lost response, duplicate cha
 
 No score was requested. Automated checks were not run and could not establish accessibility.
 
-Related: [checkout](../patterns/checkout.md), [forms](../patterns/forms.md), [mobile](../patterns/mobile.md), [feedback](../references/feedback.md), [accessibility and ethics](../references/accessibility.md), [instrumentation](../references/instrumentation.md), [runner](../scripts/README.md).
+Related: [checkout](../patterns/checkout.md), [forms](../patterns/forms.md), [mobile](../patterns/mobile.md), [feedback](../references/feedback.md), [accessibility and ethics](../references/accessibility.md), [instrumentation](../references/instrumentation.md), [manual checks](../scripts/README.md).

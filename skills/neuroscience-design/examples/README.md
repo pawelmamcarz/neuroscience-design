@@ -13,7 +13,7 @@ Each review separates what was observed from what was inferred, reports potentia
 | [AI draft and Regenerate](ai-draft-regenerate.md) | audit | Manual edits lost on regenerate in an AI writing surface. |
 | [Clean review of a settings page](clean-review-settings.md) | audit | No actionable finding. Limitations and untested states still reported. |
 | [Failed recommendation: progressive disclosure](failed-recommendation-progressive-disclosure.md) | compare | A recommendation that was tried and measured worse on the fixture task. Illustrative only. |
-| [Scored save flow](scored-save-flow.md) with [input](scored-save-flow.json) | audit with score | Rubric input, real `score.mjs` output, coverage and a critical finding kept visible beside the score. |
+| [Scored save flow](scored-save-flow.md) with [input](scored-save-flow.json) | audit with score | A hand calculation using the included rubric, with coverage and both critical findings beside the score. |
 
 ## Field cases
 
@@ -38,7 +38,7 @@ Open an issue or a pull request with one file in this directory. For a real fix,
 - List untested states. Mark every check passed, failed or untested.
 - Cases where a recommendation failed, or where simplifying hurt trained users, are wanted. Say what was recommended, what was compared, what got worse and what you concluded. Do not soften the result.
 - A clean review is a valid case. Do not add a finding to fill the table.
-- Link to files in [references](../references/scientific-sources.md) and [patterns](../patterns/forms.md) at file level. Add an external link only if you opened it and it supports the claim.
+- Link to files in [references](../references/scientific-sources.md) and [patterns](../patterns/forms.md) at file level. Include the provenance of any supplied excerpt and flag missing primary evidence.
 - Do not present a single case as a general rule. Do not derive thresholds or percentages from it.
 
 ## Privacy and data rules

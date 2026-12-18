@@ -7,8 +7,18 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
-    # Self-hosted runner bielik-neuroscience-design-1 (Linux x64) on bielik.
-    runs-on: [self-hosted, Linux, X64, bielik]
+    # The self-hosted runner bielik-neuroscience-design-1 (Linux x64) runs only
+    # for the repository owner, on a push or on a pull request from a branch of
+    # this repository. Everything else, including every fork, runs on a GitHub
+    # runner. A fork can edit this file in its own pull request, so this is not
+    # a security boundary: also require approval for all external contributors
+    # under Settings > Actions > General.
+    runs-on: >-
+      ${{ (github.actor == github.repository_owner
+      && github.triggering_actor == github.repository_owner
+      && (github.event_name == 'push'
+      || github.event.pull_request.head.repo.full_name == github.repository))
+      && fromJSON('["self-hosted","Linux","X64","bielik"]') || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
@@ -19,8 +29,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
-      # No --with-deps: the runner user has no sudo; Chromium system libs are
-      # already installed on bielik. Browsers go to this runner's own
-      # PLAYWRIGHT_BROWSERS_PATH.
-      - run: npx playwright install chromium --only-shell
+      # No --with-deps on bielik: the runner user has no sudo and the Chromium
+      # system libraries are already installed. A GitHub runner needs them.
+      - run: npx playwright install chromium --only-shell ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }}
       - run: npm test

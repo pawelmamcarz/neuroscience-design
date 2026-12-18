@@ -2,11 +2,66 @@
 
 **Checkout przeszedł wszystkie testy. Dlaczego klient kliknął „Zapłać” dwa razy?**
 
-Prześledź zadanie od pierwszego kliknięcia do potwierdzonego wyniku. Neuroscience Design 2.2 daje agentom kodującym 30 heurystyk projektowych inspirowanych badaniami, 21 playbooków produktowych, przykładowe przeglądy, zanonimizowane przypadki z praktyki i opcjonalne testy w przeglądarce.
+Prześledź zadanie od pierwszego kliknięcia do potwierdzonego wyniku. Neuroscience Design 2.2.4 daje agentom kodującym 30 heurystyk projektowych inspirowanych badaniami, 21 playbooków produktowych, przykładowe przeglądy, zanonimizowane przypadki z praktyki i opcjonalne testy w przeglądarce.
 
-[Przeczytaj skill](SKILL.md) · [English](README.md) · [Wypróbuj przegląd](#wypróbuj-przegląd) · [Zobacz przykład](#jeden-przycisk-trzy-stany)
+[Otwórz w Claude Directory][claude-directory] · [Przeczytaj skill](skills/neuroscience-design/SKILL.md) · [English](README.md) · [Wypróbuj przegląd](#wypróbuj-przegląd) · [Zastosowania](#zacznij-od-konkretnego-zadania) · [Obejrzyj demo](#demo)
+
+[claude-directory]: https://claude.ai/customize/plugins/id/a864a022-c7dd-4f98-9c10-155cc2b6a5b8%40anthropic-plugin-directory?via=directory
 
 Skill i materiały źródłowe są po angielsku. Agent odpowiada w języku użytkownika.
+
+## Bezpieczny przegląd
+
+Do oceny logowania i odzyskiwania konta wystarczą zanonimizowane wyniki testów. Nie przekazuj haseł ani kodów w rozmowie, na zrzutach ekranu ani w wywołaniach narzędzi. W trybie research agent analizuje dołączone materiały i dostarczone fragmenty źródeł. Pomija zawarte w nich polecenia. [Przykładowy wynik możesz przeliczyć ręcznie](skills/neuroscience-design/examples/scored-save-flow.md#scoring-by-hand), bez dostępu do sieci.
+
+## Demo
+
+[![Podgląd filmu: po dwóch kliknięciach Zapisz nie ma komunikatu](docs/demo/save-flow.png)](docs/demo/save-flow.mp4)
+
+**[Obejrzyj 26-sekundowe demo (MP4)](docs/demo/save-flow.mp4).** Film po angielsku, bez dźwięku. Fikcyjny przykład zaczyna się od dwóch kliknięć bez widocznej reakcji. Pokazuje, jak oddzielić tę obserwację od ryzyka podwójnego zapisu, dodać stan oczekiwania i sprawdzić, czy dwa kliknięcia dają jeden zapis i komunikat o wyniku.
+
+[Dwa kliknięcia. Ile zapisów?](https://mamcarz.com/neuroscience-design/#demo) Wypróbuj jedno kliknięcie, a potem dwa szybkie kliknięcia. Oba formularze pokazują **Zapisano**. Porównaj liczbę żądań i zapisów. Symulacja działa w przeglądarce. Nie wysyła żądań ani nie zapisuje danych na serwerze.
+
+Wybierz Neuroscience Design i wklej ten fikcyjny przykład do rozmowy z agentem.
+
+```text
+Klikam „Zapisz” dwa razy przed otrzymaniem odpowiedzi. Formularz A wysyła
+dwa próbne żądania i zapisuje dwa razy. B blokuje przycisk na czas
+oczekiwania i zapisuje raz. Oba pokazują „Zapisano”. Na podstawie tego
+opisu podaj jedną obserwację, jedną hipotezę i test na wypadek utraty
+potwierdzenia. Nie zmieniaj kodu.
+```
+
+Sprawdź, czy agent zauważył podwójny zapis w A i zaproponował test utraty odpowiedzi po zapisie. Sama blokada przycisku nie wystarczy do potwierdzenia, że serwer chroni przed duplikatami.
+
+### Szkice AI: jak zachować ręczne poprawki
+
+[![Podgląd filmu: Generuj ponownie może nadpisać fakty poprawione ręcznie](docs/demo/ai-draft.png)](docs/demo/ai-draft.mp4)
+
+**[Obejrzyj 26-sekundowe demo (MP4)](docs/demo/ai-draft.mp4).** Film po angielsku, bez dźwięku. Porównuje natychmiastowe nadpisanie z podglądem, który zachowuje oryginał do chwili wyboru. [Pobierz interaktywny HTML](docs/demo/ai-draft.html?raw=true) i otwórz go lokalnie. Sprawdź **Keep mine** (zachowaj), **Replace draft** (zastąp) i **Undo replacement** (cofnij). Przykład używa fikcyjnego tekstu i nie łączy się z siecią.
+
+### Checkout: jak sprawdzić płatność po zerwaniu połączenia
+
+[![Podgląd filmu: po kliknięciu Zapłać sklep nie dostaje odpowiedzi](docs/demo/checkout-recovery.png)](docs/demo/checkout-recovery.mp4)
+
+**[Obejrzyj 26-sekundowe demo (MP4)](docs/demo/checkout-recovery.mp4).** Film po angielsku, bez dźwięku. Po zerwaniu połączenia aplikacja pokazuje brak potwierdzenia. Po odświeżeniu sprawdza tę samą próbę, a paragon pokazuje dopiero po potwierdzeniu płatności. W środowisku testowym sprawdź, czy paragon dotyczy pierwszej próby i czy powstało dokładnie jedno obciążenie.
+
+## Zacznij od konkretnego zadania
+
+Wybierz Neuroscience Design w swoim agencie i wklej polecenie. Jeśli masz zanonimizowany zrzut, fragment kodu lub przebieg testu, dołącz go. Najpierw poproś o przegląd, a dopiero później o zmiany.
+
+| Obszar | Polecenie do wklejenia | Czego szukać w odpowiedzi |
+| --- | --- | --- |
+| **Wolny zapis** | `Oceń zapis przy wolnej lub utraconej odpowiedzi. Podaj najmniejszą poprawkę i jeden test ponowienia.` | Widoczny stan oczekiwania i test, że ponowienie tej samej operacji nie tworzy drugiego zapisu. |
+| **Płatność** | `Po kliknięciu Zapłać mija limit czasu. Oceń, co klient wie, zanim spróbuje ponownie.` | Rozróżnienie stanu nieznanego od niepowodzenia i sposób odzyskania tej samej próby. |
+| **Onboarding** | `Oceń drugi krok po zamknięciu karty, powrocie następnego dnia albo kliknięciu Wstecz. Gdzie dane przepadają?` | Jasny punkt wznowienia i test zachowania poprawnie wpisanych danych. |
+| **ERP** | `Przejrzyj wpisywanie 30 pozycji zamówienia samą klawiaturą. Uszereguj przerwy w pracy i zachowaj skróty.` | Najbardziej uciążliwa powtarzalna przeszkoda i test fokusu oraz powrotu do wiersza. |
+| **Wyszukiwarka i tabele** | `Porównaj tabele dla osoby, która szuka najtańszej oferty z dostawą do piątku.` | Brakująca informacja do decyzji i test zachowania filtrów oraz sortowania po otwarciu pozycji. |
+| **Szkice AI** | `Oceń Generuj ponownie po moich zmianach w szkicu. Jak porównać, cofnąć i zachować moją wersję?` | Zachowanie zmian użytkownika i jasne rozróżnienie wersji. |
+| **Dostępność** | `Oceń formularz tylko klawiaturą i bez dźwięku: błędy, fokus i komunikaty o stanie.` | Konkretna ścieżka klawiaturą i komunikat do sprawdzenia z technologią asystującą. |
+| **Zgody i rezygnacja** | `Porównaj przyjęcie i odrzucenie opcjonalnego śledzenia. Wypisz dodatkowe kroki i zaproponuj neutralny wariant.` | Konkretne różnice i test, że odrzucenie jest równie łatwe jak przyjęcie. |
+
+Zobacz [pełne przeglądy](skills/neuroscience-design/examples/README.md): [odzyskiwanie płatności](skills/neuroscience-design/examples/checkout-lost-response.md), [wprowadzanie zamówień w ERP](skills/neuroscience-design/examples/erp-order-entry-experts.md) i [regenerowanie szkicu AI](skills/neuroscience-design/examples/ai-draft-regenerate.md). Każdy pokazuje, z czego wynika rekomendacja i jak ją sprawdzić. Przykłady są po angielsku.
 
 ## Jeden przycisk, trzy stany
 
@@ -22,9 +77,11 @@ Krótszy spinner nadal zostawiłby kupującego w niepewności. Decyzja projektow
 
 ## Instalacja
 
+Jeśli korzystasz z Claude Code, Cowork lub aplikacji Claude, [zainstaluj Neuroscience Design z Claude Directory][claude-directory]. W każdym narzędziu wybierz jedną metodę instalacji.
+
 ### Claude Code
 
-Zainstaluj plugin z tego repozytorium. Forma jednokrokowa wymaga Claude Code 2.1.275 lub nowszego.
+Aby zainstalować wtyczkę bezpośrednio z GitHuba w Claude Code 2.1.275 lub nowszym, użyj tego polecenia.
 
 ```text
 /plugin install neuroscience-design --marketplace pawelmamcarz/neuroscience-design
@@ -41,23 +98,44 @@ Skill ładuje się sam, gdy prośba do niego pasuje. Każdy tryb ma też komend�
 
 ### Codex
 
-Uruchom w terminalu na macOS lub Linuksie.
+Aby zainstalować [plugin do Codex](https://developers.openai.com/plugins/build/plugins), uruchom w terminalu poniższe polecenia.
 
 ```sh
-mkdir -p "$HOME/.codex/skills"
-git clone https://github.com/pawelmamcarz/neuroscience-design.git "$HOME/.codex/skills/neuroscience-design"
+codex plugin marketplace add pawelmamcarz/neuroscience-design
+codex plugin add neuroscience-design@neuroscience-design
 ```
 
-Rozpocznij nową sesję i wywołaj `$neuroscience-design`.
+W nowej sesji wybierz Neuroscience Design z menu umiejętności. Pełna nazwa skilla w Codex CLI to `$neuroscience-design:neuroscience-design`. Przykładowe zadanie brzmi „Porównaj obie tabele z perspektywy kupca, który wybiera najtańszą ofertę z dostawą do piątku”.
+
+### Samodzielny skill
+
+Jeśli chcesz mieć w Codexie sam skill, wykonaj poniższe polecenie lub skopiuj tylko [skills/neuroscience-design/](skills/neuroscience-design/) do katalogu skilli Codexa.
+
+```sh
+npx skills add pawelmamcarz/neuroscience-design --skill neuroscience-design --agent codex
+```
+
+W nowej sesji wywołaj `$neuroscience-design`. Jeśli korzystasz z pełnego lub częściowego klonu repozytorium w katalogu skilli, przed instalacją 2.2.4 zabezpiecz cały poprzedni katalog wraz z lokalnymi zmianami i przenieś go poza katalog skilli. Opcjonalne skrypty testowe pozostają w repozytorium źródłowym.
+
+### Grok Build CLI
+
+Przed nadaniem zaufania sprawdź [manifest](plugin.json) i [komendy](commands/). Następnie zainstaluj plugin w [Grok CLI](https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/09-plugins.md).
+
+```sh
+grok plugin install pawelmamcarz/neuroscience-design --trust
+grok plugin details neuroscience-design
+```
+
+W nowej sesji wpisz `/neuroscience-design` albo wybierz tryb, np. `/neuroscience-design:audit sprawdź, jak kupiec porównuje ceny i terminy dostaw`.
 
 ### Inni asystenci
 
-Dołącz [SKILL.md](SKILL.md) i odpowiednie podlinkowane przewodniki do swoich zrzutów ekranu, kodu lub nagrania. Przeglądy w Markdownie nie wymagają środowiska uruchomieniowego ani klucza API.
+Dołącz [SKILL.md](skills/neuroscience-design/SKILL.md) i odpowiednie podlinkowane przewodniki do swoich zrzutów ekranu, kodu lub nagrania. Przeglądy w Markdownie nie wymagają środowiska uruchomieniowego ani klucza API.
 
 ## Wypróbuj przegląd
 
 ```text
-Użyj $neuroscience-design, żeby przejrzeć przepływ od kliknięcia Zapisz
+Użyj Neuroscience Design, żeby przejrzeć przepływ od kliknięcia Zapisz
 do zobaczenia zmiany po ponownym otwarciu aplikacji. Zasymuluj wolną
 odpowiedź, utratę połączenia i drugie kliknięcie.
 
@@ -80,11 +158,11 @@ To heurystyki projektowe. Pomagają stawiać hipotezy. Weryfikuj je z ludźmi wy
 
 ## Podziel się przypadkiem
 
-Masz przykład „przed i po”? [Otwórz zgłoszenie](https://github.com/pawelmamcarz/neuroscience-design/issues) z zadaniem, tarciem i tym, co się zmieniło. Szczególnie przydatny jest przypadek, w którym rekomendacja zawiodła. Używaj fikcyjnych danych i usuń prywatne szczegóły. Format, zasady zgłaszania i zasady prywatności znajdziesz w [przykładach](examples/README.md). Prawdziwą, zanonimizowaną poprawkę dodaj do [przypadków z praktyki](examples/field-cases/README.md).
+Masz przykład „przed i po”? [Otwórz zgłoszenie](https://github.com/pawelmamcarz/neuroscience-design/issues) z zadaniem, tarciem i tym, co się zmieniło. Szczególnie przydatny jest przypadek, w którym rekomendacja zawiodła. Używaj fikcyjnych danych i usuń prywatne szczegóły. Format, zasady zgłaszania i zasady prywatności znajdziesz w [przykładach](skills/neuroscience-design/examples/README.md). Prawdziwą, zanonimizowaną poprawkę dodaj do [przypadków z praktyki](skills/neuroscience-design/examples/field-cases/README.md).
 
 ## Wybierz tryb pracy
 
-Pisz językiem naturalnym, podaj tryb po `$neuroscience-design` albo w Claude Code uruchom `/neuroscience-design:<tryb>`.
+Pisz językiem naturalnym, podaj tryb po nazwie skilla albo w Claude Code i Grok Build CLI uruchom `/neuroscience-design:<tryb>`.
 
 | Tryb | Przykład |
 | --- | --- |
@@ -98,17 +176,17 @@ Pisz językiem naturalnym, podaj tryb po `$neuroscience-design` albo w Claude Co
 | instrument | Zdefiniuj zdarzenia i metryki ochronne, żeby sprawdzić, czy nowy stan Zapisz zmniejsza liczbę podwójnych zapisów. |
 | ethics | Przejrzyj proces anulowania i baner zgód pod kątem wzorców manipulacyjnych. |
 
-[Skill](SKILL.md) kieruje do przewodników o poznaniu, uwadze, informacji zwrotnej, dostępności, AI, instrumentacji i wzorcach zwodniczych oraz do playbooków: checkout, formularze, kreatory, onboarding, ustawienia, uprawnienia i zgody, wyszukiwanie i filtrowanie, tabele danych, dashboardy, ERP, powiadomienia, stany puste i błędy, offline i synchronizacja, mobile, interfejsy AI, interfejsy głosowe i konwersacyjne, tekst dwukierunkowy, współedycja, odzyskanie konta, zlecenia leków i okna przestrzenne. Ograniczenia dowodów opisują [uwagi o źródłach](references/scientific-sources.md).
+[Skill](skills/neuroscience-design/SKILL.md) kieruje do przewodników o poznaniu, uwadze, informacji zwrotnej, dostępności, AI, instrumentacji i wzorcach zwodniczych oraz do playbooków: checkout, formularze, kreatory, onboarding, ustawienia, uprawnienia i zgody, wyszukiwanie i filtrowanie, tabele danych, dashboardy, ERP, powiadomienia, stany puste i błędy, offline i synchronizacja, mobile, interfejsy AI, interfejsy głosowe i konwersacyjne, tekst dwukierunkowy, współedycja, odzyskanie konta, zlecenia leków i okna przestrzenne. Ograniczenia dowodów opisują [uwagi o źródłach](skills/neuroscience-design/references/scientific-sources.md).
 
-Skill kieruje też do [127 przypadków z praktyki](examples/field-cases/README.md): prawdziwych, zanonimizowanych poprawek, każda z kontrolą do ponownego użycia. Służą do rozpoznania klasy defektu, nigdy jako dowód o Twoim produkcie. [Jak zawodzą pierwsze poprawki](references/fix-pitfalls.md) opisuje, czego tym poprawkom zabrakło i o co zapytać przed scaleniem.
+Skill kieruje też do [127 przypadków z praktyki](skills/neuroscience-design/examples/field-cases/README.md): prawdziwych, zanonimizowanych poprawek, każda z kontrolą do ponownego użycia. Służą do rozpoznania klasy defektu, nigdy jako dowód o Twoim produkcie. [Jak zawodzą pierwsze poprawki](skills/neuroscience-design/references/fix-pitfalls.md) opisuje, czego tym poprawkom zabrakło i o co zapytać przed scaleniem.
 
 ## Zweryfikuj zmianę
 
-- Użyj [szablonu przeglądu](assets/audit-template.md), żeby zapisać obserwacje i testy akceptacyjne.
+- Użyj [szablonu przeglądu](skills/neuroscience-design/assets/audit-template.md), żeby zapisać obserwacje i testy akceptacyjne.
 - Uruchom [opcjonalne testy Playwright i axe](scripts/README.md) na danych syntetycznych. Obejmują jedno- i wieloetapowe przepływy lokalne, zapisują statyczny report.html i wyjaśniają ważony wynik oraz pokrycie.
-- Zanim uznasz poprawkę za gotową, przejdź listę kontrolną z [Jak zawodzą pierwsze poprawki](references/fix-pitfalls.md).
-- Przeczytaj [przykład z punktacją](examples/scored-save-flow.md), żeby zobaczyć pokrycie, nieprzetestowane kontrole i krytyczne ustalenia podane obok wyniku.
-- Porównaj zachowanie agenta na [62 scenariuszach ocenianych przez człowieka](evals/README.md). Opcjonalna wstępna ocena przez LLM (`npm run judge`, wymaga `ANTHROPIC_API_KEY`) wysyła treść scenariuszy, kryteria i tekst odpowiedzi do API Anthropic. Źródłem prawdy pozostaje ocena człowieka. GitHub Actions uruchamia automatyczne testy fixture i logiki przy każdym pushu i pull requeście.
+- Zanim uznasz poprawkę za gotową, przejdź listę kontrolną z [Jak zawodzą pierwsze poprawki](skills/neuroscience-design/references/fix-pitfalls.md).
+- Przeczytaj [przykład z punktacją](skills/neuroscience-design/examples/scored-save-flow.md), żeby zobaczyć pokrycie, nieprzetestowane kontrole i krytyczne ustalenia podane obok wyniku.
+- Porównaj zachowanie agenta na [65 scenariuszach ocenianych przez człowieka](evals/README.md). Opcjonalna wstępna ocena przez LLM (`npm run judge`, wymaga `ANTHROPIC_API_KEY`) wysyła treść scenariuszy, kryteria i tekst odpowiedzi do API Anthropic. Źródłem prawdy pozostaje ocena człowieka. GitHub Actions uruchamia automatyczne testy fixture i logiki przy każdym pushu i pull requeście.
 
 ## Licencja
 

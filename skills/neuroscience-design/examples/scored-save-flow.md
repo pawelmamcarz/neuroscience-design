@@ -1,6 +1,6 @@
 # Task review
 
-> Fictional example. "Fieldmark" is an invented inspection-notes app. The notes, runs and counts are synthetic and come from an imagined isolated fixture. Nothing here is a real measurement. The score below is the real output of the scoring script for the input file in this directory.
+> Fictional example. "Fieldmark" is an invented inspection-notes app. The notes, runs and counts are synthetic and come from an imagined isolated fixture. Nothing here is a real measurement.
 
 Task and completion criterion: tap Save on a site note and see the same single note after reopening the app · audience: field inspectors on a phone, frequent use, often on a weak connection · environment: fixture build `fx-field-05`, synthetic notes, fixture ledger of note records, mobile viewport, touch and hardware keyboard · evidence supplied: reviewer runs on the fixture, request log, ledger rows · untested states: target distinguishability and discoverability of changes with people, screen reader announcements, reduced motion, real devices, offline queue, concurrent edit from a second device.
 
@@ -44,50 +44,34 @@ A score was requested. The input is [scored-save-flow.json](scored-save-flow.jso
 
 Unresolved critical risks: duplicate note on a second tap during pending, duplicate note after Try again on a committed save whose response was lost. Both stay first regardless of the score. Confidence is medium for each and does not lower the severity. Whether a live server deduplicates is unknown.
 
-### Scoring
+### Scoring by hand
 
-Command, run from the skill directory:
+**Two critical findings remain open.** Both a second tap during a save and a retry after a lost response created duplicate records. Keep these findings visible alongside **82.5% coverage and a score of 67/100**.
 
-```sh
-node scripts/score.mjs examples/scored-save-flow.json
-```
+Match each area in the [evidence](scored-save-flow.json) to the same key in the [rubric](../assets/scoring-rubric.json). Each area has two checks in the same order in both files. Each check carries half the area's weight.
 
-Output:
+- `+` means the check passed. Count its weight in both the tested and passed columns.
+- `-` means the check failed. Count its weight only in the tested column.
+- `null` means untested. Leave its weight out of both columns.
 
-```json
-{
-  "critical": [
-    "Second tap during pending created two note records in runs 2 and 5",
-    "Try again after a committed save with a lost response created a second note record in 3 of 3 runs"
-  ],
-  "coverage": 82.5,
-  "tested": [
-    "accessibility.0",
-    "feedback.0",
-    "feedback.1",
-    "load.0",
-    "load.1",
-    "predictability.0",
-    "predictability.1",
-    "recovery.0",
-    "recovery.1",
-    "sensory.0",
-    "waiting.0",
-    "waiting.1"
-  ],
-  "score": 67
-}
-```
+| Area | Weight | Check 1 | Check 2 | Tested weight | Passed weight |
+| --- | ---: | --- | --- | ---: | ---: |
+| load | 20 | + | + | 20 | 20 |
+| predictability | 15 | + | - | 15 | 7.5 |
+| feedback | 15 | + | - | 15 | 7.5 |
+| recovery | 15 | + | - | 15 | 7.5 |
+| attention | 10 | null | null | 0 | 0 |
+| accessibility | 10 | + | null | 5 | 5 |
+| waiting | 10 | + | - | 10 | 5 |
+| sensory | 5 | + | null | 2.5 | 2.5 |
+| **Total** | **100** | | | **82.5** | **55** |
 
-How to read it:
+**Coverage** measures the share of rubric weight tested. Twelve of sixteen checks have evidence. Together they cover 82.5 ÷ 100 × 100 = **82.5%**.
 
-- `critical` is listed first and is not folded into the number. Two critical findings are open.
-- `coverage` is 82.5 of 100 rubric weight. Twelve of sixteen checks have evidence. The whole attention area and one check each in accessibility and sensory are `null`, meaning untested.
-- `score` is 67. It is the share of tested weight that passed, rounded. Untested checks neither raise nor lower it.
-- A `null` is not a pass. Do not report 67 without the coverage and the open critical findings.
-- The score compares like tasks only: the same task, fixture and tested checks before and after a change. It is not a grade of the product and not a measure of accessibility.
-- Four checks failed: `predictability.1`, `feedback.1`, `recovery.1`, `waiting.1`. Each maps to a finding above. The second critical finding surfaces in the rubric as `waiting.1`, so the `critical` list carries it explicitly.
+**Score** measures the share of tested weight that passed. Eight checks passed and four failed. Round 55 ÷ 82.5 × 100 to the nearest whole number for **67/100**. If tested weight is zero, leave the score unset.
 
-Each entry in the input is `+ evidence`, `- evidence` or `null`. Evidence strings describe what was observed on the fixture, not an opinion.
+The failed second checks correspond to a discarded draft (predictability), a false confirmation (feedback), a duplicate after a second tap (recovery) and an unsafe retry (waiting). The `critical` list records the two duplicate risks independently of the weights.
 
-Related: [forms](../patterns/forms.md), [mobile](../patterns/mobile.md), [feedback](../references/feedback.md), [accessibility and ethics](../references/accessibility.md), [instrumentation](../references/instrumentation.md), [scoring and runner guide](../scripts/README.md), [review template](../assets/audit-template.md).
+Compare scores only for the same task, fixture and tested checks. The score describes this review and cannot establish accessibility conformance.
+
+See [forms](../patterns/forms.md), [mobile](../patterns/mobile.md), [feedback](../references/feedback.md), [accessibility and ethics](../references/accessibility.md), [instrumentation](../references/instrumentation.md) and the [review template](../assets/audit-template.md).

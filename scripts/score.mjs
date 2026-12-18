@@ -1,4 +1,4 @@
-import rubric from '../assets/scoring-rubric.json' with {type:'json'}
+import rubric from '../skills/neuroscience-design/assets/scoring-rubric.json' with {type:'json'}
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
