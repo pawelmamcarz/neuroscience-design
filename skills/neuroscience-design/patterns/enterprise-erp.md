@@ -70,3 +70,5 @@ Run on an isolated fixture with synthetic records, a fixture ledger and a second
 - [Instrumentation](../references/instrumentation.md) for per-row attempted, accepted, committed, rejected, unknown and reconciled events under one attempt identity.
 - [Evidence guide](../references/scientific-sources.md) for source types and transfer limits.
 - Sibling playbooks: [data tables](data-tables.md) for row selection, inline edits, bulk actions and undo in any table, [dashboards](dashboards.md) for finding an exception on a refreshing view, [search and filtering](search-and-filtering.md) for lookups that return zero, partial or failed results, [forms](forms.md) for one record's field entry and validation, [wizards](wizards.md) for occasional users who need ordered steps, [offline and sync](offline-and-sync.md) for entries queued without a connection, [checkout](checkout.md) for a single consequential payment, [AI interfaces](ai-interfaces.md) for suggested or delegated bulk actions.
+
+Check repeated expansion and Tab order by role before hiding fields. See [progressive disclosure](progressive-disclosure.md).

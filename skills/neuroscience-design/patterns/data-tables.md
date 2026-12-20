@@ -72,3 +72,5 @@ Run on an isolated fixture with synthetic rows spread over several pages, a fixt
 - [Instrumentation](../references/instrumentation.md) for per-row attempted, accepted, committed, rejected, unknown and reconciled events under one attempt identity, with undo as a guardrail.
 - [Evidence guide](../references/scientific-sources.md) for source types and transfer limits.
 - Sibling playbooks: [enterprise ERP](enterprise-erp.md) for keyed entry and posted batches, [search and filtering](search-and-filtering.md) for the query behind the table, [dashboards](dashboards.md) for refreshing views, [forms](forms.md) for one record, [empty and error states](empty-and-error-states.md) for no rows and failed loads, [offline and sync](offline-and-sync.md) for edits queued without a connection, [permissions and consent](permissions-and-consent.md) for rows the person may not change, [AI interfaces](ai-interfaces.md) for suggested bulk actions.
+
+Use row details for occasional metadata and keep comparison columns together. See [progressive disclosure](progressive-disclosure.md).

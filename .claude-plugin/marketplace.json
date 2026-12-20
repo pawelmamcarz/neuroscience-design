@@ -6,7 +6,7 @@
     {
       "name": "neuroscience-design",
       "source": "./",
-      "description": "Design, audit, compare and test product interfaces for cognitive load, attention, feedback, waiting, error recovery and accessibility.",
+      "description": "Design, audit, compare and test product interfaces for cognitive load, screen density, progressive disclosure, attention, feedback, waiting, error recovery and accessibility.",
       "category": "design"
     }
   ]

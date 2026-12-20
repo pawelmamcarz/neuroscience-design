@@ -2,7 +2,9 @@
 
 **Checkout przeszedł wszystkie testy. Dlaczego klient kliknął „Zapłać” dwa razy?**
 
-Prześledź zadanie od pierwszego kliknięcia do potwierdzonego wyniku. Neuroscience Design 2.2.4 daje agentom kodującym 30 heurystyk projektowych inspirowanych badaniami, 21 playbooków produktowych, przykładowe przeglądy, zanonimizowane przypadki z praktyki i opcjonalne testy w przeglądarce.
+Prześledź zadanie od pierwszego kliknięcia do potwierdzonego wyniku. Neuroscience Design 2.3.0 daje agentom kodującym 30 heurystyk projektowych inspirowanych badaniami, 22 przewodniki produktowych, przykładowe przeglądy, zanonimizowane przypadki z praktyki i opcjonalne testy w przeglądarce.
+
+W wersji 2.3.0 agent ocenia, co pokazać od razu na telefonie i komputerze, co streścić i co zwinąć. Zobacz [zasady zwijania](skills/neuroscience-design/patterns/progressive-disclosure.md) i [przykład zamówienia](skills/neuroscience-design/examples/order-disclosure.md).
 
 [Otwórz w Claude Directory][claude-directory] · [Przeczytaj skill](skills/neuroscience-design/SKILL.md) · [English](README.md) · [Wypróbuj przegląd](#wypróbuj-przegląd) · [Zastosowania](#zacznij-od-konkretnego-zadania) · [Obejrzyj demo](#demo)
 
@@ -115,7 +117,7 @@ Jeśli chcesz mieć w Codexie sam skill, wykonaj poniższe polecenie lub skopiuj
 npx skills add pawelmamcarz/neuroscience-design --skill neuroscience-design --agent codex
 ```
 
-W nowej sesji wywołaj `$neuroscience-design`. Jeśli korzystasz z pełnego lub częściowego klonu repozytorium w katalogu skilli, przed instalacją 2.2.4 zabezpiecz cały poprzedni katalog wraz z lokalnymi zmianami i przenieś go poza katalog skilli. Opcjonalne skrypty testowe pozostają w repozytorium źródłowym.
+W nowej sesji wywołaj `$neuroscience-design`. Jeśli korzystasz z pełnego lub częściowego klonu repozytorium w katalogu skilli, przed instalacją 2.3.0 zabezpiecz cały poprzedni katalog wraz z lokalnymi zmianami i przenieś go poza katalog skilli. Opcjonalne skrypty testowe pozostają w repozytorium źródłowym.
 
 ### Grok Build CLI
 
@@ -186,7 +188,7 @@ Skill kieruje też do [127 przypadków z praktyki](skills/neuroscience-design/ex
 - Uruchom [opcjonalne testy Playwright i axe](scripts/README.md) na danych syntetycznych. Obejmują jedno- i wieloetapowe przepływy lokalne, zapisują statyczny report.html i wyjaśniają ważony wynik oraz pokrycie.
 - Zanim uznasz poprawkę za gotową, przejdź listę kontrolną z [Jak zawodzą pierwsze poprawki](skills/neuroscience-design/references/fix-pitfalls.md).
 - Przeczytaj [przykład z punktacją](skills/neuroscience-design/examples/scored-save-flow.md), żeby zobaczyć pokrycie, nieprzetestowane kontrole i krytyczne ustalenia podane obok wyniku.
-- Porównaj zachowanie agenta na [65 scenariuszach ocenianych przez człowieka](evals/README.md). Opcjonalna wstępna ocena przez LLM (`npm run judge`, wymaga `ANTHROPIC_API_KEY`) wysyła treść scenariuszy, kryteria i tekst odpowiedzi do API Anthropic. Źródłem prawdy pozostaje ocena człowieka. GitHub Actions uruchamia automatyczne testy fixture i logiki przy każdym pushu i pull requeście.
+- Porównaj zachowanie agenta na [69 scenariuszach ocenianych przez człowieka](evals/README.md). Opcjonalna wstępna ocena przez LLM (`npm run judge`, wymaga `ANTHROPIC_API_KEY`) wysyła treść scenariuszy, kryteria i tekst odpowiedzi do API Anthropic. Źródłem prawdy pozostaje ocena człowieka. GitHub Actions uruchamia automatyczne testy fixture i logiki przy każdym pushu i pull requeście.
 
 ## Licencja
 

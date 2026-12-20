@@ -1,7 +1,7 @@
 {
   "name": "neuroscience-design",
-  "version": "2.2.4",
-  "description": "Design, audit, compare and test product interfaces for cognitive load, attention, feedback, waiting, error recovery and accessibility.",
+  "version": "2.3.0",
+  "description": "Design, audit, compare and test product interfaces for cognitive load, screen density, progressive disclosure, attention, feedback, waiting, error recovery and accessibility.",
   "author": {
     "name": "pawelmamcarz",
     "url": "https://github.com/pawelmamcarz"
