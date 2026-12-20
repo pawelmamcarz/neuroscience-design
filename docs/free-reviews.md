@@ -14,4 +14,4 @@ I'll reply on the issue with the evidence I could verify, what might go wrong, t
 2. I'll confirm the first ten distinct projects with a reviewable flow, one per project. I'll number accepted requests in the replies. A review must be possible from public code or a safe demo without signing in or making a real transaction.
 3. After the review, tell me whether the finding was useful, wrong or already known. If you try the skill yourself, I'd especially like to know whether you use it again on a different task.
 
-No star, sign-up or installation required. [Try the two-click demo](https://mamcarz.com/en/neuroscience-design/#demo) if you want to see an example first.
+Submitting an issue requires a GitHub account. No star or skill installation is required. [Try the two-click demo](https://mamcarz.com/en/neuroscience-design/#demo) if you want to see an example first.
