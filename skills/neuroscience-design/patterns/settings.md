@@ -76,3 +76,5 @@ Run on an isolated fixture with a synthetic account, a second synthetic device o
 - [Evidence guide](../references/scientific-sources.md) for source types and transfer limits.
 - Sibling playbooks: [notifications](notifications.md) for message categories and mute, [permissions and consent](permissions-and-consent.md) for system prompts and consent, [checkout](checkout.md) for payment on a plan change, [forms](forms.md) for profile entry and validation, [onboarding](onboarding.md) for defaults chosen during setup, [search and filtering](search-and-filtering.md) for search inside settings, [offline and sync](offline-and-sync.md) for changes made without a connection, [mobile](mobile.md) for platform settings conventions, [AI interfaces](ai-interfaces.md) for approving actions an assistant proposes.
 - [Human–AI interaction](../references/human-ai-interaction.md) for stored memory across sessions.
+
+Summarize active overrides in closed sections. See [progressive disclosure](progressive-disclosure.md).

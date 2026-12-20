@@ -79,3 +79,5 @@ Long lines, tight spacing and justified text can make blocks of text harder to t
 **Limit.** The cited criterion is Level AAA and requires that a mechanism exists. Its character count is a ceiling for that mechanism, not an optimum. Dense tables for trained operators are a different task. Scripts and languages differ.
 
 **Test.** Apply zoom and the [text spacing overrides](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html) and check for clipped or overlapping text. Ask people to find and restate one consequence. Compare misreadings across variants. [Source](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html)
+
+When secondary blocks compete with the task, check [screen density and progressive disclosure](../patterns/progressive-disclosure.md).

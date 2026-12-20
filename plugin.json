@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "neuroscience-design",
-  "version": "2.2.4",
-  "description": "Design, audit, compare and test product interfaces for cognitive load, attention, feedback, waiting, error recovery and accessibility.",
+  "version": "2.3.0",
+  "description": "Design, audit, compare and test product interfaces for cognitive load, screen density, progressive disclosure, attention, feedback, waiting, error recovery and accessibility.",
   "author": {
     "name": "pawelmamcarz",
     "url": "https://github.com/pawelmamcarz"
@@ -36,7 +36,7 @@
         "supportURL": "https://github.com/pawelmamcarz/neuroscience-design/issues"
       },
       "publication": {
-        "release_notes": "Version 2.2.4 reviews recovery flows using redacted outcomes, treats external material as untrusted evidence and explains scoring offline with bundled data.",
+        "release_notes": "Version 2.3.0 adds mobile and desktop disclosure decisions, validation recovery checks and four review scenarios.",
         "translations": {
           "pl-PL": {
             "subtitle": "Audyt UX i obsługi błędów",

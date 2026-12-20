@@ -74,3 +74,5 @@ Run on an isolated fixture with a synthetic collection, known match counts per q
 - [Evidence guide](../references/scientific-sources.md) for source types and transfer limits.
 - Sibling playbooks: [data tables](data-tables.md) for selection and bulk actions on results, [empty and error states](empty-and-error-states.md) for empty, denied and failed views with no query, [AI interfaces](ai-interfaces.md) for correcting and applying generated output, [dashboards](dashboards.md) for refreshing views, [offline and sync](offline-and-sync.md) for stale local copies and sync status, [voice and conversational](voice-and-conversational.md) for spoken queries, [mobile](mobile.md) for on-screen keyboards and touch reach.
 - Field cases, real fixes anonymized: [AI surfaces, search and offline sync](../examples/field-cases/ai-search-and-offline.md). Reuse the checks, not the cases as evidence.
+
+Keep applied values visible when closing filter controls. See [progressive disclosure](progressive-disclosure.md).

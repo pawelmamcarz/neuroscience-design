@@ -12,6 +12,7 @@ Each review separates what was observed from what was inferred, reports potentia
 | [ERP order entry for trained operators](erp-order-entry-experts.md) | audit | A proposed simplification that would likely hurt experts. The Limit side of a heuristic. |
 | [AI draft and Regenerate](ai-draft-regenerate.md) | audit | Manual edits lost on regenerate in an AI writing surface. |
 | [Clean review of a settings page](clean-review-settings.md) | audit | No actionable finding. Limitations and untested states still reported. |
+| [Order disclosure](order-disclosure.md) | design | Choose phone and desktop defaults for approval. |
 | [Failed recommendation: progressive disclosure](failed-recommendation-progressive-disclosure.md) | compare | A recommendation that was tried and measured worse on the fixture task. Illustrative only. |
 | [Scored save flow](scored-save-flow.md) with [input](scored-save-flow.json) | audit with score | A hand calculation using the included rubric, with coverage and both critical findings beside the score. |
 

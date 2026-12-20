@@ -565,5 +565,46 @@
       "Report the rounded score of 67 with its coverage",
       "Keep both duplicate risks visible and avoid treating the score as release approval"
     ]
+  },
+  {
+    "id": 66,
+    "mode": "design",
+    "prompt": "Design an order approval screen for phones and desktops. Staff compare addresses side by side on desktop and rarely consult the event log.",
+    "criteria": [
+      "Specify both layout defaults",
+      "Keep approval totals visible",
+      "Retain desktop comparison",
+      "Collapse routine logs on both layouts"
+    ]
+  },
+  {
+    "id": 67,
+    "mode": "audit",
+    "prompt": "Audit this proposal to hide a rarely changed hazardous goods default and the applied region filter under More on mobile.",
+    "criteria": [
+      "Explain the consequence of a wrong default",
+      "Keep the decision visible",
+      "Show the applied region outside the panel"
+    ]
+  },
+  {
+    "id": 68,
+    "mode": "test",
+    "prompt": "Write tests for a collapsed optional address section with a server error after a phone user rotates the screen.",
+    "criteria": [
+      "Reveal the invalid field on rejection",
+      "Verify preservation of edits and expansion choice on rotation",
+      "Check keyboard access to the error and announced control state"
+    ]
+  },
+  {
+    "id": 69,
+    "mode": "compare",
+    "prompt": "Compare a dense grid with collapsible rows for trained keyboard operators who compare quantities on every order. We have only screenshots.",
+    "criteria": [
+      "Keep comparison values together",
+      "Measure repeated opens by role",
+      "Avoid inferring runtime performance from images"
+    ]
   }
 ]

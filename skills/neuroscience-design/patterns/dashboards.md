@@ -68,3 +68,5 @@ Run on an isolated fixture with synthetic rows, a controllable feed, labeled tru
 - [Instrumentation](../references/instrumentation.md) for outcome events on row actions under one attempt identity.
 - [Evidence guide](../references/scientific-sources.md) for source types and transfer limits.
 - Sibling playbooks: [data tables](data-tables.md) for row selection, inline edits and bulk actions, [enterprise ERP](enterprise-erp.md) for repeated keyed entry and posted batches, [search and filtering](search-and-filtering.md) for building the query and filters behind a view, [notifications](notifications.md) for alerts outside the view, escalation and mute, [empty and error states](empty-and-error-states.md) for empty, denied and failed views that do not refresh, [offline and sync](offline-and-sync.md) for stored copies shown without a connection, [forms](forms.md) for editing a record, [mobile](mobile.md) for narrow widths and touch targets, [AI interfaces](ai-interfaces.md) for generated summaries and suggested actions.
+
+Summarize secondary charts while keeping scope and exceptions visible. See [progressive disclosure](progressive-disclosure.md).

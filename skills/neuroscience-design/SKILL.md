@@ -1,8 +1,8 @@
 ---
 name: neuroscience-design
-description: Design, audit, compare or test product interfaces for cognitive load, attention, predictable interactions, feedback, waiting, error recovery and accessibility. Use for UX friction, repeated tasks, AI interactions, measurement plans, manipulative-design review and evidence-based design decisions.
+description: Design, audit, compare or test product interfaces for cognitive load, screen density, progressive disclosure, attention, predictable interactions, feedback, waiting, error recovery and accessibility. Use for UX friction, repeated tasks, AI interactions, measurement plans, manipulative-design review and evidence-based design decisions.
 metadata:
-  version: "2.2.4"
+  version: "2.3.0"
 ---
 
 # Neuroscience Design
@@ -28,6 +28,8 @@ Start with the person's task and what counts as success. Match the user's langua
 - **research** — Use the bundled [evidence guide](references/scientific-sources.md) and supplied excerpts to assess claims. State the task and population limits, cite supporting material and distinguish recommendations from requirements. Identify gaps without browsing or claiming current verification. [WCAG 3](https://www.w3.org/WAI/standards-guidelines/wcag/wcag3-intro/) is an incomplete draft, not a conformance target and not a reason to change code. Name WCAG 2.2 and the criterion. [COGA](https://www.w3.org/TR/coga-usable/) is a 2021 Working Group Note, not a WCAG requirement.
 
 ## Walk the flow
+
+In audit, design and implement, check screen density for each relevant screen. Keep essential decisions visible. When sections compete for space or can collapse, use [progressive disclosure](patterns/progressive-disclosure.md) to choose mobile and desktop defaults by role, consequence and frequency. Check the same tradeoffs when comparing or testing variants.
 
 1. Record scope, experience level, input method and available evidence. A still image supports layout findings only. Code can suggest runtime behavior. State any missing evidence.
 2. Follow intent → control → immediate acknowledgement → pending → confirmed result → return. Include Back, interruption and recovery where relevant. On an isolated fixture try a second tap, slow response, explicit rejection and lost confirmation separately. Never exercise live purchases or alter real records for a review.

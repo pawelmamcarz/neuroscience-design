@@ -69,3 +69,5 @@ Run on an isolated fixture build with synthetic records and a fixture ledger. Ru
 - [Evidence guide](../references/scientific-sources.md) for source types and transfer limits.
 - Sibling playbooks: [forms](forms.md) for field rules and validation, [checkout](checkout.md) for payment states and wallet sheets, [permissions and consent](permissions-and-consent.md) for system permission prompts, grant and revocation, [notifications](notifications.md) for push messages and deep links, [offline and sync](offline-and-sync.md) for queued changes, sync status and conflicts, [onboarding](onboarding.md) for first run, [voice and conversational](voice-and-conversational.md) for speech input and output, [dashboards](dashboards.md) and [data tables](data-tables.md) for dense tables at narrow widths.
 - Field cases, real fixes anonymized: [accessibility, mobile and navigation](../examples/field-cases/accessibility-mobile-and-navigation.md). Reuse the checks, not the cases as evidence.
+
+Preserve essential decisions on narrow screens and keep user choices through rotation. See [progressive disclosure](progressive-disclosure.md).
