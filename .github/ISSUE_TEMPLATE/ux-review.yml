@@ -1,0 +1,29 @@
+name: Request a free UX review
+description: Nominate one public open-source flow for one of ten reviews.
+title: "[UX review] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Share a public open-source project and fictional data only. No private links, credentials, personal information or production transactions. A star is optional. Please check open requests for duplicates.
+  - type: input
+    id: project
+    attributes:
+      label: Public repository
+      placeholder: https://github.com/owner/project
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: What should someone be able to do?
+      placeholder: Save a draft on mobile, lose connection and find the same draft after reopening.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How can we inspect the flow?
+      description: Link to public source files or a safe demo. Include short reproduction steps and what you expected.
+    validations:
+      required: true

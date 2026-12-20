@@ -1,8 +1,16 @@
 # Neuroscience Design
 
-**Checkout przeszedł wszystkie testy. Dlaczego klient kliknął „Zapłać” dwa razy?**
+[![Dwa kliknięcia i ten sam komunikat o sukcesie. Jeden formularz utworzył dwa rekordy, drugi tylko jeden.](docs/demo/banner.png)](https://mamcarz.com/neuroscience-design/#demo)
 
-Prześledź zadanie od pierwszego kliknięcia do potwierdzonego wyniku. Neuroscience Design 2.3.0 daje agentom kodującym 30 heurystyk projektowych inspirowanych badaniami, 22 przewodniki produktowych, przykładowe przeglądy, zanonimizowane przypadki z praktyki i opcjonalne testy w przeglądarce.
+**Poproś agenta o przegląd UX.** Claude Code lub Codex prześledzi zadanie, wskaże, gdzie użytkownik może utknąć, i zaproponuje poprawkę wraz z testem.
+
+[Wypróbuj demo bez instalacji](https://mamcarz.com/neuroscience-design/#demo) · [Instalacja](#instalacja) · [Zgłoś projekt open source do jednego z 10 bezpłatnych przeglądów UX](docs/free-reviews.md)
+
+> Wypróbuj na własnym kodzie. „Sprawdź, co dzieje się po kliknięciu Zapisz, gdy odpowiedź się opóźnia lub ginie. Co mogę bezpiecznie zrobić dalej? Zaproponuj jeden test. Nie zmieniaj kodu.”
+
+Jeśli przegląd pomógł Ci znaleźć problem, kliknij **☆ Star** u góry repozytorium, żeby łatwo tu wrócić.
+
+Prześledź zadanie od pierwszego kliknięcia do potwierdzonego wyniku. Neuroscience Design 2.3.0 daje agentom kodującym 30 heurystyk projektowych inspirowanych badaniami, 22 przewodniki produktowe, przykładowe przeglądy, zanonimizowane przypadki z praktyki i opcjonalne testy w przeglądarce.
 
 W wersji 2.3.0 agent ocenia, co pokazać od razu na telefonie i komputerze, co streścić i co zwinąć. Zobacz [zasady zwijania](skills/neuroscience-design/patterns/progressive-disclosure.md) i [przykład zamówienia](skills/neuroscience-design/examples/order-disclosure.md).
 

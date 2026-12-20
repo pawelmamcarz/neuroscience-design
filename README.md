@@ -1,6 +1,14 @@
 # Neuroscience Design
 
-**Your checkout passed every test. Why did the customer tap Pay twice?**
+[![Two clicks. Both forms say Saved. One created two records and the other created one.](docs/demo/banner.png)](https://mamcarz.com/en/neuroscience-design/#demo)
+
+**Give your coding agent a UX reviewer.** Ask Claude Code or Codex to trace a real task, find where people could get stuck and propose a fix you can test.
+
+[Try the demo without installing](https://mamcarz.com/en/neuroscience-design/#demo) · [Install](#install) · [Request one of 10 free open-source UX reviews](docs/free-reviews.md)
+
+> Try this on your own code. “Review the Save button when the response is slow or lost. What can I safely do next? Give me one test. Leave the code unchanged.”
+
+If the review helped you catch a problem, use **☆ Star** at the top of this repository to find it again.
 
 Follow a task from the first tap to a verified result. Neuroscience Design 2.3.0 gives coding agents 30 research-informed design heuristics, 22 product playbooks, worked example reviews, anonymized field cases and optional browser checks.
 
