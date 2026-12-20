@@ -2,6 +2,8 @@
 
 Covers entering, validating, correcting and submitting one record, from first field to a saved record that matches the review. Where the record spans steps, this playbook covers field rules and preserved values only. Load [wizards](wizards.md) for step order, progress, branching, edit from review and resume, [checkout](checkout.md) for payment commitment, [enterprise ERP](enterprise-erp.md) for repeated expert entry or batches, [data tables](data-tables.md) for editing cells in place, and [onboarding](onboarding.md) for first-run setup.
 
+For long or growing lists of valid values, use [searchable selects](searchable-selects.md). Verify the ID submitted after filtering, cancellation and validation errors.
+
 ## States to design
 
 | What the system knows | What the person sees | What to verify |
