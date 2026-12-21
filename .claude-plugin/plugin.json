@@ -16,7 +16,6 @@
     "human-ai-interaction"
   ],
   "license": "MIT",
-  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://github.com/pawelmamcarz/neuroscience-design#install",
   "supportUrl": "https://github.com/pawelmamcarz/neuroscience-design/issues"
 }
