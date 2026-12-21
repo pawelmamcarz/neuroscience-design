@@ -46,11 +46,27 @@ def package(tag):
     count = sum(p.startswith(skill + "patterns/") and p.endswith(".md") for p in paths)
     if not count or plugin["icon"].removeprefix("./") not in paths:
         raise ValueError("Missing guides or icon")
+    # Directory updates must retain the images from the live package.
+    # The GitHub release and the website keep their own branding.
+    parent = git("rev-parse", "refs/remotes/origin/dist/claude")
+    icon = ".claude-plugin/icon.png"
+    images = [p for p in paths if Path(p).suffix.lower() in {
+        ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".avif",
+        ".ico", ".woff", ".woff2", ".ttf", ".otf"
+    }]
+    if images != [icon] or plugin["icon"].removeprefix("./") != icon:
+        raise ValueError("Check Directory image policy before changing media")
+    approved = git("rev-parse", parent + ":" + icon)
+    metadata = git("ls-tree", ref + ":.claude-plugin").splitlines()
+    metadata = [line for line in metadata if not line.endswith("\ticon.png")]
+    metadata.append(f"100644 blob {approved}\ticon.png")
+    subtree = git("mktree", data="\n".join(metadata) + "\n")
+    entries = [line for line in entries if not line.endswith("\t.claude-plugin")]
+    entries.append(f"040000 tree {subtree}\t.claude-plugin")
     readme = Path(__file__).with_name("README.template.md").read_text()
     blob = git("hash-object", "-w", "--stdin", data=readme.format(version=number, count=count))
     entries.append(f"100644 blob {blob}\tREADME.md")
     tree = git("mktree", data="\n".join(entries) + "\n")
-    parent = git("rev-parse", "refs/remotes/origin/dist/claude")
     current = version(manifest(parent)["version"])
     print(f"Checked {tag}, {count} guides, tree {tree}", flush=True)
     if target <= current:
