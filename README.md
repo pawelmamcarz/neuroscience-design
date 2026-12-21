@@ -201,7 +201,7 @@ It also routes to [127 field cases](skills/neuroscience-design/examples/field-ca
 ## Verify a change
 
 - Use the [review template](skills/neuroscience-design/assets/audit-template.md) to record observations and acceptance tests.
-- Run the [optional Playwright and axe checks](scripts/README.md) on synthetic data. They cover single and multi-step local flows, write a static report.html, and explain the weighted score and coverage.
+- Run the [optional Playwright and axe checks](scripts/README.md) on synthetic data. They cover single and multi-step local flows with opt-in checks for retry, resend, failed loads, Enter and the status live region, write a static report.html, and explain the weighted score and coverage.
 - Before calling a fix done, run the checklist in [how first fixes fail](skills/neuroscience-design/references/fix-pitfalls.md).
 - Read a [scored example](skills/neuroscience-design/examples/scored-save-flow.md) to see coverage, untested checks and critical findings reported beside the score.
 - Compare agent behavior using [99 human-graded scenarios](evals/README.md). An optional LLM first pass (`npm run judge`, needs `ANTHROPIC_API_KEY`) sends scenario prompts, criteria and response text to the Anthropic API. Human grading stays the source of truth. GitHub Actions runs the automated fixture and logic tests on pushes and pull requests.

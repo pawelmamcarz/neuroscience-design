@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:4179/wizard",
+  "endpoint": "/save",
+  "recovery": {
+    "endpoint": "/status",
+    "committed": {"ok": true},
+    "empty": {"ok": false},
+    "expected": "Saved"
+  },
+  "steps": [
+    {"fill": {"#name": "Ada Example"}, "action": "#next1", "status": "#step", "expected": "Step 2 of 3"},
+    {"fill": {"#qty": "2"}, "action": "#next2", "status": "#step", "expected": "Step 3 of 3"}
+  ],
+  "back": {"expected": "Step 2 of 3", "forward": "Step 3 of 3", "values": true},
+  "interrupt": {"expected": "Step 3 of 3", "values": true},
+  "retry": {},
+  "resend": {"key": {"header": "Idempotency-Key"}, "action": "#again"},
+  "load": {
+    "endpoint": "/recent",
+    "status": "#recent",
+    "failed": "Could not load recent orders.",
+    "empty": "No recent orders",
+    "retry": "#reload",
+    "loaded": "2 recent orders"
+  },
+  "enter": {"field": "#qty"},
+  "live": true,
+  "action": "#save",
+  "status": "#status",
+  "expected": {
+    "pending": "Saving…",
+    "normal": "Saved",
+    "lost": "Outcome unknown. Check status.",
+    "reject": "Rejected. Correct input."
+  }
+}

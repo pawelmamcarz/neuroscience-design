@@ -14,9 +14,23 @@ function detail(r, files) {
   const note = r.error ? 'Error: ' + r.error : r.failure ?? r.untested
   if (note) parts.push('<p>' + escape(note) + '</p>')
   const facts = [['reconciled after reload', r.reconciled], ['preserved on back and forward', r.preserved],
-    ['restored after reload', r.restored], ['forced colors emulated', r.emulated]]
+    ['restored after reload', r.restored], ['forced colors emulated', r.emulated],
+    ['entered values kept after failure', r.kept],
+    [(r.scenario === 'resend' ? 'resend' : 'retry') + ' action usable', r.usable],
+    ['same key on resend', r.key?.same], ['same body on resend, recorded and not judged', r.key?.sameBody],
+    ['load retry sent a request and showed the loaded text', r.retried],
+    ['live region present before the commit', r.live?.before], ['live region rendered before the commit', r.live?.shown],
+    ['same live region held the result', r.live?.persisted]]
     .filter(([, value]) => value !== undefined && value !== null)
-  parts.push(list(facts.map(([label, value]) => escape(label) + ': ' + tri(value))))
+  // Counted over the POSTs that were seen. No row when none was seen or a body could not be read.
+  const sent = Array.isArray(r.key?.sent) ? r.key.sent : []
+  const keyed = sent.length && sent.every(value => typeof value === 'boolean')
+    ? ['declared key sent on ' + sent.filter(Boolean).length + ' of ' + sent.length + ' observed POSTs'] : []
+  parts.push(list([...facts.map(([label, value]) => escape(label) + ': ' + tri(value)), ...keyed]))
+  if (r.live) parts.push('<p>Markup fact. Not screen reader output.</p>')
+  if (r.loads !== undefined) parts.push('<p>Load requests: ' + count(r.loads) + '</p>')
+  if (r.entered && r.entered.status !== null) parts.push('<p>Enter pressed in ' + escape(r.entered.field) + '. Status after it: '
+    + escape(r.entered.status) + '. Recorded, not judged.</p>')
   if (r.states?.length) parts.push('<table><caption>Captured status</caption><tr><th>State</th><th>Text</th><th>Visible</th></tr>'
     + r.states.map(s => '<tr><td>' + escape(s.label) + '</td><td>' + escape(s.text ?? '(missing)') + '</td><td>'
       + tri(s.visible) + '</td></tr>').join('') + '</table>')
@@ -63,6 +77,8 @@ ${results.map(r => '<section id="' + escape(encodeURIComponent(r.scenario)) + '"
   + verdict(r).toUpperCase() + '</h2>' + detail(r, files) + '</section>').join('\n')}
 <section><h2>Limits</h2><p>Requests are intercepted POSTs. Writes are simulated. Blocked counts requests outside the allowed set,
 including redirect hops to another origin and endpoint POSTs before the commit action. Untested means not exercised, not passed.
+A matching key is what the client sent against a simulated server, not proof of deduplication. Live region results are markup facts.
+The Enter result covers a bounded wait.
 Automated checks cannot establish accessibility. Review incomplete axe checks, focus order and pointer targets manually.
 The runner is a test harness, not a network sandbox. Screenshots and text may contain visible data. Redact before sharing.</p></section>
 </main></html>

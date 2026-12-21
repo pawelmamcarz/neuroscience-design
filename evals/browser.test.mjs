@@ -4,12 +4,14 @@ import { once } from 'node:events'
 import { chromium } from 'playwright'
 import { fixture } from './fixture.mjs'
 import { createServer } from 'node:http'
-import { cases, audit, delay } from '../scripts/audit-flow.mjs'
+import { cases, audit, delay, settle, faultStatus } from '../scripts/audit-flow.mjs'
 import { render } from '../scripts/report.mjs'
 import config from './flow.json' with {type:'json'}
 import multistep from './flow-multistep.json' with {type:'json'}
+import recovery from './flow-recovery.json' with {type:'json'}
 
-const declared = ['back', 'interrupt']
+const declared = ['back', 'interrupt', 'retry', 'resend', 'load', 'enter', 'live']
+const added = declared.slice(2)
 
 test('save flow with simulated writes', async t => {
   const server = fixture().listen(0,'127.0.0.1')
@@ -56,6 +58,12 @@ test('multi-step flow with simulated writes', async t => {
   const variant = name => ({...flow, url:flow.url + '/' + name, timeout:1000})
   for (const scenario of cases) await t.test(scenario, async () => {
     const result = await audit(browser,flow,scenario)
+    if (added.includes(scenario)) {
+      assert.equal(result.passed,null)
+      assert.ok(result.untested)
+      assert.equal(result.attempts,0)
+      return
+    }
     assert.equal(result.passed, true, JSON.stringify(result))
     assert.equal(result.attempts,1)
     assert.equal(result.writes, scenario === 'reject' ? 0 : 1)
@@ -273,6 +281,504 @@ test('runner guards', async t => {
   })
 })
 
+// One-off page with a send and a resend control. `send` is the fetch init expression.
+const keyed = send => `<!doctype html><html lang="en"><title>Runner test</title>
+  <main><h1>Runner test</h1><button id="save">Save</button>
+  <button id="again" type="button" hidden>Send again</button><p role="status" id="status">Ready</p></main>
+  <script>
+  const one = id => document.querySelector('#' + id)
+  const run = async () => {
+    one('save').disabled = true
+    one('again').hidden = true
+    one('status').textContent = 'Saving…'
+    try { one('status').textContent = (await fetch('/save',${send})).ok ? 'Saved' : 'Rejected. Correct input.' }
+    catch { one('status').textContent = 'Outcome unknown. Check status.'; one('again').hidden = false }
+  }
+  one('save').onclick = run
+  one('again').onclick = run
+  </script></html>`
+
+test('recovery checks', async t => {
+  const server = fixture().listen(0,'127.0.0.1')
+  t.after(() => server.close())
+  await once(server,'listening')
+  const browser = await chromium.launch()
+  t.after(() => browser.close())
+  const origin = 'http://127.0.0.1:' + server.address().port
+  const flow = {...recovery, url:origin + '/wizard'}
+  const variant = name => ({...flow, url:flow.url + '/' + name, timeout:1000})
+  const passes = async (config, ...scenarios) => {
+    for (const scenario of scenarios) {
+      const result = await audit(browser,config,scenario)
+      assert.equal(result.passed, true, scenario + ' ' + JSON.stringify(result))
+    }
+  }
+  const fails = (result, reason) => {
+    assert.equal(result.failure, reason, JSON.stringify(result))
+    assert.equal(result.passed, false)
+  }
+
+  for (const scenario of cases) await t.test(scenario + ' passes with every declaration', async () => {
+    const result = await audit(browser,flow,scenario)
+    assert.equal(result.passed, true, JSON.stringify(result))
+    assert.equal(result.failure, undefined)
+    assert.deepEqual(result.violations,[])
+    assert.equal(result.blocked,0)
+    if (scenario === 'retry') {
+      assert.deepEqual([result.attempts,result.writes,result.kept,result.usable],[2,1,true,true])
+      assert.deepEqual(result.states.map(s => s.label),['initial','step-1','step-2','rejected','final'])
+    }
+    if (scenario === 'resend') {
+      assert.deepEqual([result.attempts,result.writes,result.kept,result.usable],[2,1,true,true])
+      assert.deepEqual(result.key,{in:'header', name:'Idempotency-Key', sent:[true,true], same:true, sameBody:null})
+      assert.equal(result.reconciled,null)
+    }
+    if (scenario === 'load') {
+      assert.deepEqual([result.attempts,result.writes,result.loads,result.retried],[0,0,3,true])
+      assert.deepEqual(result.faults,['status 503','network'])
+      assert.deepEqual(result.states.map(s => [s.label,s.text]),[['initial','Ready'],
+        ['failed-status','Could not load recent orders.'],['failed-network','Could not load recent orders.'],
+        ['reloaded','2 recent orders']])
+    }
+    if (scenario === 'enter') {
+      assert.deepEqual([result.attempts,result.writes],[0,0])
+      assert.deepEqual(result.entered,{field:'#qty', step:2, status:'Step 2 of 3'})
+    }
+    if (scenario === 'live') {
+      assert.deepEqual([result.attempts,result.writes],[1,1])
+      assert.deepEqual(result.live,{before:true, shown:true, role:'status', ariaLive:null, on:'self', persisted:true})
+    }
+    // Evidence fields appear only on the scenario that produces them.
+    const extra = {retry:['kept','usable'], resend:['kept','usable','key'], load:['loads','faults','retried'],
+      enter:['entered'], live:['live']}
+    for (const field of new Set(Object.values(extra).flat()))
+      assert.equal(field in result, (extra[scenario] ?? []).includes(field), scenario + ' ' + field)
+  })
+  await t.test('retry passes on a flow without fields and leaves kept untested', async () => {
+    const result = await audit(browser,{...config,url:origin + '/',retry:{}},'retry')
+    assert.equal(result.passed, true, JSON.stringify(result))
+    assert.deepEqual([result.attempts,result.writes,result.kept,result.usable],[2,1,null,true])
+    const skipped = await audit(browser,{...flow,retry:{values:false}},'retry')
+    assert.deepEqual([skipped.passed,skipped.kept],[true,null])
+  })
+  await t.test('retry and resend fail when a failed send wipes the fields', async () => {
+    const rejected = await audit(browser,variant('wiping'),'retry')
+    fails(rejected,'Rejected submit did not keep entered values')
+    assert.deepEqual([rejected.attempts,rejected.writes,rejected.kept],[1,0,false])
+    const lost = await audit(browser,variant('wiping'),'resend')
+    fails(lost,'Lost response did not keep entered values')
+    assert.deepEqual([lost.attempts,lost.kept],[1,false])
+    // The wiped fields are not judged when the flow says they are cleared on purpose.
+    await passes({...variant('wiping'),retry:{values:false}},'retry')
+    await passes({...variant('wiping'),resend:{...flow.resend,values:false}},'resend')
+    await passes(variant('wiping'),'normal','reject','lost')
+  })
+  await t.test('retry fails when the action stays disabled after a rejection', async () => {
+    const result = await audit(browser,variant('stuck'),'retry')
+    fails(result,'Retry action not usable after rejection: #save')
+    assert.deepEqual([result.attempts,result.writes,result.usable,result.kept],[1,0,false,true])
+    await passes(variant('stuck'),'normal','reject','lost')
+  })
+  await t.test('resend fails when the second attempt carries another key', async () => {
+    const result = await audit(browser,variant('rekeyed'),'resend')
+    fails(result,'Resend carried a different key than the first attempt')
+    assert.deepEqual([result.attempts,result.writes],[2,2])
+    assert.deepEqual(result.key,{in:'header', name:'Idempotency-Key', sent:[true,true], same:false, sameBody:null})
+    await passes(variant('rekeyed'),'normal','reject','lost')
+  })
+  await t.test('resend fails when the declared key is not sent', async () => {
+    const result = await audit(browser,variant('keyless'),'resend')
+    fails(result,'Declared key missing from attempt 1: header Idempotency-Key')
+    assert.equal(result.attempts,1)
+    assert.deepEqual(result.key,{in:'header', name:'Idempotency-Key', sent:[false], same:null, sameBody:null})
+    await passes(variant('keyless'),'normal','reject','lost')
+  })
+  await t.test('resend fails when the declared control is not usable', async () => {
+    const result = await audit(browser,{...flow,timeout:1000,resend:{key:flow.resend.key}},'resend')
+    fails(result,'Resend action not usable after a lost response: #save')
+    assert.deepEqual([result.attempts,result.usable],[1,false])
+  })
+  await t.test('load fails when a failed load reads as the empty state', async () => {
+    const result = await audit(browser,variant('hollow'),'load')
+    fails(result,'Failed load shown as the empty state on HTTP 503')
+    assert.deepEqual([result.loads,result.attempts,result.writes],[1,0,0])
+    assert.deepEqual(result.faults,['status 503'])
+    await passes(variant('hollow'),'normal')
+  })
+  await t.test('load fails when only HTTP errors are handled', async () => {
+    const result = await audit(browser,variant('netblind'),'load')
+    fails(result,'Load failure text not shown on a dropped connection')
+    assert.equal(result.loads,2)
+    await passes({...variant('netblind'),load:{...flow.load,faults:['status']}},'load')
+    await passes(variant('netblind'),'normal')
+  })
+  await t.test('load fails when the retry control never appears', async () => {
+    const result = await audit(browser,variant('deadend'),'load')
+    fails(result,'Load retry action not usable: #reload')
+    assert.equal(result.retried,false)
+    await passes(variant('deadend'),'normal')
+  })
+  await t.test('load without a retry declaration leaves retried untested', async () => {
+    const {retry, loaded, ...load} = flow.load
+    const result = await audit(browser,{...flow,load},'load')
+    assert.equal(result.passed, true, JSON.stringify(result))
+    assert.deepEqual([result.retried,result.loads],[null,2])
+  })
+  await t.test('load is untested when the page never requests the endpoint', async () => {
+    const result = await audit(browser,{...config,url:origin + '/',timeout:1000,
+      load:{endpoint:'/recent', failed:'Could not load recent orders.'}},'load')
+    assert.equal(result.passed,null)
+    assert.equal(result.untested,'Page did not request the load endpoint')
+    assert.deepEqual([result.loads,result.faults,result.failure],[0,[],undefined])
+  })
+  await t.test('enter fails when Enter in a field sends the write', async () => {
+    const result = await audit(browser,variant('eager'),'enter')
+    fails(result,'Enter in #qty wrote before commit')
+    assert.deepEqual([result.attempts,result.writes,result.blocked],[0,0,1])
+    await passes(variant('eager'),'normal','keyboard')
+    const absent = await audit(browser,{...flow,enter:{field:'#absent'}},'enter')
+    fails(absent,'Enter field must match exactly one element, matched 0: #absent')
+    assert.equal(absent.entered.step,null)
+    assert.ok(Number.isInteger(settle) && settle > 0)
+  })
+  await t.test('live fails when the status has no live region before the commit', async () => {
+    const result = await audit(browser,variant('mute'),'live')
+    fails(result,'Status has no live region before the commit: #status')
+    assert.deepEqual(result.live,{before:false, shown:null, role:null, ariaLive:null, on:null, persisted:null})
+    assert.equal(result.attempts,0)
+    // axe does not report the missing role, so the normal scenario cannot catch it.
+    const normal = await audit(browser,variant('mute'),'normal')
+    assert.equal(normal.passed, true, JSON.stringify(normal))
+    assert.deepEqual(normal.violations,[])
+  })
+  await t.test('live fails when the region is replaced together with the result', async () => {
+    const result = await audit(browser,variant('swap'),'live')
+    fails(result,'Result is not inside the live region present before the commit: #status')
+    assert.deepEqual([result.live.before,result.live.persisted,result.attempts,result.writes],[true,false,1,1])
+    await passes(variant('swap'),'normal')
+  })
+  await t.test('live accepts an ancestor region and respects aria-live off', async t => {
+    const page = wrap => `<!doctype html><html lang="en"><title>Runner test</title><main><h1>Runner test</h1>
+      <button id="save">Save</button>${wrap}</main><script>
+      document.querySelector('#save').onclick = async () => {
+        const ok = (await fetch('/save',{method:'POST'})).ok
+        document.querySelector('#box').innerHTML = '<span id="status">' + (ok ? 'Saved' : 'Rejected. Correct input.') + '</span>'
+      }</script></html>`
+    const local = await serve(t, {'/':page('<div id="box" aria-live="polite"><span id="status">Ready</span></div>'),
+      '/off':page('<div role="status"><div id="box" aria-live="off"><span id="status">Ready</span></div></div>'),
+      '/alert':page('<div id="box" role="alert"><span id="status">Ready</span></div>'),
+      '/log':page('<div id="box" role="log"><span id="status">Ready</span></div>'),
+      '/output':page('<output id="box"><span id="status">Ready</span></output>'),
+      '/assertive':page('<div id="box" aria-live="assertive"><span id="status">Ready</span></div>')})
+    const base = {...config, timeout:1000, live:true}
+    const result = await audit(browser,{...base,url:local.origin + '/'},'live')
+    assert.equal(result.passed, true, JSON.stringify(result))
+    assert.deepEqual(result.live,{before:true, shown:true, role:null, ariaLive:'polite', on:'ancestor', persisted:true})
+    fails(await audit(browser,{...base,url:local.origin + '/off'},'live'),
+      'Status has no live region before the commit: #status')
+    for (const [path, role, ariaLive] of [['/alert','alert',null],['/log','log',null],['/output',null,null],['/assertive',null,'assertive']]) {
+      const other = await audit(browser,{...base,url:local.origin + path},'live')
+      assert.equal(other.passed, true, path + ' ' + JSON.stringify(other))
+      assert.deepEqual(other.live,{before:true, shown:true, role, ariaLive, on:'ancestor', persisted:true})
+    }
+  })
+  await t.test('resend reads a body key and never stores its value', async t => {
+    const secret = 'fixed-key-7f3'
+    const json = "{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({attempt:'" + secret + "'})}"
+    const local = await serve(t, {
+      '/header':keyed("{method:'POST', headers:{'Idempotency-Key':'" + secret + "'}}"),
+      '/json':keyed(json),
+      '/form':keyed("{method:'POST', body:new URLSearchParams({attempt:'" + secret + "'})}"),
+      '/multipart':keyed("(() => { const data = new FormData(); data.append('attempt','" + secret + "'); return {method:'POST', body:data} })()"),
+      '/empty':keyed("{method:'POST'}")})
+    const base = {...config, timeout:1000, recovery:undefined}
+    const body = {key:{body:'attempt'}, action:'#again'}
+    const header = await audit(browser,{...base,url:local.origin + '/header',resend:{key:{header:'idempotency-key'},action:'#again'}},'resend')
+    assert.equal(header.passed, true, JSON.stringify(header))
+    assert.ok(!JSON.stringify(header).includes(secret))
+    for (const path of ['/json','/form']) {
+      const result = await audit(browser,{...base,url:local.origin + path,resend:body},'resend')
+      assert.equal(result.passed, true, JSON.stringify(result))
+      assert.deepEqual(result.key,{in:'body', name:'attempt', sent:[true,true], same:true, sameBody:true})
+      assert.deepEqual([result.attempts,result.writes,result.kept],[2,1,null])
+      assert.ok(!JSON.stringify(result).includes(secret))
+    }
+    const multipart = await audit(browser,{...base,url:local.origin + '/multipart',resend:body},'resend')
+    assert.equal(multipart.passed, null, JSON.stringify(multipart))
+    assert.equal(multipart.untested,'Request body not readable as JSON or form fields')
+    assert.equal(multipart.failure,undefined)
+    // An unreadable body is not a missing key.
+    assert.deepEqual(multipart.key,{in:'body', name:'attempt', sent:[null,null], same:null, sameBody:null})
+    const shown = render([multipart])
+    assert.ok(shown.includes('resend action usable: yes') && !shown.includes('declared key sent') && !shown.includes('retry action'))
+    fails(await audit(browser,{...base,url:local.origin + '/empty',resend:body},'resend'),
+      'Declared key missing from attempt 1: body field attempt')
+    const other = await audit(browser,{...base,url:local.origin + '/json',resend:{...body,expected:'Sent twice'}},'resend')
+    fails(other,'Terminal status text not shown')
+  })
+  // One-off form with a filled field, a send, a second control and a control that does nothing.
+  const form = ({init = "{method:'POST'}", lost = "one('again').hidden = false", rejected = "one('save').disabled = false"} = {}) =>
+    `<!doctype html><html lang="en"><title>Runner test</title><main><h1>Runner test</h1>
+    <label for="n">Name</label><input id="n"><button id="go" type="button">Next</button><p id="step">One</p>
+    <button id="save" type="button">Save</button><button id="again" type="button" hidden>Send again</button>
+    <button id="noop" type="button">Help</button><p role="status" id="status">Ready</p></main><script>
+    const one = id => document.querySelector('#' + id)
+    let sends = 0
+    one('go').onclick = () => one('step').textContent = 'Two'
+    const run = async () => {
+      sends++
+      one('save').disabled = true
+      one('again').hidden = true
+      one('status').textContent = 'Saving…'
+      let ok
+      try { ok = (await fetch('/save',${init})).ok }
+      catch { one('status').textContent = 'Outcome unknown. Check status.'; ${lost}; return }
+      one('status').textContent = ok ? 'Saved' : 'Rejected. Correct input.'
+      if (!ok) { ${rejected} }
+    }
+    one('save').onclick = run
+    one('again').onclick = run
+    </script></html>`
+  const plainFlow = {...config, recovery:undefined, timeout:1000}
+  const fill = [{fill:{'#n':'Ada'}, action:'#go', status:'#step', expected:'Two'}]
+  const keyHeader = "{method:'POST', headers:{'X-Key':'k1'}}"
+
+  await t.test('retry uses the declared second control', async t => {
+    const local = await serve(t, {'/':form({rejected:"one('again').hidden = false"})})
+    const base = {...plainFlow, url:local.origin + '/'}
+    const result = await audit(browser,{...base,retry:{action:'#again'}},'retry')
+    assert.equal(result.passed, true, JSON.stringify(result))
+    assert.deepEqual([result.attempts,result.writes,result.usable],[2,1,true])
+    fails(await audit(browser,{...base,retry:{}},'retry'),'Retry action not usable after rejection: #save')
+  })
+  await t.test('retry and resend read the values again right before the second activation', async t => {
+    const local = await serve(t, {
+      '/retry':form({rejected:"setTimeout(() => { one('n').value = ''; one('save').disabled = false }, 100)"}),
+      '/resend':form({init:keyHeader, lost:"setTimeout(() => { one('n').value = ''; one('again').hidden = false }, 100)"})})
+    const resend = {key:{header:'X-Key'}, action:'#again'}
+    const rejected = await audit(browser,{...plainFlow,url:local.origin + '/retry',steps:fill,retry:{}},'retry')
+    fails(rejected,'Rejected submit did not keep entered values')
+    assert.deepEqual([rejected.attempts,rejected.kept,rejected.usable],[1,false,null])
+    const lost = await audit(browser,{...plainFlow,url:local.origin + '/resend',steps:fill,resend},'resend')
+    fails(lost,'Lost response did not keep entered values')
+    assert.deepEqual([lost.attempts,lost.kept],[1,false])
+    await passes({...plainFlow,url:local.origin + '/resend',steps:fill,resend:{...resend,values:false}},'resend')
+  })
+  await t.test('retry and resend fail when the second control sends nothing or is not unique', async t => {
+    const local = await serve(t, {'/':form({init:keyHeader})})
+    const base = {...plainFlow, url:local.origin + '/'}
+    const retry = await audit(browser,{...base,retry:{action:'#noop'}},'retry')
+    fails(retry,'Retry sent no request')
+    assert.deepEqual([retry.attempts,retry.usable],[1,true])
+    const resend = await audit(browser,{...base,resend:{key:{header:'X-Key'},action:'#noop'}},'resend')
+    fails(resend,'Resend sent no request')
+    assert.deepEqual(resend.key.sent,[true])
+    // Two matches are not usable, even when the first of them would work.
+    fails(await audit(browser,{...base,retry:{action:'#save, #noop'}},'retry'),
+      'Retry action not usable after rejection: #save, #noop')
+  })
+  await t.test('resend compares keys per attempt and records the bodies', async t => {
+    const json = body => "{method:'POST', headers:{'Content-Type':'application/json', 'X-Key':'k1'}, body:JSON.stringify(" + body + ")}"
+    const local = await serve(t, {
+      '/dropped':form({init:"{method:'POST', headers:sends === 1 ? {'X-Key':'k1'} : {}}"}),
+      '/object':form({init:json('{attempt:{id:1}}')}),
+      '/objects':form({init:json('{attempt:{id:sends}}')}),
+      '/payload':form({init:json('{qty:sends}')})})
+    const at = (path, key) => audit(browser,{...plainFlow,url:local.origin + path,resend:{key,action:'#again'}},'resend')
+    const dropped = await at('/dropped',{header:'X-Key'})
+    fails(dropped,'Declared key missing from attempt 2: header X-Key')
+    assert.deepEqual([dropped.attempts,dropped.writes,dropped.key.sent,dropped.key.same],[2,2,[true,false],null])
+    const object = await at('/object',{body:'attempt'})
+    assert.equal(object.passed, true, JSON.stringify(object))
+    const objects = await at('/objects',{body:'attempt'})
+    fails(objects,'Resend carried a different key than the first attempt')
+    assert.deepEqual([objects.key.same,objects.key.sameBody,objects.writes],[false,false,2])
+    // An inherited member of the parsed body is not a sent field.
+    for (const name of ['constructor','toString','__proto__'])
+      fails(await at('/payload',{body:name}),'Declared key missing from attempt 1: body field ' + name)
+    // Same key with another payload passes. The difference is recorded, not judged.
+    const payload = await at('/payload',{header:'X-Key'})
+    assert.equal(payload.passed, true, JSON.stringify(payload))
+    assert.deepEqual(payload.key,{in:'header', name:'X-Key', sent:[true,true], same:true, sameBody:false})
+    assert.ok(!JSON.stringify(payload).includes('k1'))
+  })
+
+  // One-off page that loads /recent into #recent. Each argument is script text.
+  const loading = ({failed = "recent.textContent = 'Could not load.'; reload.hidden = false",
+    loaded = "recent.textContent = '2 recent orders'", retry = 'load()', start = 'load()'} = {}) =>
+    `<!doctype html><html lang="en"><title>Runner test</title><main><h1>Runner test</h1>
+    <button id="save">Save</button><p role="status" id="status">Ready</p>
+    <p id="recent">Loading…</p><button id="reload" type="button" hidden>Try again</button></main><script>
+    const recent = document.querySelector('#recent'), reload = document.querySelector('#reload')
+    const failed = response => { ${failed} }
+    const load = async () => {
+      let response
+      try { response = await fetch('/recent') } catch { return failed() }
+      if (!response.ok) return failed(response)
+      ${loaded}
+    }
+    reload.onclick = () => { ${retry} }
+    ${start}
+    </script></html>`
+  const items = [200, {'Content-Type':'application/json'}, '{"items":["a","b"]}']
+  const loadFlow = {...plainFlow, load:{endpoint:'/recent', status:'#recent', failed:'Could not load.',
+    retry:'#reload', loaded:'2 recent orders'}}
+
+  await t.test('load retry needs a new request and visible texts', async t => {
+    const local = await serve(t, {'/recent':items,
+      '/':loading(),
+      '/fake':loading({retry:"recent.textContent = '2 recent orders'"}),
+      '/other':loading({loaded:"recent.textContent = 'Something else'"}),
+      '/unseen':loading({failed:"recent.textContent = 'Could not load.'; recent.hidden = true; reload.hidden = false"}),
+      '/vanish':loading({loaded:"recent.textContent = '2 recent orders'; recent.hidden = true"})})
+    const at = path => audit(browser,{...loadFlow,url:local.origin + path},'load')
+    const good = await at('/')
+    assert.equal(good.passed, true, JSON.stringify(good))
+    assert.deepEqual([good.loads,good.retried],[3,true])
+    assert.equal(local.hits.filter(hit => hit === 'GET /recent').length,1)
+    const fake = await at('/fake')
+    fails(fake,'Load retry sent no request')
+    assert.deepEqual([fake.loads,fake.retried,fake.states.at(-1).text],[2,false,'2 recent orders'])
+    assert.equal(local.hits.filter(hit => hit === 'GET /recent').length,1)
+    fails(await at('/other'),'Loaded text not shown after retry')
+    fails(await at('/unseen'),'Load failure text not visible on HTTP ' + faultStatus)
+    fails(await at('/vanish'),'Loaded text not visible after retry')
+  })
+  await t.test('load names the fault that got no request and serves the stated status', async t => {
+    const local = await serve(t, {'/recent':items,
+      '/once':loading({failed:"sessionStorage.setItem('failed','1'); recent.textContent = 'Could not load.'; reload.hidden = false",
+        start:"if (sessionStorage.getItem('failed')) failed(); else load()"}),
+      '/code':loading({failed:"recent.textContent = 'Failed ' + (response ? response.status : 'network')"})})
+    const once = await audit(browser,{...loadFlow,url:local.origin + '/once'},'load')
+    assert.equal(once.passed, null, JSON.stringify(once))
+    assert.equal(once.untested,'Page did not request the load endpoint after reload under a dropped connection')
+    assert.deepEqual([once.loads,once.faults,once.retried,once.failure],[1,['status ' + faultStatus],null,undefined])
+    assert.equal(faultStatus,503)
+    const code = await audit(browser,{...plainFlow,url:local.origin + '/code',
+      load:{endpoint:'/recent', status:'#recent', failed:'Failed ' + faultStatus, faults:['status']}},'load')
+    assert.equal(code.passed, true, JSON.stringify(code))
+    assert.deepEqual(code.faults,['status ' + faultStatus])
+  })
+  await t.test('load and enter need no terminal text', async () => {
+    const bare = {...flow, expected:{}}
+    await passes(bare,'load','enter')
+    await assert.rejects(audit(browser,bare,'normal'),/Supply expected terminal text/)
+    await assert.rejects(audit(browser,bare,'live'),/Supply expected terminal text/)
+  })
+  await t.test('enter needs one visible, editable text field', async t => {
+    const key = "event => { if (event.key === 'Enter') fetch('/save',{method:'POST'}).catch(() => {}) }"
+    const local = await serve(t, {'/':html('<label for="d">A</label><input id="d" disabled><label for="r">B</label><input id="r" readonly>'
+      + '<label for="c">C</label><input id="c" type="checkbox"><label for="h">D</label><input id="h" hidden>'
+      + '<label for="n">E</label><input id="n"><button id="pre" type="button">Next</button><p id="step">One</p>',
+      "for (const id of ['d','r','c','h']) document.querySelector('#' + id).onkeydown = " + key + "\n"
+      + "document.querySelector('#n').onkeydown = event => { if (event.key === 'Enter') setTimeout(() => fetch('/save',{method:'POST'}).catch(() => {}), 150) }\n"
+      + "document.querySelector('#pre').onclick = async () => { await fetch('/save',{method:'POST'}).catch(() => {});"
+      + " document.querySelector('#step').textContent = 'Two' }")})
+    const at = (field, extra) => audit(browser,{...plainFlow,url:local.origin + '/',enter:{field},...extra},'enter')
+    for (const field of ['#d','#r','#c']) {
+      const result = await at(field)
+      fails(result,'Enter field is not an editable text input or textarea: ' + field)
+      assert.deepEqual([result.blocked,result.entered.status],[0,null])
+    }
+    fails(await at('#h'),'Enter field not visible: #h')
+    fails(await at('input'),'Enter field must match exactly one element, matched 5: input')
+    // A write that follows Enter after a pause shorter than the wait is still seen.
+    const late = await at('#n')
+    fails(late,'Enter in #n wrote before commit')
+    assert.deepEqual([late.attempts,late.blocked],[0,1])
+    // A write during an earlier step is named by its step.
+    fails(await at('#n',{steps:[{action:'#pre', expected:'Two', status:'#step'}]}),'Step 1 wrote before commit')
+    // An equivalent selector is not the fill key, so the field is never shown. Untested, not failed.
+    const alias = await audit(browser,{...flow,timeout:1000,enter:{field:'input#qty'}},'enter')
+    assert.equal(alias.passed, null, JSON.stringify(alias))
+    assert.equal(alias.untested,'No step fills the enter field and it is not visible after the last step: input#qty')
+    assert.deepEqual([alias.failure,alias.entered.step,alias.blocked],[undefined,null,0])
+  })
+  await t.test('live needs one rendered status at the commit and the same region at the end', async t => {
+    // `pre` runs before the commit, `done` runs with the result.
+    const page = (status, pre, done) => `<!doctype html><html lang="en"><title>Runner test</title><main><h1>Runner test</h1>
+      <button id="pre" type="button">Next</button><p id="step">One</p><button id="save" type="button">Save</button>${status}</main><script>
+      const main = document.querySelector('main')
+      document.querySelector('#pre').onclick = () => { ${pre}; document.querySelector('#step').textContent = 'Two' }
+      document.querySelector('#save').onclick = async () => { await fetch('/save',{method:'POST'}); ${done} }
+      </script></html>`
+    const ready = '<p role="status" class="s" id="status">Ready</p>'
+    const insert = "main.insertAdjacentHTML('beforeend','<p role=\"status\" id=\"status\">Saved</p>')"
+    const set = "document.querySelector('#status').textContent = 'Saved'"
+    const local = await serve(t, {
+      '/absent':page(ready, "document.querySelector('#status').remove()", insert),
+      '/twin':page(ready, "main.insertAdjacentHTML('beforeend','<p class=\"s\">Ready</p>')", set),
+      '/hidden':page('<p role="status" id="status" hidden></p>', '', set + "; document.querySelector('#status').hidden = false"),
+      '/empty':page('<p role="status" id="status"></p>', '', set),
+      '/late':page(ready, '', set + "; setTimeout(() => { document.querySelector('#status').outerHTML = '<p role=\"status\" id=\"status\">Saved</p>' }, 50)"),
+      '/moved':page('<div role="status" id="region"><span id="status">Ready</span></div>', '',
+        "document.querySelector('#status').remove(); main.insertAdjacentHTML('beforeend','<p id=\"status\">Saved</p>')"),
+      '/leave':page(ready, '', "location.href = '/done'"),
+      '/done':page('<p role="status" id="status">Saved</p>', '', '')})
+    const steps = [{action:'#pre', expected:'Two', status:'#step'}]
+    const at = (path, extra) => audit(browser,{...plainFlow,url:local.origin + path,live:true,...extra},'live')
+    await passes({...plainFlow,url:local.origin + '/absent',steps},'normal')
+    const absent = await at('/absent',{steps})
+    fails(absent,'Status has no live region before the commit: #status')
+    assert.deepEqual([absent.live.before,absent.attempts],[false,0])
+    const twin = await at('/twin',{steps,status:'.s'})
+    fails(twin,'Status selector must match exactly one element, matched 2: .s')
+    assert.deepEqual([twin.live.before,twin.attempts],[null,0])
+    const hidden = await at('/hidden')
+    assert.equal(hidden.passed, null, JSON.stringify(hidden))
+    assert.equal(hidden.untested,'Live region hidden before the commit, not comparable')
+    assert.deepEqual([hidden.live.before,hidden.live.shown,hidden.failure],[true,false,undefined])
+    const empty = await at('/empty')
+    assert.equal(empty.passed, true, JSON.stringify(empty))
+    assert.equal(empty.live.shown,true)
+    const late = await at('/late')
+    fails(late,'Result is not inside the live region present before the commit: #status')
+    assert.equal(late.live.persisted,false)
+    // The region node survives, but the result is written outside it.
+    const moved = await at('/moved')
+    fails(moved,'Result is not inside the live region present before the commit: #status')
+    assert.deepEqual([moved.live.on,moved.live.persisted],['ancestor',false])
+    const leave = await at('/leave')
+    assert.equal(leave.passed, null, JSON.stringify(leave))
+    assert.equal(leave.untested,'Page changed between commit and result, live region not comparable')
+    assert.deepEqual([leave.live.before,leave.live.persisted,leave.failure,leave.writes],[true,null,undefined,1])
+  })
+  await t.test('the count message for one POST is unchanged', async () => {
+    const double = await audit(browser,{...config,url:origin + '/broken'},'double')
+    assert.equal(double.failure,'Expected 1 POST to the endpoint, counted 2')
+  })
+  await t.test('malformed declarations are rejected in every scenario', async () => {
+    const bad = [
+      [{retry:[]}, /retry takes an optional action selector and values flag/],
+      [{retry:{action:1}}, /retry takes/],
+      [{retry:{values:'no'}}, /retry takes/],
+      [{resend:{}}, /resend needs key\.header or key\.body, and optional action, expected and values/],
+      [{resend:{key:{header:'a', body:'b'}}}, /resend needs/],
+      [{resend:{key:{header:''}}}, /resend needs/],
+      [{resend:{key:{body:'a'}, action:1}}, /resend needs/],
+      [{load:{endpoint:'http://localhost:1/recent', failed:'x'}}, /same-origin/],
+      [{load:{endpoint:'/recent'}}, /same-origin load endpoint/],
+      [{load:{endpoint:'/recent', failed:'x', retry:'#reload'}}, /same-origin/],
+      [{load:{endpoint:'/recent', failed:'x', faults:[]}}, /same-origin/],
+      [{load:{endpoint:'/recent', failed:'x', faults:['status','status']}}, /same-origin/],
+      [{load:{endpoint:'/recent', failed:'x', faults:['timeout']}}, /same-origin/],
+      [{enter:{}}, /enter needs a field selector/],
+      [{enter:'#qty'}, /enter needs/],
+      [{live:'yes'}, /live must be true or false/],
+      // The page URL as load endpoint would fault the document itself.
+      [{load:{endpoint:'/wizard', failed:'x'}}, /same-origin load endpoint/],
+      // null and false do not switch a check off. Only live takes false.
+      [{retry:null}, /retry takes/], [{retry:false}, /retry takes/], [{resend:null}, /resend needs/],
+      [{load:null}, /same-origin load endpoint/], [{enter:null}, /enter needs/], [{live:null}, /live must be true or false/]]
+    for (const [extra, pattern] of bad) for (const scenario of ['normal', 'load'])
+      await assert.rejects(audit(browser,{...flow,...extra},scenario),pattern,JSON.stringify(extra))
+    await assert.rejects(audit(browser,{...flow,expected:{normal:'Saved',lost:'x'}},'retry'),/Supply expected terminal text/)
+    await assert.rejects(audit(browser,{...flow,expected:{normal:'Saved',reject:'x'}},'resend'),/Supply expected terminal text/)
+    const off = await audit(browser,{...flow,live:false},'live')
+    assert.deepEqual([off.passed,off.untested,off.attempts],[null,'Needs a live declaration',0])
+  })
+})
+
 test('static report escapes content and needs no scripts', () => {
   const html = render([
     {scenario:'normal', passed:true, attempts:1, writes:1, blocked:0, scanned:true, incomplete:0,
@@ -288,6 +794,34 @@ test('static report escapes content and needs no scripts', () => {
   assert.ok(!html.includes('normal-escape'))
   assert.ok(html.includes('boom &amp; &lt;b&gt;'))
   assert.ok(html.includes('not scanned'))
+  const recovered = render([
+    {scenario:'retry', passed:true, attempts:2, writes:1, blocked:0, kept:true, usable:true, states:[], violations:[]},
+    {scenario:'resend', passed:false, failure:'Resend carried a different key than the first attempt', attempts:2, writes:2,
+      blocked:0, kept:null, usable:true, key:{in:'header', name:'<b>Key', sent:[true,true], same:false}, states:[], violations:[]},
+    {scenario:'load', passed:true, attempts:0, writes:0, blocked:0, loads:3, faults:['status 503','network'], retried:true,
+      states:[], violations:[]},
+    {scenario:'enter', passed:true, attempts:0, writes:0, blocked:0,
+      entered:{field:'#qty<i>', step:2, status:'Step 2 <of> 3'}, states:[], violations:[]},
+    {scenario:'live', passed:true, attempts:1, writes:1, blocked:0,
+      live:{before:true, role:'status', ariaLive:null, on:'self', persisted:true}, states:[], violations:[]}])
+  assert.ok(!/<script|<img|<b>|<i>|javascript:|https?:\/\//.test(recovered))
+  for (const row of ['entered values kept after failure: yes', 'retry action usable: yes', 'resend action usable: yes',
+    'declared key sent on 2 of 2 observed POSTs', 'same key on resend: no',
+    'load retry sent a request and showed the loaded text: yes', 'Load requests: 3',
+    'Enter pressed in #qty&lt;i&gt;. Status after it: Step 2 &lt;of&gt; 3. Recorded, not judged.',
+    'live region present before the commit: yes', 'same live region held the result: yes',
+    'Markup fact. Not screen reader output.', 'not proof of deduplication'])
+    assert.ok(recovered.includes(row), row)
+  assert.equal(recovered.split('entered values kept after failure').length, 2)
+  assert.equal(recovered.split('retry action usable').length, 2)
+  // The key row counts observed POSTs. It is absent when none was seen or a body was unreadable.
+  const resent = sent => render([{scenario:'resend', passed:false, failure:'x', attempts:sent.length, writes:1, blocked:0,
+    kept:null, usable:false, key:{in:'header', name:'k', sent, same:null, sameBody:null}, states:[], violations:[]}])
+  assert.ok(resent([true]).includes('declared key sent on 1 of 1 observed POSTs'))
+  assert.ok(resent([true]).includes('resend action usable: no') && !resent([true]).includes('retry action'))
+  assert.ok(resent([true,false]).includes('declared key sent on 1 of 2 observed POSTs'))
+  assert.ok(!resent([]).includes('declared key') && !resent([null,null]).includes('declared key'))
+  assert.ok(!html.includes('Load requests') && !html.includes('Enter pressed') && !html.includes('Markup fact'))
   assert.throws(() => render({}),/array/)
   assert.throws(() => render([null]),/array/)
 })
