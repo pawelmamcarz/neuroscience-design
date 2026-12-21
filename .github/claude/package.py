@@ -48,7 +48,7 @@ def package(tag):
     count = sum(p.startswith(skill + "patterns/") and p.endswith(".md") for p in paths)
     if not count or plugin["icon"].removeprefix("./") not in paths:
         raise ValueError("Missing guides or icon")
-    # Directory updates must retain the images from the live package.
+    # Publish a text-only package. The Directory manages its listing icon separately.
     # The GitHub release and the website keep their own branding.
     parent = git("rev-parse", "refs/remotes/origin/dist/claude")
     icon = ".claude-plugin/icon.png"
@@ -59,7 +59,8 @@ def package(tag):
     if images != [icon] or plugin["icon"].removeprefix("./") != icon:
         raise ValueError("Check Directory image policy before changing media")
     index = {p: line.split("\t")[0] for p, line in zip(paths, files)}
-    index[icon] = "100644 blob " + git("rev-parse", parent + ":" + icon)
+    del index[icon]
+    del plugin["icon"]
 
     def put(path, text):
         index[path] = "100644 blob " + git("hash-object", "-w", "--stdin", data=text)
@@ -99,8 +100,7 @@ def package(tag):
         records = "".join(f"{info}\t{path}\n" for path, info in index.items())
         subprocess.run(["git", "update-index", "--index-info"], input=records, text=True, env=env, check=True)
         tree = subprocess.check_output(["git", "write-tree"], env=env, text=True).strip()
-    size = sum(int(line.split()[3]) for line in git("ls-tree", "-rl", tree).splitlines()
-               if not line.endswith("\t" + icon))
+    size = sum(int(line.split()[3]) for line in git("ls-tree", "-rl", tree).splitlines())
     if size > 500 * 1024:
         raise ValueError(f"Review text budget exceeded: {size} bytes")
     print(f"Directory text: {size} bytes")
