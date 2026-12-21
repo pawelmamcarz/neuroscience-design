@@ -81,7 +81,7 @@ Do not cite a case as evidence in a finding. Cite what was observed on the produ
 
 - No product, company, client, brand, person or domain names. No addresses of sites or repositories.
 - No commit identifiers, file names, function names or code. No copy quoted from the product. No real data values, prices or dates of changes.
-- The domain is generalized to a neutral kind of system: booking system, online shop, back-office panel, external-user portal, field app, reporting tool, marketing site and similar. The specific trade or goods is not named. Nouns are neutral: order, booking, record, job, item, message.
+- The domain is generalized to a neutral kind of system: booking system, online shop, back-office panel, external-user portal, web panel, mobile app, field app, dashboard, reporting tool, public form, marketing site and similar. The specific trade or goods is not named. Nouns are neutral: order, booking, record, job, item, message.
 - Details are not combined in a way that would identify a system. No case says which other cases share its source.
 - Interface labels are paraphrased in English and set in bold, as in **Save** or **Resend**. Never the original wording or language.
 - Outside vendors are named by kind: payment provider, message gateway, bot-protection widget, AI model.

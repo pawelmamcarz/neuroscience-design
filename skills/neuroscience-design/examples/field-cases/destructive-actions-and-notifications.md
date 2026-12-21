@@ -41,26 +41,26 @@ Most cases are an action that cannot be taken back once it runs: a deletion, a m
 - **Check to reuse:** Given focus in a row text field, when Enter is pressed, then no status changes and no message is queued.
 - **See:** [data tables](../../patterns/data-tables.md), [forms](../../patterns/forms.md), [attention](../../references/attention.md)
 
-### 4. Single-key shortcuts decided on whichever card was first
+### 4. Single-key shortcuts decided on whichever item was first
 
-- **System and surface:** back-office panel · review queue for submitted text before publication
-- **Before:** One bare letter approved the first card, another rejected it and deleted its text. An approved item could not be unpublished from the page.
-- **Cause:** A page-wide key handler acted on the first visible card of a list that refreshes in the background. The page listed pending items only. Inferred: a stray key could hit an item other than the one being read.
-- **Fix:** Shortcuts and their hint removed. Approved items are listed, each with **Take down** behind a confirmation that says the stored text is deleted; a note by the list says this cannot be undone.
-- **Evidence:** regression test added with the fix. Source-level assertions: no key handlers or hints, take-down control present; a server test covers listing approved items.
-- **Severity if unfixed:** critical · one keypress could publish an unread text or delete one for good.
+- **System and surface:** back-office panel · approval queue
+- **Before:** One bare key approved the first item, another rejected it and deleted its content. An approved item could not be withdrawn from the page.
+- **Cause:** A page-wide key handler acted on the first visible item of a list that refreshes in the background. The page listed pending items only. Inferred: a stray key could hit an item other than the one being read.
+- **Fix:** Shortcuts and their hint removed. Approved items are listed, each with **Withdraw** behind a confirmation that says the stored content is deleted; a note by the list says this cannot be undone.
+- **Evidence:** regression test added with the fix. Source-level assertions: no key handlers or hints, withdraw control present; a server test covers listing approved items.
+- **Severity if unfixed:** critical · one keypress could approve an unread item or delete one for good.
 - **Check to reuse:** Given the queue with focus on the page body, outside any field or button, when any single key is pressed, then no item changes state.
 - **See:** [collaboration](../../patterns/collaboration.md), [accessibility](../../references/accessibility.md)
 
-### 5. Payment taken for an item the fulfilment vendor would refuse
+### 5. Payment taken for an order an outside system would refuse
 
-- **System and surface:** online shop · availability gate before payment
-- **Before:** The shop offered an item, the customer paid, the vendor refused the reservation and the order could not be fulfilled. Staff saw only that the fulfilment deadline had passed. Retries collided with the order's own leftover reservation, and each cleared the first stored error.
-- **Cause:** The gate read the list of live reservations; the vendor decides on its own per-item status.
-- **Fix:** The gate reads the vendor's live per-item status, rejects what the vendor would reject, and refuses when the read fails. An own reservation for the same order and items is reused. The deadline message carries the first cause.
-- **Evidence:** regression test added with the fix. Covers the live gate and payment finalization.
+- **System and surface:** online shop · availability check before payment
+- **Before:** The shop accepted payment, then an outside system refused the order and it could not be completed. Staff saw a late symptom, not the reason. Each retry cleared the first stored error.
+- **Cause:** The shop inferred availability from a separate list; the outside system decides by its own status.
+- **Fix:** The check reads the outside system's live status, rejects what that system would reject, and refuses when the read fails. The staff message carries the first cause.
+- **Evidence:** regression test added with the fix. Covers the live check and payment finalization.
 - **Severity if unfixed:** high · a customer could pay and receive nothing until staff step in.
-- **Check to reuse:** Given an item the vendor marks as held but with no live reservation, when the customer proceeds to pay, then payment does not start and the reason is shown.
+- **Check to reuse:** Given an item the outside system would refuse although the shop's list shows it as free, when the customer proceeds to pay, then payment does not start and the reason is shown.
 - **See:** [checkout](../../patterns/checkout.md), [empty and error states](../../patterns/empty-and-error-states.md), [feedback](../../references/feedback.md)
 
 ### 6. Customer calendar kept the old time after a move or cancellation
@@ -126,5 +126,5 @@ Most cases are an action that cannot be taken back once it runs: a deletion, a m
 - Cases 1, 2, 6: the first fix was partial. A dialog that did not block, a second panel left behind, a pending state that still got an invite.
 - Cases 2, 9: a scheduled send depended on state that another change touched. A manual action wrote the job's flag; a date shift created collisions the job could not express.
 - Cases 2, 3: after the fix the confirmation or the response names the person a message goes to. Case 4: the confirmation says what is deleted.
-- Cases 5, 6, 7: an outside party applied rules the code had not mirrored: the vendor's item status, the calendar client's identifier and sequence, mail with no visible text or no message identifier.
+- Cases 5, 6, 7: an outside party applied rules the code had not mirrored: the outside system's own status, the calendar client's identifier and sequence, mail with no visible text or no message identifier.
 - Cases 8, 10: the write was handled correctly, but the way forward was lost: choices dropped when the confirmation was missing, a next step that depended on a window that may never open.

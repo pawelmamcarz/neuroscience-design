@@ -9,11 +9,11 @@ In most cases the person held, or had just earned, a valid way in, and the inter
 ### 1. Opening a one-time login link spent it and replaced the current session without asking
 
 - **System and surface:** back-office panel · landing page of an emailed login link
-- **Before:** Loading the link logged the account in and spent it. Staff opening a recipient's link from the outbox became that account; only a note there warned of it.
+- **Before:** Loading the link logged the account in and spent it. Staff opening a recipient's link became that account; only a note beside the link warned of it.
 - **Cause:** A state change ran on a page load.
 - **Fix:** The page load only previews: it names the account, warns of a replaced staff session, and offers **Confirm login** and **Cancel**. Submit spends the link.
-- **Second attempt:** Accounts with a mandatory password still lost the link without logging in. That check now runs first.
-- **Evidence:** regression test added with the fix (an existing test, extended). The preview leaves session and link intact; the follow-up, in a later server reimplementation, has its own.
+- **Second attempt:** Accounts with an extra login requirement still lost the link without logging in. That check now runs first.
+- **Evidence:** regression test added with the fix (an existing test, extended). The preview leaves session and link intact; the follow-up has its own test.
 - **Severity if unfixed:** high · recipients could be locked out; staff could act under another account.
 - **Check to reuse:** Given a staff session and a valid link for another account, when the link is loaded, then both are unchanged.
 - **See:** [account recovery](../../patterns/account-recovery.md), [permissions and consent](../../patterns/permissions-and-consent.md), [accessibility and ethics](../../references/accessibility.md)

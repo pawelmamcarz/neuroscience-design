@@ -29,15 +29,15 @@ Each case has an answer that arrives late, in pieces or not at all: a streamed r
 - **Check to reuse:** Given a queued upload, when the server refuses it permanently, then the entry and its file stay on the device, with the reason, until discarded.
 - **See:** [offline and sync](../../patterns/offline-and-sync.md), [empty and error states](../../patterns/empty-and-error-states.md)
 
-### 3. Cut-off live dictation replaced the full recording's transcript
+### 3. Cut-off live speech input replaced the full transcript
 
-- **System and surface:** mobile capture app · screen with live dictation beside an audio recording
-- **Before:** Inferred: when live dictation stopped mid-recording, the partial text was taken as the transcript and the rest of the recording never became text.
-- **Cause:** Any text in the field outranked server transcription; hand-corrected and dictated text were not told apart.
-- **Fix:** The text records its source. Only manually edited text overrides transcription. Dictated text triggers full-audio transcription and stays as fallback.
-- **Evidence:** regression test added with the fix. Tests cover partial dictation, manual text winning and dictation as fallback. The defect was caught in review before release, not observed in use.
+- **System and surface:** mobile app · text field with live speech input; the audio is also kept and can be transcribed on the server
+- **Before:** Inferred: when live speech input stopped early, the partial text was taken as the transcript and the rest of the audio never became text.
+- **Cause:** Any text in the field outranked server transcription; hand-corrected and live-recognized text were not told apart.
+- **Fix:** The text records its source. Only manually edited text overrides transcription. Live text triggers transcription of the full audio and stays as fallback.
+- **Evidence:** regression test added with the fix. Tests cover partial live text, manual text winning and live text as fallback. The defect was caught in review before release, not observed in use.
 - **Severity if unfixed:** high · everything said after the cut could be missed; the audio was kept.
-- **Check to reuse:** Given a recording whose dictated text covers only its start, when it is processed, then the transcript comes from the full audio.
+- **Check to reuse:** Given live text that covers only the start of the audio, when it is processed, then the transcript comes from the full audio.
 - **See:** [voice and conversational](../../patterns/voice-and-conversational.md), [human-AI interaction](../../references/human-ai-interaction.md)
 
 ### 4. Previous result card stayed beside a failed new request

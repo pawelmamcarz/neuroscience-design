@@ -33,7 +33,7 @@ The defect has a part on the client and a part on the server. The first fix clos
 
 The main path is fixed. A neighbouring state, account type or input still takes the old route.
 
-- [Sessions and links](../examples/field-cases/sessions-login-and-links.md) 1, 2, 4, 7, 10: accounts with a mandatory password, an expired link, answers to requests sent without credentials, a verified number with no account, an address with query or fragment.
+- [Sessions and links](../examples/field-cases/sessions-login-and-links.md) 1, 2, 4, 7, 10: accounts with an extra login requirement, an expired link, answers to requests sent without credentials, a verified number with no account, an address with query or fragment.
 - [Destructive actions](../examples/field-cases/destructive-actions-and-notifications.md) 6: a booking still awaiting approval.
 - [AI, search and offline](../examples/field-cases/ai-search-and-offline.md) 2, 4: too-large uploads; a reply already in flight at reset.
 - [Lost response](../examples/field-cases/lost-response-and-double-submit.md) 2, 9: a reload of the recovered view; payments without a known reference.
@@ -52,7 +52,7 @@ The fix adds a lock, a constraint, a limit or a check. The new mechanism fails o
 - [Lost response](../examples/field-cases/lost-response-and-double-submit.md) 15: the new duplicate check could itself fail on malformed input.
 - [Time and stale state](../examples/field-cases/time-and-stale-state.md) 1: a uniqueness rule made re-activating a cancelled booking fail with an unhandled error.
 - [Error states](../examples/field-cases/error-states-and-recovery.md) 10: an atomic reservation began counting attempts whose upstream call failed.
-- [Truthful feedback](../examples/field-cases/truthful-feedback.md) 11: pausing a failing feed made every affected item read as unavailable.
+- [Truthful feedback](../examples/field-cases/truthful-feedback.md) 11: an earlier workaround on a feed made affected items read as unavailable.
 
 **Ask before merge.** What does the new guard do after Back, on a failed request, on a second failure, on malformed input and on records in an older state? How does a person get out of it?
 
@@ -143,7 +143,7 @@ A visual fix is right at the size or spot where it was checked.
 
 ## Not counted as failures
 
-Some **Second attempt** lines record sequence, not a failed fix. [Truthful feedback](../examples/field-cases/truthful-feedback.md) 5 says so itself. [Data loss](../examples/field-cases/data-loss-and-live-refresh.md) 10 records a deliberate first scope, and 14 a replaced link with no stated failure. [Accessibility](../examples/field-cases/accessibility-mobile-and-navigation.md) 11 also records a choice between two variants; only its width follow-up is counted. Read the case before citing it under a group.
+Some **Second attempt** lines record sequence, not a failed fix. [Truthful feedback](../examples/field-cases/truthful-feedback.md) 5 says so itself. [Data loss](../examples/field-cases/data-loss-and-live-refresh.md) 10 records a deliberate first scope, and 14 a replaced link with no stated failure. Read the case before citing it under a group.
 
 ## Before calling a fix done
 

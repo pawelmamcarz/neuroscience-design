@@ -51,16 +51,16 @@ In each case the content or the action existed, but a keyboard, a screen reader,
 - **Check to reuse:** Given the dialog is open with focus on its last control, when its content reloads, then focus stays on that control.
 - **See:** [accessibility](../../references/accessibility.md), [dashboards](../../patterns/dashboards.md)
 
-### 5. Asking about an item from an embedded widget threw away the person's place
+### 5. Asking about an item from an embedded view threw away the person's place
 
-- **System and surface:** online shop · embedded third-party browsing widget, asking about one item
-- **Before:** The action left for a search page, losing the selection and view in the widget. The question took its context from the page address, not the widget. Result cards had no keyboard access.
-- **Cause:** A widget event caused a full page change; the host never read the selection.
-- **Fix:** The question opens in a dialog over the mounted widget; every way of closing returns to the same view. Context is read from the widget and must be confirmed. Cards get key handling.
+- **System and surface:** public site · question about an item selected in an embedded component
+- **Before:** The action left for another page, losing the selection and view. The question took its context from the page address, not the selection. Result cards had no keyboard access.
+- **Cause:** An event in the component caused a full page change; the host page never read the selection.
+- **Fix:** The question opens in a dialog over the still-mounted component; every way of closing returns to the same view. Context is read from the selection and must be confirmed. Cards get key handling.
 - **Second attempt:** Closing ran after the dialog was removed, so focus fell to the document. A follow-up refocuses the item.
-- **Evidence:** regression test added with the fix. Unit tests cover the helpers; the follow-up adds a browser test of focus return, widget stubbed.
+- **Evidence:** regression test added with the fix. Unit tests cover the helpers; the follow-up adds a browser test of focus return, component stubbed.
 - **Severity if unfixed:** high · a selection was lost; a question could carry the wrong context.
-- **Check to reuse:** Given an item chosen in the widget, when the dialog closes, then focus is on that item in the same view.
+- **Check to reuse:** Given an item chosen in the embedded component, when the dialog closes, then focus is on that item in the same view.
 - **See:** [search and filtering](../../patterns/search-and-filtering.md), [accessibility](../../references/accessibility.md)
 
 ### 6. Fixed consent banner covered the contact form
@@ -86,16 +86,16 @@ In each case the content or the action existed, but a keyboard, a screen reader,
 - **Check to reuse:** Given a phone-width screen, when a row's request form opens, then it fits the screen width and its submit label shows in full.
 - **See:** [data tables](../../patterns/data-tables.md), [mobile](../../patterns/mobile.md), [forms](../../patterns/forms.md)
 
-### 8. Tapping a row to switch account appeared to do nothing
+### 8. Tapping a row to switch the active workspace appeared to do nothing
 
-- **System and surface:** field app for mobile workers · list of organisations the worker can act for, sign-out confirmations
-- **Before:** A tester reported that switching did nothing: tapping a row only opened details; switching needed a small separate button, the result sentence rendered out of view, success had no confirmation. Each sign-out variant had its own confirmation dialog, worded differently.
+- **System and surface:** mobile app · list for switching the active workspace
+- **Before:** Switching seemed to do nothing: tapping a row only opened details; switching needed a small separate button, the result sentence rendered out of view, success had no confirmation. Related confirmation dialogs were worded differently.
 - **Cause:** The primary action was not on the primary touch target; feedback sat below the fold.
-- **Fix:** Tapping a row switches; details move to an icon. Every sign-out variant uses one shared confirmation with cancel as the focused default.
+- **Fix:** Tapping a row switches; details move to an icon. Related confirmations share one dialog with cancel as the focused default.
 - **Second attempt:** In-change review: a result sentence at the top was still missed after scrolling and went stale; it became a transient message.
 - **Evidence:** regression test added with the fix. Screen tests cover switched, already active, refused and the confirmation.
-- **Severity if unfixed:** high · the worker could not tell which organisation was active after trying to switch.
-- **Check to reuse:** Given the list scrolled to its end, when a row is tapped, then a visible message names the active organisation or the refusal reason.
+- **Severity if unfixed:** high · the person could not tell which workspace was active after trying to switch.
+- **Check to reuse:** Given the list scrolled to its end, when a row is tapped, then a visible message names the active workspace or the refusal reason.
 - **See:** [mobile](../../patterns/mobile.md), [feedback](../../references/feedback.md), [settings](../../patterns/settings.md)
 
 ### 9. Day shortcut dropped keyboard focus, announced nothing and went dead at the limit
@@ -121,16 +121,16 @@ In each case the content or the action existed, but a keyboard, a screen reader,
 - **Check to reuse:** Given focus on the submit button, when results render, then the active element is the result region.
 - **See:** [accessibility](../../references/accessibility.md), [feedback](../../references/feedback.md), [forms](../../patterns/forms.md)
 
-### 11. Phone users got the wide sheet layout; the card view then used part of the width
+### 11. Phone users got the wide layout; the narrow view then used part of the width
 
-- **System and surface:** field app for mobile workers · question form on a phone, installed web app
-- **Before:** The default sheet view did not fit: media controls sat in a narrow column and the form scrolled sideways. After the first fix, cards left a wide unused margin and one label showed twice.
+- **System and surface:** mobile web app · form on a phone
+- **Before:** The default wide view did not fit: some controls sat in a narrow column and the form scrolled sideways. After the first fix, the narrow view left a wide unused margin and one label showed twice.
 - **Cause:** The default view ignored screen width. Then insets from nested containers added up, and fixed or shrink-to-fit controls did not stretch.
-- **Fix:** Below the large breakpoint, force cards and hide the sheet toggle.
-- **Second attempt:** Stacked insets removed; inputs, option tiles and media controls stretch to content width; duplicate label removed. Two visual variants shipped behind a switch; one was chosen and the other was deleted.
-- **Evidence:** regression test added with the fix. A unit test for the view choice and a phone-size browser test for the card view; the width pass added only a unit test for the variant switch and component-test adjustments, nothing asserts rendered width.
+- **Fix:** Below the large breakpoint, force the narrow view and hide the view toggle.
+- **Second attempt:** Stacked insets removed; controls stretch to content width; duplicate label removed.
+- **Evidence:** regression test added with the fix. A unit test for the view choice and a phone-size browser test for the narrow view; the width pass added no test of rendered width.
 - **Severity if unfixed:** medium · the form stayed usable but needed sideways scrolling.
-- **Check to reuse:** Given a phone-width screen, when the form opens, then the page has no horizontal scroll and each input spans the card's content width.
+- **Check to reuse:** Given a phone-width screen, when the form opens, then the page has no horizontal scroll and each input spans the content width.
 - **See:** [mobile](../../patterns/mobile.md), [forms](../../patterns/forms.md)
 
 ### 12. Mobile menu opened without moving focus; fixed header and long words broke the first screen

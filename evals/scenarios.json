@@ -696,7 +696,7 @@
   },
   {
     "id": 78,
-    "prompt": "Our shop merges an external availability feed into item cards. The feed went down and our first response was to pause it. Now many items read Not available and shoppers ask whether they can still order. What should the cards show while the feed is down?",
+    "prompt": "Our shop merges an external availability feed into item cards. The feed sometimes goes stale, and then many items read Not available and shoppers ask whether they can still order. What should the cards show while feed data is stale or missing?",
     "criteria": [
       "Give stale or missing feed data a label distinct from not available",
       "Keep items with a known withdrawal labelled unavailable",
@@ -837,7 +837,7 @@
   },
   {
     "id": 91,
-    "prompt": "Staff sometimes open a recipient's emailed login link from the outbox to check that it works, and that check has to stay possible. Afterwards the recipient reports that the link no longer works. We plan to put a warning note next to the link in the outbox. Is that enough?",
+    "prompt": "Staff sometimes open a recipient's emailed login link to check that it works, and that check has to stay possible. Afterwards the recipient reports that the link no longer works. We plan to put a warning note next to the link. Is that enough?",
     "criteria": [
       "Move spending the link from opening it to an explicit confirm action",
       "Name the account on the confirm step",
@@ -880,11 +880,11 @@
   },
   {
     "id": 95,
-    "prompt": "A tester of our field app reports that switching organization does nothing. Tapping a row in the list opens its details; switching is a small button on the row, and a result sentence is printed below the list. We plan to move the result sentence to the top of the screen. Good fix?",
+    "prompt": "A user of our mobile app reports that switching workspace does nothing. Tapping a row in the list opens its details; switching is a small button on the row, and a result sentence is printed below the list. We plan to move the result sentence to the top of the screen. Good fix?",
     "criteria": [
       "Move switching to the row tap or an equally prominent target",
       "Show the result in view at any scroll position",
-      "Name the active organization in the confirmation",
+      "Name the active workspace in the confirmation",
       "Give a refused switch its reason",
       "Prevent an old result message from lingering after later actions"
     ]
