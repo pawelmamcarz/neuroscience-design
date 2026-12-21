@@ -24,4 +24,4 @@ A review can suggest research questions and checks. It cannot measure attention,
 
 [Documentation](https://github.com/pawelmamcarz/neuroscience-design#install) · [Support](https://github.com/pawelmamcarz/neuroscience-design/issues) · [MIT license](LICENSE)
 
-The Claude Directory edition includes a fix and a reusable check for each field case. Follow the links in the case guides for the original context and evidence.
+The full anonymized field case library is available in the linked GitHub release.
