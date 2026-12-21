@@ -346,7 +346,7 @@ test('recovery checks', async t => {
     }
     if (scenario === 'live') {
       assert.deepEqual([result.attempts,result.writes],[1,1])
-      assert.deepEqual(result.live,{before:true, shown:true, role:'status', ariaLive:null, on:'self', persisted:true})
+      assert.deepEqual(result.live,{before:true, shown:true, role:'status', ariaLive:null, on:'self', persisted:true, stillLive:true})
     }
     // Evidence fields appear only on the scenario that produces them.
     const extra = {retry:['kept','usable'], resend:['kept','usable','key'], load:['loads','faults','retried'],
@@ -441,10 +441,20 @@ test('recovery checks', async t => {
     assert.equal(absent.entered.step,null)
     assert.ok(Number.isInteger(settle) && settle > 0)
   })
+  await t.test('enter records a missing status after Enter without judging it', async () => {
+    // Enter advances the step and unmounts the step text. Nothing is written, so nothing is wrong.
+    const result = await audit(browser,variant('advancing'),'enter')
+    assert.equal(result.passed, true, JSON.stringify(result))
+    assert.equal(result.failure, undefined)
+    assert.deepEqual([result.attempts,result.writes,result.blocked],[0,0,0])
+    assert.deepEqual(result.entered,{field:'#qty', step:2, status:null})
+    assert.deepEqual(result.states.at(-1),{label:'enter', text:null, visible:false})
+    await passes(variant('advancing'),'normal','keyboard')
+  })
   await t.test('live fails when the status has no live region before the commit', async () => {
     const result = await audit(browser,variant('mute'),'live')
     fails(result,'Status has no live region before the commit: #status')
-    assert.deepEqual(result.live,{before:false, shown:null, role:null, ariaLive:null, on:null, persisted:null})
+    assert.deepEqual(result.live,{before:false, shown:null, role:null, ariaLive:null, on:null, persisted:null, stillLive:null})
     assert.equal(result.attempts,0)
     // axe does not report the missing role, so the normal scenario cannot catch it.
     const normal = await audit(browser,variant('mute'),'normal')
@@ -456,6 +466,14 @@ test('recovery checks', async t => {
     fails(result,'Result is not inside the live region present before the commit: #status')
     assert.deepEqual([result.live.before,result.live.persisted,result.attempts,result.writes],[true,false,1,1])
     await passes(variant('swap'),'normal')
+  })
+  await t.test('live fails when the region stops being a live region before the result', async () => {
+    const result = await audit(browser,variant('demote'),'live')
+    fails(result,'Live region present before the commit is no longer the live region of the status at the result: #status')
+    // The same node still holds the result. Only its live region markup is gone.
+    assert.deepEqual(result.live,{before:true, shown:true, role:'status', ariaLive:null, on:'self', persisted:true, stillLive:false})
+    assert.deepEqual([result.attempts,result.writes],[1,1])
+    await passes(variant('demote'),'normal')
   })
   await t.test('live accepts an ancestor region and respects aria-live off', async t => {
     const page = wrap => `<!doctype html><html lang="en"><title>Runner test</title><main><h1>Runner test</h1>
@@ -473,13 +491,13 @@ test('recovery checks', async t => {
     const base = {...config, timeout:1000, live:true}
     const result = await audit(browser,{...base,url:local.origin + '/'},'live')
     assert.equal(result.passed, true, JSON.stringify(result))
-    assert.deepEqual(result.live,{before:true, shown:true, role:null, ariaLive:'polite', on:'ancestor', persisted:true})
+    assert.deepEqual(result.live,{before:true, shown:true, role:null, ariaLive:'polite', on:'ancestor', persisted:true, stillLive:true})
     fails(await audit(browser,{...base,url:local.origin + '/off'},'live'),
       'Status has no live region before the commit: #status')
     for (const [path, role, ariaLive] of [['/alert','alert',null],['/log','log',null],['/output',null,null],['/assertive',null,'assertive']]) {
       const other = await audit(browser,{...base,url:local.origin + path},'live')
       assert.equal(other.passed, true, path + ' ' + JSON.stringify(other))
-      assert.deepEqual(other.live,{before:true, shown:true, role, ariaLive, on:'ancestor', persisted:true})
+      assert.deepEqual(other.live,{before:true, shown:true, role, ariaLive, on:'ancestor', persisted:true, stillLive:true})
     }
   })
   await t.test('resend reads a body key and never stores its value', async t => {
@@ -705,6 +723,7 @@ test('recovery checks', async t => {
     const ready = '<p role="status" class="s" id="status">Ready</p>'
     const insert = "main.insertAdjacentHTML('beforeend','<p role=\"status\" id=\"status\">Saved</p>')"
     const set = "document.querySelector('#status').textContent = 'Saved'"
+    const within = '<div role="status" id="region"><span id="status">Ready</span></div>'
     const local = await serve(t, {
       '/absent':page(ready, "document.querySelector('#status').remove()", insert),
       '/twin':page(ready, "main.insertAdjacentHTML('beforeend','<p class=\"s\">Ready</p>')", set),
@@ -713,6 +732,14 @@ test('recovery checks', async t => {
       '/late':page(ready, '', set + "; setTimeout(() => { document.querySelector('#status').outerHTML = '<p role=\"status\" id=\"status\">Saved</p>' }, 50)"),
       '/moved':page('<div role="status" id="region"><span id="status">Ready</span></div>', '',
         "document.querySelector('#status').remove(); main.insertAdjacentHTML('beforeend','<p id=\"status\">Saved</p>')"),
+      '/silenced':page(ready, '', "document.querySelector('#status').setAttribute('aria-live','off'); " + set),
+      '/between':page('<div role="status" id="region"><span id="wrap"><span id="status">Ready</span></span></div>', '',
+        "document.querySelector('#wrap').setAttribute('aria-live','off'); " + set),
+      '/louder':page(ready, '', "document.querySelector('#status').setAttribute('role','alert'); " + set),
+      '/nested':page(within, '', "document.querySelector('#status').setAttribute('role','alert'); " + set),
+      '/nested-polite':page(within, '', "document.querySelector('#status').setAttribute('aria-live','polite'); " + set),
+      '/nested-demoted':page(within, '', "document.querySelector('#status').setAttribute('role','alert'); "
+        + "document.querySelector('#region').removeAttribute('role'); " + set),
       '/leave':page(ready, '', "location.href = '/done'"),
       '/done':page('<p role="status" id="status">Saved</p>', '', '')})
     const steps = [{action:'#pre', expected:'Two', status:'#step'}]
@@ -737,11 +764,32 @@ test('recovery checks', async t => {
     // The region node survives, but the result is written outside it.
     const moved = await at('/moved')
     fails(moved,'Result is not inside the live region present before the commit: #status')
-    assert.deepEqual([moved.live.on,moved.live.persisted],['ancestor',false])
+    assert.deepEqual([moved.live.on,moved.live.persisted,moved.live.stillLive],['ancestor',false,null])
+    // aria-live off on the region ends the search, exactly as before the commit.
+    const silenced = await at('/silenced')
+    fails(silenced,'Live region present before the commit is no longer the live region of the status at the result: #status')
+    assert.deepEqual([silenced.live.persisted,silenced.live.stillLive],[true,false])
+    const between = await at('/between')
+    fails(between,'Live region present before the commit is no longer the live region of the status at the result: #status')
+    assert.deepEqual([between.live.on,between.live.persisted,between.live.stillLive],['ancestor',true,false])
+    // Another live role is still a live region. The politeness level is not judged.
+    const louder = await at('/louder')
+    assert.equal(louder.passed, true, JSON.stringify(louder))
+    assert.equal(louder.live.stillLive,true)
+    // A nearer live region that appears with the result does not hide the unchanged one above it.
+    for (const path of ['/nested','/nested-polite']) {
+      const nested = await at(path)
+      assert.equal(nested.passed, true, JSON.stringify(nested))
+      assert.deepEqual(nested.live,{before:true, shown:true, role:'status', ariaLive:null, on:'ancestor', persisted:true, stillLive:true})
+    }
+    // The nearer region does not stand in for the one that was there before the commit.
+    const demoted = await at('/nested-demoted')
+    fails(demoted,'Live region present before the commit is no longer the live region of the status at the result: #status')
+    assert.deepEqual([demoted.live.persisted,demoted.live.stillLive],[true,false])
     const leave = await at('/leave')
     assert.equal(leave.passed, null, JSON.stringify(leave))
     assert.equal(leave.untested,'Page changed between commit and result, live region not comparable')
-    assert.deepEqual([leave.live.before,leave.live.persisted,leave.failure,leave.writes],[true,null,undefined,1])
+    assert.deepEqual([leave.live.before,leave.live.persisted,leave.live.stillLive,leave.failure,leave.writes],[true,null,null,undefined,1])
   })
   await t.test('the count message for one POST is unchanged', async () => {
     const double = await audit(browser,{...config,url:origin + '/broken'},'double')
@@ -803,13 +851,14 @@ test('static report escapes content and needs no scripts', () => {
     {scenario:'enter', passed:true, attempts:0, writes:0, blocked:0,
       entered:{field:'#qty<i>', step:2, status:'Step 2 <of> 3'}, states:[], violations:[]},
     {scenario:'live', passed:true, attempts:1, writes:1, blocked:0,
-      live:{before:true, role:'status', ariaLive:null, on:'self', persisted:true}, states:[], violations:[]}])
+      live:{before:true, role:'status', ariaLive:null, on:'self', persisted:true, stillLive:true}, states:[], violations:[]}])
   assert.ok(!/<script|<img|<b>|<i>|javascript:|https?:\/\//.test(recovered))
   for (const row of ['entered values kept after failure: yes', 'retry action usable: yes', 'resend action usable: yes',
     'declared key sent on 2 of 2 observed POSTs', 'same key on resend: no',
     'load retry sent a request and showed the loaded text: yes', 'Load requests: 3',
     'Enter pressed in #qty&lt;i&gt;. Status after it: Step 2 &lt;of&gt; 3. Recorded, not judged.',
     'live region present before the commit: yes', 'same live region held the result: yes',
+    'that node was still a live region at the result: yes',
     'Markup fact. Not screen reader output.', 'not proof of deduplication'])
     assert.ok(recovered.includes(row), row)
   assert.equal(recovered.split('entered values kept after failure').length, 2)

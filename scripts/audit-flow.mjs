@@ -124,7 +124,7 @@ export async function audit(browser, config, scenario, output) {
   // Recovery evidence. Null means not exercised.
   let valuesKept = null, canUse = null, retried = null, entered = null, same = null, unreadable = false
   let loads = 0, root = null, unrequested = null, skip = null, sameBody = null
-  const sent = [], served = [], region = {before:null, shown:null, role:null, ariaLive:null, on:null, persisted:null}
+  const sent = [], served = [], region = {before:null, shown:null, role:null, ariaLive:null, on:null, persisted:null, stillLive:null}
   // Key values and request bodies stay in these arrays. They never enter the result.
   const keys = [], bodies = []
   const faults = load?.faults ?? kinds
@@ -243,10 +243,12 @@ export async function audit(browser, config, scenario, output) {
     page.setDefaultTimeout(timeout)
     await page.goto(url.href)
     if (!proxied) throw Error('Browser ignored the per-context proxy, so redirects cannot be checked')
-    const read = async selector => {
+    // optional: a status that is evidence only. Any count but one reads as missing and sets no failure.
+    const read = async (selector, optional) => {
       const element = page.locator(selector)
       const matches = await element.count()
       if (matches !== 1) {
+        if (optional) return {text:null, visible:false}
         // A blocked navigation leaves no page to read. Name the block, not the missing element.
         if (blocked) fail(outside())
         fail('Status selector must match exactly one element, matched ' + matches + ': ' + selector)
@@ -266,8 +268,8 @@ export async function audit(browser, config, scenario, output) {
       } while (Date.now() < end)
       return false
     }
-    const capture = async (label, selector = config.status) => {
-      states.push({label, ...await read(selector)})
+    const capture = async (label, selector = config.status, optional = false) => {
+      states.push({label, ...await read(selector, optional)})
       if (output) await page.screenshot({path:resolve(output, scenario + '-' + label + '.png')})
     }
     const holds = (check, arg, wait = timeout) =>
@@ -426,7 +428,8 @@ export async function audit(browser, config, scenario, output) {
         phase = 'Enter in ' + enter.field
         await field.press('Enter')
         await page.waitForTimeout(settle)
-        await capture('enter', selector)
+        // Recorded, not judged: Enter may advance the flow and unmount this status. A write is caught by the route.
+        await capture('enter', selector, true)
         entered.status = states.at(-1).text
       }
     }
@@ -448,6 +451,18 @@ export async function audit(browser, config, scenario, output) {
     }
     const holdsStatus = () => root.evaluate((node, selector) =>
       node.isConnected && node.contains(document.querySelector(selector)), config.status).catch(() => null)
+    // The same search as before the commit, run again from the status and continued past any nearer live
+    // region, in one read of the page. It must reach the same node. liveRoot itself is sent, not restated.
+    const reachesRoot = new Function('node', 'selector', liveRoot + `
+      let found = liveRoot(document.querySelector(selector))
+      while (found && found !== node) found = liveRoot(found.parentElement)
+      return found === node`)
+    const isLive = () => root.evaluate(reachesRoot, config.status).catch(() => null)
+    // Liveness is read only while the node holds the status. Otherwise the first reason already says it.
+    const compare = async () => {
+      region.persisted = await holdsStatus()
+      region.stillLive = region.persisted === true ? await isLive() : null
+    }
     const first = {lost:'lost', reject:'reject', retry:'reject', resend:'lost'}[scenario]
     let expected = config.expected?.[first ?? scenario] ?? config.expected?.normal
     const second = scenario === 'resend' ? resend.expected ?? config.expected?.normal : config.expected?.normal
@@ -496,7 +511,7 @@ export async function audit(browser, config, scenario, output) {
       await capture('final')
       terminal = states.at(-1)
       // A replaced document leaves a stale handle. That reads as not comparable, not as replaced.
-      if (root) region.persisted = await holdsStatus()
+      if (root) await compare()
       if (!reached) fail('Terminal status text not shown')
       else if (scenario === 'lost' && config.recovery) {
         await page.reload()
@@ -512,8 +527,9 @@ export async function audit(browser, config, scenario, output) {
       incomplete = scan.incomplete.length
       scanned = true
     }
-    // Second read at the end of the run. A status re-rendered out of the region after the result is caught here.
-    if (region.persisted === true) region.persisted = await holdsStatus()
+    // Second read at the end of the run. A status re-rendered out of the region after the result is caught here,
+    // as is a region that lost its role or aria-live after the result.
+    if (region.persisted === true && region.stillLive === true) await compare()
     // Let delayed handlers finish so attempts, writes and blocked describe the whole run.
     await Promise.all(inflight)
     const pending = states.find(s => s.label === 'pending')
@@ -533,6 +549,8 @@ export async function audit(browser, config, scenario, output) {
     if (terminal && terminal.text?.trim() !== expected) fail('Terminal status text not shown')
     if (terminal && !terminal.visible) fail('Terminal status not visible')
     if (region.persisted === false) fail('Result is not inside the live region present before the commit: ' + config.status)
+    if (region.stillLive === false)
+      fail('Live region present before the commit is no longer the live region of the status at the result: ' + config.status)
     let passed = !failure && attempts === posts && writes === due
       && !blocked && reconciled !== false && preserved !== false && restored !== false
       && (noCommit || (terminal?.visible === true && terminal.text.trim() === expected))
@@ -556,7 +574,7 @@ export async function audit(browser, config, scenario, output) {
     if (scenario === 'enter') result.entered = entered
     if (scenario === 'live') {
       result.live = region
-      if (region.persisted !== true && !failure) {
+      if ((region.persisted !== true || region.stillLive !== true) && !failure) {
         passed = null
         result.untested = 'Page changed between commit and result, live region not comparable'
       }

@@ -20,7 +20,8 @@ function detail(r, files) {
     ['same key on resend', r.key?.same], ['same body on resend, recorded and not judged', r.key?.sameBody],
     ['load retry sent a request and showed the loaded text', r.retried],
     ['live region present before the commit', r.live?.before], ['live region rendered before the commit', r.live?.shown],
-    ['same live region held the result', r.live?.persisted]]
+    ['same live region held the result', r.live?.persisted],
+    ['that node was still a live region at the result', r.live?.stillLive]]
     .filter(([, value]) => value !== undefined && value !== null)
   // Counted over the POSTs that were seen. No row when none was seen or a body could not be read.
   const sent = Array.isArray(r.key?.sent) ? r.key.sent : []

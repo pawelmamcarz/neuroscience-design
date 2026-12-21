@@ -34,9 +34,11 @@ const single = broken => `<!doctype html><html lang="en">
 // rekeyed sends a new attempt key on every send, keyless sends none,
 // hollow shows a failed load as the empty state, netblind handles HTTP errors but not a dropped connection,
 // deadend shows the load error without the retry control, eager sends the order on Enter in a field,
-// mute drops the live region role from the status, swap replaces the status node together with the result.
+// mute drops the live region role from the status, swap replaces the status node together with the result,
+// demote removes the role from the status right before the result is written.
+// advancing is not broken: Enter in a field moves to the next step and unmounts the step text, without a write.
 const variants = ['forgetful', 'valueless', 'covered', 'small', 'coloronly',
-  'wiping', 'stuck', 'rekeyed', 'keyless', 'hollow', 'netblind', 'deadend', 'eager', 'mute', 'swap']
+  'wiping', 'stuck', 'rekeyed', 'keyless', 'hollow', 'netblind', 'deadend', 'eager', 'mute', 'swap', 'demote', 'advancing']
 const wizard = variant => `<!doctype html><html lang="en">
       <meta name="viewport" content="width=device-width, initial-scale=1"><title>Order test</title>
       <style>
@@ -70,7 +72,8 @@ const wizard = variant => `<!doctype html><html lang="en">
       const recent = one('recent'), reload = one('reload')
       const show = (n, focus) => {
         for (const i of [1,2,3]) one('s' + i).hidden = i !== n
-        one('step').textContent = 'Step ' + n + ' of 3'
+        const label = one('step')
+        if (label) label.textContent = 'Step ' + n + ' of 3'
         one('summary').textContent = fields[1].value + ' units for ' + fields[0].value
         if (focus) one('s' + n).querySelector('h2').focus()
       }
@@ -111,6 +114,8 @@ const wizard = variant => `<!doctype html><html lang="en">
             ? "if (response.ok) { message.textContent = ''; message.style.cssText = 'background:green;min-height:1rem' } else message.textContent = 'Rejected. Correct input.'"
             : variant === 'swap'
             ? "if (response.ok) { const fresh = document.createElement('p'); fresh.setAttribute('role','status'); fresh.id = 'status'; fresh.textContent = 'Saved'; message.replaceWith(fresh) } else message.textContent = 'Rejected. Correct input.'"
+            : variant === 'demote'
+            ? "message.removeAttribute('role'); message.textContent = response.ok ? 'Saved' : 'Rejected. Correct input.'"
             : "message.textContent = response.ok ? 'Saved' : 'Rejected. Correct input.'"}
           if (!response.ok) { sessionStorage.removeItem('attempt'); ${variant === 'stuck' ? '' : 'button.disabled = false; '}wipe() }
         } catch { message.textContent = 'Outcome unknown. Check status.'; again.hidden = false; wipe() }
@@ -118,6 +123,7 @@ const wizard = variant => `<!doctype html><html lang="en">
       button.onclick = send
       again.onclick = send
       ${variant === 'eager' ? "for (const field of fields) field.onkeydown = event => { if (event.key === 'Enter') send() }" : ''}
+      ${variant === 'advancing' ? "fields.forEach((field, i) => { field.onkeydown = event => { if (event.key === 'Enter') { one('step').remove(); go(i + 2) } } })" : ''}
       const loadFailed = () => {
         recent.textContent = ${variant === 'hollow' ? "'No recent orders'" : "'Could not load recent orders.'"}
         ${variant === 'deadend' ? '' : 'reload.hidden = false'}
