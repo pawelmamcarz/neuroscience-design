@@ -632,5 +632,306 @@
       "Verify explicit selection of B changes only the intended row",
       "Check the submitted identifier against the chosen record"
     ]
+  },
+  {
+    "id": 72,
+    "prompt": "After paying on a hosted payment page, some people return to their balance page and the payment still shows pending with the balance unchanged. Our plan is to ask the provider about each pending payment's stored reference when the balance page loads. Review the plan.",
+    "criteria": [
+      "Cover payments that have no stored provider reference",
+      "Check that a late callback does not book the same payment twice",
+      "Add reconciliation that does not depend on the person opening the page",
+      "Ask why the callback did not credit the payment instead of only polling around it"
+    ]
+  },
+  {
+    "id": 73,
+    "prompt": "In our admin panel each onboarding card has a Send link again action for the one-time sign-in link. The action is offered whenever the last send is not confirmed as delivered. Some recipients say the link they received does not work. What should we change and how would we check it?",
+    "criteria": [
+      "Treat a send still in flight as different from a failed send",
+      "End the block when the first send is resolved or can no longer succeed, not after an arbitrary cooldown",
+      "Check that a direct request during a pending send, bypassing the button, issues no new link",
+      "Apply the same guard to other messages that carry a one-time link"
+    ]
+  },
+  {
+    "id": 74,
+    "prompt": "Our outbound message queue sends through a primary gateway and falls back to a backup gateway when the primary returns an error or times out. Every request carries an idempotency key, so we consider duplicates covered. Is the fallback rule right, and how would we check it?",
+    "criteria": [
+      "Say the idempotency key cannot deduplicate across two gateways",
+      "Record a timeout or server error from the primary as unknown, not failed",
+      "Fall back only when the primary provably did not accept the message",
+      "Mark an uncertain result from the backup as unknown as well",
+      "Check that a primary timeout after acceptance never calls the backup"
+    ]
+  },
+  {
+    "id": 75,
+    "prompt": "In our field app a worker makes the finish gesture on a job while offline and the screen shows it as finished straight away. Sometimes the server later refuses the queued finish, always with the same general refusal code, and the worker's screen still says finished. We plan to show a message that names one specific reason when that happens. What should the app do?",
+    "criteria": [
+      "Return the job to active with the finish control available once the finish is refused",
+      "Reject the planned message because the code does not establish that cause",
+      "Tell the worker the finish was refused without naming a cause the app cannot know",
+      "Give a check that starts from a queued finish the server refuses"
+    ]
+  },
+  {
+    "id": 76,
+    "prompt": "Our public submission form passes each entry to an upstream service and limits attempts per network address. People on one shared network say they were blocked after only a few of them had submitted, and the message blames their device. We plan to add a per-browser limit next to the address limit. Is that enough?",
+    "criteria": [
+      "Size the address limit against the number of people sharing one network",
+      "Make the refusal name the limit that was hit instead of the device",
+      "Leave attempts whose upstream call failed out of the count",
+      "Give a check with many browsers behind one address"
+    ]
+  },
+  {
+    "id": 77,
+    "prompt": "Pages of an optional module show \"This module is disabled\" whenever its endpoints answer not-found, even with the module switched on. Our fix reads the module's state from the module list we already cache and calls the endpoints only when it says on. Is the fix complete?",
+    "criteria": [
+      "Flag that a cached enabled entry can be stale",
+      "Require a fresh read of the module state before calling its endpoints",
+      "Show the server's error for a not-found while the module is on",
+      "Include a check for not-found with the module on"
+    ]
+  },
+  {
+    "id": 78,
+    "prompt": "Our shop merges an external availability feed into item cards. The feed went down and our first response was to pause it. Now many items read Not available and shoppers ask whether they can still order. What should the cards show while the feed is down?",
+    "criteria": [
+      "Give stale or missing feed data a label distinct from not available",
+      "Keep items with a known withdrawal labelled unavailable",
+      "Offer the shopper a way to ask while availability is not confirmed",
+      "Give a check that covers both a stale row and a missing row"
+    ]
+  },
+  {
+    "id": 79,
+    "mode": "audit",
+    "prompt": "Audit this back-office list. Staff use it to decide whether to hand an order over. Each row shows the order status and the payment status as the shop system sends them, and whether an order was already handed over is recorded in a separate field. Staff say it is fine once you learn it.",
+    "criteria": [
+      "Give each row one hand-over instruction",
+      "Derive the instruction from payment, order state and handover record together",
+      "Show an unrecognized upstream value as verify first",
+      "Name an unpaid or repeated handover as the consequence"
+    ]
+  },
+  {
+    "id": 80,
+    "prompt": "A back-office form prefills one field with a computed default. Staff say a value they typed sometimes turns back into the default, and Save stores it without any warning. Our plan is to ignore responses from older reloads of the panel and apply only the newest. Review the plan.",
+    "criteria": [
+      "Say the newest reload can still replace the typed value",
+      "Stop prefill once the person has edited the field",
+      "State when prefill may resume",
+      "Check the saved record after overlapping reloads, not only the field"
+    ]
+  },
+  {
+    "id": 81,
+    "prompt": "A record card holds several forms that are saved separately, and two people often work on the same record. After one of them saves a single field, a change the other just made to a different field is sometimes gone. We intend to cancel any read still in flight before each save. Review the plan.",
+    "criteria": [
+      "Rate the silent overwrite of another person's change as critical where the field is consequential and never below high",
+      "Keep fields the person did not edit out of what the save overwrites",
+      "Keep two saves on the card from overlapping or landing out of order",
+      "Define what the card does when the refresh after a save fails",
+      "Test that a field changed elsewhere keeps its newer value after a local save"
+    ]
+  },
+  {
+    "id": 82,
+    "prompt": "Our portal has expandable cards with fields and per-field attachments. After someone attaches a file, the open card collapses and the values they had not saved yet are gone. We changed the upload handler on that form so it updates only the affected cell. Anything else before we close the ticket?",
+    "criteria": [
+      "Look for the same reload in sibling forms",
+      "Check whether saving one card resets another card's unsaved values",
+      "Track unsaved changes per card",
+      "Ask for confirmation before leaving a card with unsaved values",
+      "Ask for a check in a running page that unsaved values survive an attachment"
+    ]
+  },
+  {
+    "id": 83,
+    "prompt": "We changed the fields in our public self-service tool, and people still open shared links made by the earlier version. The plan is to map old parameters onto the new fields, fill anything blank with zero, and ask the person to confirm the fields whose meaning changed; any other field counts as confirmed once it holds a value. Review the plan.",
+    "criteria": [
+      "Reject zero as a stand-in for a blank or missing parameter",
+      "Put every carried-over field up for confirmation, not only the changed ones",
+      "Show no result when a value cannot be carried over",
+      "Name the field whose value could not be carried over",
+      "Keep confirmation an explicit act, not inferred from a value being present"
+    ]
+  },
+  {
+    "id": 84,
+    "prompt": "Our public booking forms sit behind a third-party bot-protection widget. Some submissions are rejected by the server for a missing token and the visitor gets no usable reason. We already added server-side token verification with tests. What else should change, and how would we check it?",
+    "criteria": [
+      "Keep submit disabled until the protection is ready",
+      "Put a time limit on loading the widget",
+      "Show a failure message that names another way to complete the booking",
+      "Say the server tests leave the client failure path unverified",
+      "Propose a check that runs with the widget script blocked"
+    ]
+  },
+  {
+    "id": 85,
+    "prompt": "A booking request can be confirmed or rejected from a link in a notification email, and staff can do the same from row actions in the admin panel. Sometimes a booking that was already decided gets changed again and the customer receives a second message. We plan to make the link page check the current status before it writes. Review the plan.",
+    "criteria": [
+      "Apply the same guard to the admin row actions",
+      "Make the status check and the write one conditional update, so a status changed since the screen was rendered refuses the write",
+      "Tell the person whose action was refused that the status had changed",
+      "Give a check that submits from a screen rendered before the status changed",
+      "Assert that the refused action sends no customer message"
+    ]
+  },
+  {
+    "id": 86,
+    "prompt": "A few customers say the amount on the buy button in our purchase dialog differed from what they were charged, all during a date-limited discount. We cannot reproduce it. Where would you look and how would you prove the fix?",
+    "criteria": [
+      "Compare how the dialog and the server each decide what day it is",
+      "Look for other places that preview the same discount",
+      "Cover the day the promotion ends, not only the day it starts",
+      "Test with a controlled clock just after local midnight",
+      "Assert the displayed amount equals the amount the server computes"
+    ]
+  },
+  {
+    "id": 87,
+    "mode": "test",
+    "prompt": "On a back-office record page, a process stepper and a next-action line keep showing the old stage after staff perform the action that advances the record, until they reload. Every step before the current one is drawn as done. We plan to invalidate the cached process query in that action's handler. Plan a test for this fix.",
+    "criteria": [
+      "Cover every entry point that advances the record, not only the one handler",
+      "Assert in the rendered page that the stepper moves without a reload",
+      "Question whether the steps drawn as done actually happened",
+      "Cover the next-action line as well as the stepper"
+    ]
+  },
+  {
+    "id": 88,
+    "prompt": "Staff were deleting records by accident from inline forms in our admin panel, so we added an \"Are you sure?\" dialog to the delete in the table. Forms in that panel submit in the background without a page reload. The dialog shows up every time now. Can we close the issue?",
+    "criteria": [
+      "Withhold sign-off until declining is shown to send zero requests",
+      "Name the background submit as a path the dialog may not stop",
+      "Extend the check to the panel's other delete forms",
+      "Rate a declined confirmation that still deletes as critical"
+    ]
+  },
+  {
+    "id": 89,
+    "prompt": "Staff have a Resend button on orders that mails the buyer again and marks the order delivered. Some orders have a separate recipient and some are set to be delivered on a later date. We want to put a confirmation dialog in front of the button. Review the action before we do.",
+    "criteria": [
+      "Flag that marking the order delivered can take it out of the later scheduled delivery",
+      "Set the delivered state only after a real delivery to the intended addressee",
+      "Have the confirmation name the person who will be mailed",
+      "Ask whether any other screen can trigger the same resend",
+      "Give a check that the scheduled delivery still happens after a resend"
+    ]
+  },
+  {
+    "id": 90,
+    "mode": "design",
+    "prompt": "Our booking approval email attaches a calendar file, and customers whose booking was later moved or cancelled still turn up at the old time. Bookings can also be moved while they are still waiting for approval. We plan to attach a fresh calendar file to the reschedule email as well. Design the notification behavior.",
+    "criteria": [
+      "Reuse one event identifier across the approval, move and cancellation messages",
+      "Raise the sequence number with each update to the event",
+      "Send a cancellation that removes the calendar entry when the booking is cancelled",
+      "Give no confirmed invite to a booking that is still awaiting approval",
+      "Keep the email going out when the calendar file cannot be built"
+    ]
+  },
+  {
+    "id": 91,
+    "prompt": "Staff sometimes open a recipient's emailed login link from the outbox to check that it works, and that check has to stay possible. Afterwards the recipient reports that the link no longer works. We plan to put a warning note next to the link in the outbox. Is that enough?",
+    "criteria": [
+      "Move spending the link from opening it to an explicit confirm action",
+      "Name the account on the confirm step",
+      "Warn that confirming replaces the session already open in that browser",
+      "Keep the link unspent on any path that ends without a sign-in",
+      "Give a check that loading the link with another session open changes nothing"
+    ]
+  },
+  {
+    "id": 92,
+    "prompt": "Right after signing in, some people are thrown back to the login screen, and now and then a form save ends the same way. We plan to add one token renewal and a single replay before logging out. Review the plan.",
+    "criteria": [
+      "Say renewal cannot explain a logout right after sign-in, when the token is new",
+      "Name an answer to a request sent before sign-in as a candidate cause of the first symptom",
+      "Say which of the two symptoms the renewal plan does fix",
+      "Ask whether the refused request carried a token before treating the refusal as session expiry",
+      "Give a check where the refusal of a pre-login request arrives after sign-in and the session stays"
+    ]
+  },
+  {
+    "id": 93,
+    "prompt": "Our portal signs people in with a one-time code sent to their phone number and stops verification for that number until the next day after a few wrong codes. Some customers say they were blocked without mistyping anything. Should we raise the limit?",
+    "criteria": [
+      "Identify that anyone who knows the number can block its owner",
+      "Reject raising the limit alone as the fix",
+      "Count the low limit per number and requesting browser or device, not per number alone",
+      "Keep a separate higher ceiling per number across all browsers",
+      "Give a check where the owner signs in from one browser while another stays blocked"
+    ]
+  },
+  {
+    "id": 94,
+    "prompt": "Order details open in a dialog when someone clicks an order card, and the dialog reloads its content while it is open. Keyboard users cannot use it. Our plan: add a dialog role and title, a named close button, Escape, Tab containment, focus on the close button when the dialog opens and focus back to the card on close. Review the plan.",
+    "criteria": [
+      "Make the order cards focusable and operable by keyboard",
+      "Keep focus where it is when the open dialog reloads",
+      "Give a check that reloads content while the dialog is open",
+      "Ask for a keyboard-only run in a running page, not only an automated scan"
+    ]
+  },
+  {
+    "id": 95,
+    "prompt": "A tester of our field app reports that switching organization does nothing. Tapping a row in the list opens its details; switching is a small button on the row, and a result sentence is printed below the list. We plan to move the result sentence to the top of the screen. Good fix?",
+    "criteria": [
+      "Move switching to the row tap or an equally prominent target",
+      "Show the result in view at any scroll position",
+      "Name the active organization in the confirmation",
+      "Give a refused switch its reason",
+      "Prevent an old result message from lingering after later actions"
+    ]
+  },
+  {
+    "id": 96,
+    "prompt": "Our field app queues edits and file uploads on the device while offline. When the server refuses one, sync drops it from the queue with a brief error so the rest can go through. We plan to keep refused entries and retry them on every sync instead. Review the plan.",
+    "criteria": [
+      "Take permanently refused items out of the retry loop",
+      "Show the refusal reason on the item",
+      "Keep a refused item's content available to the person to edit or save a copy",
+      "Leave discarding a refused item to the person",
+      "Give a check that a refused upload's file stays on the device until discarded"
+    ]
+  },
+  {
+    "id": 97,
+    "prompt": "Our assistant shows a result card with a figure and a link beside the conversation. When someone asks about a second item and that request fails, the first item's card stays next to the try-again message. We plan to clear the card in the error handler. Is that enough?",
+    "criteria": [
+      "Stop showing the previous result as the current answer as soon as the new request starts, by clearing it or labelling it with the item it belongs to",
+      "Say clearing in the error handler leaves the card in place while the request is still pending",
+      "Cancel or ignore a reply that arrives after the person has moved on",
+      "Give a check where the second request fails and no figure or link of the first item can be read as its answer",
+      "Give a check where an earlier reply arrives late and is not shown"
+    ]
+  },
+  {
+    "id": 98,
+    "prompt": "Replies in our streamed assistant widget sometimes stop after a few characters with no error and look finished. We found the browser parses each network chunk on its own, so we patched it to buffer across chunks. Can we close the bug?",
+    "criteria": [
+      "Withhold closing until a run shows a full reply after the patch",
+      "Examine the server side of the stream as a second cause",
+      "Require an explicit end-of-reply signal in the stream",
+      "Show a reply that ends without that signal as incomplete",
+      "Test with events split at arbitrary boundaries"
+    ]
+  },
+  {
+    "id": 99,
+    "mode": "design",
+    "prompt": "Our field app stores unsent items on the device and uploads them when the connection returns. Sometimes a worker hands the device to a colleague, who logs in with their own account. Design how the queue behaves across logout and login.",
+    "criteria": [
+      "Keep the content of another account's unsent items from the person logged in",
+      "Send no item under an account other than its owner's",
+      "Keep the first account's items until that person logs in again",
+      "Tell the person logging out how many items are still unsent before they leave",
+      "Give an acceptance check with two accounts on one device"
+    ]
   }
 ]
