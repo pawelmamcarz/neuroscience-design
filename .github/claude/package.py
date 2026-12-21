@@ -64,12 +64,16 @@ def package(tag):
     def put(path, text):
         index[path] = "100644 blob " + git("hash-object", "-w", "--stdin", data=text)
 
-    # Use the publisher's full name in both Claude manifests.
-    for file, field in [("plugin", "author"), ("marketplace", "owner")]:
-        path = ".claude-plugin/" + file + ".json"
-        doc = json.loads(git("show", ref + ":" + path))
-        doc[field]["name"] = "Paweł Mamcarz"
-        put(path, json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
+    # Directory updates must match the identity of the accepted v2.2.4 listing.
+    # Do not inherit a rejected candidate's identity from the branch tip.
+    if plugin.get("displayName", "Neuroscience Design") != "Neuroscience Design":
+        raise ValueError("A display name change requires Directory review")
+    plugin["author"] = {"name": "pawelmamcarz", "url": "https://github.com/pawelmamcarz"}
+    put(".claude-plugin/plugin.json", json.dumps(plugin, ensure_ascii=False, indent=2) + "\n")
+    market = ".claude-plugin/marketplace.json"
+    doc = json.loads(git("show", ref + ":" + market))
+    doc["owner"]["name"] = "Paweł Mamcarz"
+    put(market, json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
 
     # Directory policy review has a 500 KiB text budget. Keep every case's
     # fix and check locally, with the full evidence at the pinned release.
