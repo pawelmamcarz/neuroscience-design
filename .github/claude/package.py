@@ -76,23 +76,30 @@ def package(tag):
     doc["owner"]["name"] = "Paweł Mamcarz"
     put(market, json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
 
-    # Directory policy review has a 500 KiB text budget. Keep every case's
-    # fix and check locally, with the full evidence at the pinned release.
+    # Keep the optional field-case library in the full GitHub release.
     cases = skill + "examples/field-cases/"
+    extras = ("ai-draft-regenerate.md", "erp-order-entry-experts.md")
     for path in paths:
-        if not path.startswith(cases) or not path.endswith(".md") or path.endswith("/README.md"):
-            continue
-        lines = git("show", ref + ":" + path).splitlines()
-        titles = [line for line in lines if line.startswith("### ")]
-        fixes = [line for line in lines if line.startswith("- **Fix:**")]
-        checks = [line for line in lines if line.startswith("- **Check to reuse:**")]
-        if not titles or not len(titles) == len(fixes) == len(checks):
-            raise ValueError(f"Unexpected case format: {path}")
-        compact = [lines[0], "", "Anonymized examples. These are checks to reuse, not evidence about another product.",
-                   f"[Full cases and evidence](https://github.com/pawelmamcarz/neuroscience-design/blob/{tag}/{path})", ""]
-        for heading, fix, check in zip(titles, fixes, checks):
-            compact.extend([heading, "", fix, check, ""])
-        put(path, "\n".join(compact))
+        if path == skill + "examples/README.md":
+            lines = git("show", ref + ":" + path).split("## Field cases")[0].splitlines()
+            local = [line for line in lines if not any(name in line for name in extras)]
+            put(path, "\n".join(local).rstrip() + "\n\nMore examples, including AI drafts and expert ERP workflows, are in the full GitHub release.\n")
+        elif path == skill + "SKILL.md":
+            put(path, git("show", ref + ":" + path).replace("an expert counterexample and", "a scored flow and") + "\n")
+        elif path.startswith(cases) or path in [skill + "examples/" + name for name in extras]:
+            del index[path]
+        elif path == skill + "references/fix-pitfalls.md":
+            lines = git("show", ref + ":" + path).splitlines()
+            questions = [line for line in lines if line.startswith(("#", "**Ask before merge.", "- [ ]"))]
+            put(path, "\n\n".join(questions) + "\n")
+        elif path.startswith(skill + "patterns/") and path.endswith(".md"):
+            text = git("show", ref + ":" + path)
+            if "field-cases/" in text:
+                lines = [line for line in text.splitlines() if not line.startswith("- Field cases,")]
+                put(path, "\n".join(lines) + "\n")
+    put(cases + "README.md", "# Anonymized field cases\n\nThe full case library is in the "
+        f"[GitHub release](https://github.com/pawelmamcarz/neuroscience-design/tree/{tag}/{cases}). "
+        "Examples are not evidence about the interface under review.\n")
     readme = Path(__file__).with_name("README.template.md").read_text()
     put("README.md", readme.format(version=number, count=count))
     with tempfile.TemporaryDirectory() as tmp:
