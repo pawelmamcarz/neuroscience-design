@@ -1,5 +1,7 @@
 # Neuroscience Design
 
+By [Paweł Mamcarz](https://mamcarz.com/en/neuroscience-design/).
+
 Why did a customer tap Pay twice? Follow a task from the first click to a verified result. Neuroscience Design helps designers and developers review a form, compare two flows and turn a finding into an acceptance test. It distinguishes what the interface shows from what a user might think or do.
 
 ## Try a review
@@ -21,3 +23,5 @@ Use synthetic examples or redacted outcomes. Keep passwords, recovery codes and 
 A review can suggest research questions and checks. It cannot measure attention, predict a conversion gain or certify accessibility. Only treat a test as executed when the evidence shows its result.
 
 [Documentation](https://github.com/pawelmamcarz/neuroscience-design#install) · [Support](https://github.com/pawelmamcarz/neuroscience-design/issues) · [MIT license](LICENSE)
+
+The Claude Directory edition includes a fix and a reusable check for each field case. Follow the links in the case guides for the original context and evidence.

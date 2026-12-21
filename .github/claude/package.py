@@ -1,5 +1,7 @@
 """Build the Directory tree from a stable tag without executing release code."""
 import json
+import os
+import tempfile
 import re
 import subprocess
 import sys
@@ -56,17 +58,48 @@ def package(tag):
     }]
     if images != [icon] or plugin["icon"].removeprefix("./") != icon:
         raise ValueError("Check Directory image policy before changing media")
-    approved = git("rev-parse", parent + ":" + icon)
-    metadata = git("ls-tree", ref + ":.claude-plugin").splitlines()
-    metadata = [line for line in metadata if not line.endswith("\ticon.png")]
-    metadata.append(f"100644 blob {approved}\ticon.png")
-    subtree = git("mktree", data="\n".join(metadata) + "\n")
-    entries = [line for line in entries if not line.endswith("\t.claude-plugin")]
-    entries.append(f"040000 tree {subtree}\t.claude-plugin")
+    index = {p: line.split("\t")[0] for p, line in zip(paths, files)}
+    index[icon] = "100644 blob " + git("rev-parse", parent + ":" + icon)
+
+    def put(path, text):
+        index[path] = "100644 blob " + git("hash-object", "-w", "--stdin", data=text)
+
+    # Use the publisher's full name in both Claude manifests.
+    for file, field in [("plugin", "author"), ("marketplace", "owner")]:
+        path = ".claude-plugin/" + file + ".json"
+        doc = json.loads(git("show", ref + ":" + path))
+        doc[field]["name"] = "Paweł Mamcarz"
+        put(path, json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
+
+    # Directory policy review has a 500 KiB text budget. Keep every case's
+    # fix and check locally, with the full evidence at the pinned release.
+    cases = skill + "examples/field-cases/"
+    for path in paths:
+        if not path.startswith(cases) or not path.endswith(".md") or path.endswith("/README.md"):
+            continue
+        lines = git("show", ref + ":" + path).splitlines()
+        titles = [line for line in lines if line.startswith("### ")]
+        fixes = [line for line in lines if line.startswith("- **Fix:**")]
+        checks = [line for line in lines if line.startswith("- **Check to reuse:**")]
+        if not titles or not len(titles) == len(fixes) == len(checks):
+            raise ValueError(f"Unexpected case format: {path}")
+        compact = [lines[0], "", "Anonymized examples. These are checks to reuse, not evidence about another product.",
+                   f"[Full cases and evidence](https://github.com/pawelmamcarz/neuroscience-design/blob/{tag}/{path})", ""]
+        for heading, fix, check in zip(titles, fixes, checks):
+            compact.extend([heading, "", fix, check, ""])
+        put(path, "\n".join(compact))
     readme = Path(__file__).with_name("README.template.md").read_text()
-    blob = git("hash-object", "-w", "--stdin", data=readme.format(version=number, count=count))
-    entries.append(f"100644 blob {blob}\tREADME.md")
-    tree = git("mktree", data="\n".join(entries) + "\n")
+    put("README.md", readme.format(version=number, count=count))
+    with tempfile.TemporaryDirectory() as tmp:
+        env = dict(os.environ, GIT_INDEX_FILE=os.path.join(tmp, "index"))
+        records = "".join(f"{info}\t{path}\n" for path, info in index.items())
+        subprocess.run(["git", "update-index", "--index-info"], input=records, text=True, env=env, check=True)
+        tree = subprocess.check_output(["git", "write-tree"], env=env, text=True).strip()
+    size = sum(int(line.split()[3]) for line in git("ls-tree", "-rl", tree).splitlines()
+               if not line.endswith("\t" + icon))
+    if size > 500 * 1024:
+        raise ValueError(f"Review text budget exceeded: {size} bytes")
+    print(f"Directory text: {size} bytes")
     current = version(manifest(parent)["version"])
     print(f"Checked {tag}, {count} guides, tree {tree}", flush=True)
     if target <= current:
