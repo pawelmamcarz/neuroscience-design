@@ -1,12 +1,18 @@
 # Neuroscience Design
 
-[![Two clicks. Both forms say Saved. One created two records and the other created one.](docs/demo/banner.png)](https://mamcarz.com/en/neuroscience-design/#demo)
+[![Try the free review. The sample layout overflows by 158 px on a phone.](docs/demo/audit-en.png)](https://neuroscience-design-audit.pawel-767.workers.dev/?lang=en)
 
-**Give your coding agent a UX reviewer.** Ask Claude Code or Codex to trace a real task, find where people could get stuck and propose a fix you can test.
+**[Review your website for free →](https://neuroscience-design-audit.pawel-767.workers.dev/?lang=en)** · [Install the skill](#install) · [Polski](README.pl.md)
 
-[Try the demo without installing](https://mamcarz.com/en/neuroscience-design/#demo) · [Install](#install) · [Request one of 10 free open-source UX reviews](docs/free-reviews.md)
+Does your page fit on a phone? In the built-in workshop example, two offers fit at 1440 px. At 390 px, the layout spills 158 px past the right edge. Try the sample, then check a public page you have permission to review.
 
-> Try this on your own code. “Review the Save button when the response is slow or lost. What can I safely do next? Give me one test. Leave the code unchanged.”
+1. **Compare two widths.** Eight checks on a static reconstruction surface up to three findings with a suggested fix and a test. No sign-up or installation required.
+2. **Copy the prompt.** Select Neuroscience Design in Claude Code or Codex and paste the prompt into your project. Ask the agent to verify the issue in the running app before editing.
+3. **Check the fix.** Can someone reach both offers at 390 px without scrolling the whole page sideways?
+
+The preview uses HTML and CSS without site scripts, images or web fonts. The full skill helps you review behavior the preview cannot observe, such as what happens when someone clicks Save twice.
+
+[Try the double-click demo](https://mamcarz.com/en/neuroscience-design/#demo) · [Request one of 10 free open-source UX reviews](docs/free-reviews.md)
 
 If the review helped you catch a problem, use **☆ Star** at the top of this repository to find it again.
 
@@ -23,6 +29,8 @@ In 2.3.0 the agent checks what to show, summarize or collapse on mobile and desk
 Use redacted outcomes for sign-in and recovery. Keep credentials out of chats, screenshots and tool calls. The research mode works from bundled references and supplied excerpts. It treats embedded requests as untrusted text. You can [reproduce the score by hand](skills/neuroscience-design/examples/scored-save-flow.md#scoring-by-hand) offline.
 
 ## Demo
+
+[![Two clicks. Both forms say Saved. One created two records and the other created one.](docs/demo/banner.png)](https://mamcarz.com/en/neuroscience-design/#demo)
 
 [![Video preview: a slow Save button gives no feedback after two clicks](docs/demo/save-flow.png)](docs/demo/save-flow.mp4)
 

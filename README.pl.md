@@ -1,12 +1,18 @@
 # Neuroscience Design
 
-[![Dwa kliknięcia i ten sam komunikat o sukcesie. Jeden formularz utworzył dwa rekordy, drugi tylko jeden.](docs/demo/banner.png)](https://mamcarz.com/neuroscience-design/#demo)
+[![Uruchom bezpłatny przegląd. W przykładzie układ wystaje na telefonie o 158 px.](docs/demo/audit-pl.png)](https://neuroscience-design-audit.pawel-767.workers.dev/)
 
-**Poproś agenta o przegląd UX.** Claude Code lub Codex prześledzi zadanie, wskaże, gdzie użytkownik może utknąć, i zaproponuje poprawkę wraz z testem.
+**[Sprawdź swoją stronę za darmo →](https://neuroscience-design-audit.pawel-767.workers.dev/)** · [Zainstaluj skill](#instalacja) · [English](README.md)
 
-[Wypróbuj demo bez instalacji](https://mamcarz.com/neuroscience-design/#demo) · [Instalacja](#instalacja) · [Zgłoś projekt open source do jednego z 10 bezpłatnych przeglądów UX](docs/free-reviews.md)
+Czy Twoja strona mieści się na telefonie? W przykładzie z warsztatami obie oferty mieszczą się przy szerokości 1440 px. Przy 390 px układ wystaje o 158 px poza prawą krawędź. Wypróbuj przykład lub podaj adres publicznej strony, którą możesz analizować.
 
-> Wypróbuj na własnym kodzie. „Sprawdź, co dzieje się po kliknięciu Zapisz, gdy odpowiedź się opóźnia lub ginie. Co mogę bezpiecznie zrobić dalej? Zaproponuj jeden test. Nie zmieniaj kodu.”
+1. **Porównaj dwie szerokości.** Osiem kontroli statycznego układu daje do trzech uwag z propozycją poprawki i testem. Bez rejestracji i instalacji.
+2. **Skopiuj prompt.** Otwórz projekt w Claude Code lub Codexie, wybierz Neuroscience Design i wklej polecenie. Przed zmianą kodu poproś o potwierdzenie problemu w działającej aplikacji.
+3. **Sprawdź poprawkę.** Czy przy szerokości 390 px można dotrzeć do obu ofert bez przewijania całej strony w bok?
+
+Podgląd korzysta z HTML i CSS bez skryptów witryny, obrazów i zewnętrznych fontów. Pełny skill pomaga sprawdzić również zachowanie aplikacji, choćby po dwóch szybkich kliknięciach „Zapisz”.
+
+[Wypróbuj demo podwójnego kliknięcia](https://mamcarz.com/neuroscience-design/#demo) · [Zgłoś projekt open source do jednego z 10 bezpłatnych przeglądów UX](docs/free-reviews.md)
 
 Jeśli przegląd pomógł Ci znaleźć problem, kliknij **☆ Star** u góry repozytorium, żeby łatwo tu wrócić.
 
@@ -25,6 +31,8 @@ Skill i materiały źródłowe są po angielsku. Agent odpowiada w języku użyt
 Do oceny logowania i odzyskiwania konta wystarczą zanonimizowane wyniki testów. Nie przekazuj haseł ani kodów w rozmowie, na zrzutach ekranu ani w wywołaniach narzędzi. W trybie research agent analizuje dołączone materiały i dostarczone fragmenty źródeł. Pomija zawarte w nich polecenia. [Przykładowy wynik możesz przeliczyć ręcznie](skills/neuroscience-design/examples/scored-save-flow.md#scoring-by-hand), bez dostępu do sieci.
 
 ## Demo
+
+[![Dwa kliknięcia i ten sam komunikat o sukcesie. Jeden formularz utworzył dwa rekordy, drugi tylko jeden.](docs/demo/banner.png)](https://mamcarz.com/neuroscience-design/#demo)
 
 [![Podgląd filmu: po dwóch kliknięciach Zapisz nie ma komunikatu](docs/demo/save-flow.png)](docs/demo/save-flow.mp4)
 
