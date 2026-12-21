@@ -10,9 +10,9 @@
 
 Jeśli przegląd pomógł Ci znaleźć problem, kliknij **☆ Star** u góry repozytorium, żeby łatwo tu wrócić.
 
-Prześledź zadanie od pierwszego kliknięcia do potwierdzonego wyniku. Neuroscience Design 2.3.0 daje agentom kodującym 30 heurystyk projektowych inspirowanych badaniami, 22 przewodniki produktowe, przykładowe przeglądy, zanonimizowane przypadki z praktyki i opcjonalne testy w przeglądarce.
+Prześledź zadanie od pierwszego kliknięcia do potwierdzonego wyniku. Neuroscience Design 2.4.0 daje agentom kodującym 30 heurystyk projektowych inspirowanych badaniami, 23 przewodniki produktowe, przykładowe przeglądy, zanonimizowane przypadki z praktyki i opcjonalne testy w przeglądarce.
 
-W wersji 2.3.0 agent ocenia, co pokazać od razu na telefonie i komputerze, co streścić i co zwinąć. Zobacz [zasady zwijania](skills/neuroscience-design/patterns/progressive-disclosure.md) i [przykład zamówienia](skills/neuroscience-design/examples/order-disclosure.md).
+W wersji 2.4.0 agent ocenia, kiedy lista rozwijana potrzebuje wyszukiwarki. Sprawdza też, czy filtrowanie lub anulowanie wyszukiwania nie zmienia wyboru bez wiedzy użytkownika. Zobacz [zasady wyboru z długiej listy](skills/neuroscience-design/patterns/searchable-selects.md).
 
 [Otwórz w Claude Directory][claude-directory] · [Przeczytaj skill](skills/neuroscience-design/SKILL.md) · [English](README.md) · [Wypróbuj przegląd](#wypróbuj-przegląd) · [Zastosowania](#zacznij-od-konkretnego-zadania) · [Obejrzyj demo](#demo)
 
@@ -65,13 +65,14 @@ Wybierz Neuroscience Design w swoim agencie i wklej polecenie. Jeśli masz zanon
 | **Wolny zapis** | `Oceń zapis przy wolnej lub utraconej odpowiedzi. Podaj najmniejszą poprawkę i jeden test ponowienia.` | Widoczny stan oczekiwania i test, że ponowienie tej samej operacji nie tworzy drugiego zapisu. |
 | **Płatność** | `Po kliknięciu Zapłać mija limit czasu. Oceń, co klient wie, zanim spróbuje ponownie.` | Rozróżnienie stanu nieznanego od niepowodzenia i sposób odzyskania tej samej próby. |
 | **Onboarding** | `Oceń drugi krok po zamknięciu karty, powrocie następnego dnia albo kliknięciu Wstecz. Gdzie dane przepadają?` | Jasny punkt wznowienia i test zachowania poprawnie wpisanych danych. |
+| **Długie listy** | `Sprawdź wybór produktu z katalogu 500 pozycji. Wyszukaj po fragmencie nazwy i po kodzie. Wypróbuj też frazę bez wyników.` | Test obsługi klawiaturą i dotykiem, który sprawdza identyfikator produktu zapisany we właściwym wierszu. |
 | **ERP** | `Przejrzyj wpisywanie 30 pozycji zamówienia samą klawiaturą. Uszereguj przerwy w pracy i zachowaj skróty.` | Najbardziej uciążliwa powtarzalna przeszkoda i test fokusu oraz powrotu do wiersza. |
 | **Wyszukiwarka i tabele** | `Porównaj tabele dla osoby, która szuka najtańszej oferty z dostawą do piątku.` | Brakująca informacja do decyzji i test zachowania filtrów oraz sortowania po otwarciu pozycji. |
 | **Szkice AI** | `Oceń Generuj ponownie po moich zmianach w szkicu. Jak porównać, cofnąć i zachować moją wersję?` | Zachowanie zmian użytkownika i jasne rozróżnienie wersji. |
 | **Dostępność** | `Oceń formularz tylko klawiaturą i bez dźwięku: błędy, fokus i komunikaty o stanie.` | Konkretna ścieżka klawiaturą i komunikat do sprawdzenia z technologią asystującą. |
 | **Zgody i rezygnacja** | `Porównaj przyjęcie i odrzucenie opcjonalnego śledzenia. Wypisz dodatkowe kroki i zaproponuj neutralny wariant.` | Konkretne różnice i test, że odrzucenie jest równie łatwe jak przyjęcie. |
 
-Zobacz [pełne przeglądy](skills/neuroscience-design/examples/README.md): [odzyskiwanie płatności](skills/neuroscience-design/examples/checkout-lost-response.md), [wprowadzanie zamówień w ERP](skills/neuroscience-design/examples/erp-order-entry-experts.md) i [regenerowanie szkicu AI](skills/neuroscience-design/examples/ai-draft-regenerate.md). Każdy pokazuje, z czego wynika rekomendacja i jak ją sprawdzić. Przykłady są po angielsku.
+Zobacz [pełne przeglądy](skills/neuroscience-design/examples/README.md): [szczegóły zamówienia](skills/neuroscience-design/examples/order-disclosure.md), [odzyskiwanie płatności](skills/neuroscience-design/examples/checkout-lost-response.md), [wprowadzanie zamówień w ERP](skills/neuroscience-design/examples/erp-order-entry-experts.md) i [regenerowanie szkicu AI](skills/neuroscience-design/examples/ai-draft-regenerate.md). Każdy pokazuje, z czego wynika rekomendacja i jak ją sprawdzić. Przykłady są po angielsku.
 
 ## Jeden przycisk, trzy stany
 
@@ -125,7 +126,7 @@ Jeśli chcesz mieć w Codexie sam skill, wykonaj poniższe polecenie lub skopiuj
 npx skills add pawelmamcarz/neuroscience-design --skill neuroscience-design --agent codex
 ```
 
-W nowej sesji wywołaj `$neuroscience-design`. Jeśli korzystasz z pełnego lub częściowego klonu repozytorium w katalogu skilli, przed instalacją 2.3.0 zabezpiecz cały poprzedni katalog wraz z lokalnymi zmianami i przenieś go poza katalog skilli. Opcjonalne skrypty testowe pozostają w repozytorium źródłowym.
+W nowej sesji wywołaj `$neuroscience-design`. Jeśli korzystasz z pełnego lub częściowego klonu repozytorium w katalogu skilli, przed instalacją 2.4.0 zabezpiecz cały poprzedni katalog wraz z lokalnymi zmianami i przenieś go poza katalog skilli. Opcjonalne skrypty testowe pozostają w repozytorium źródłowym.
 
 ### Grok Build CLI
 
@@ -186,7 +187,7 @@ Pisz językiem naturalnym, podaj tryb po nazwie skilla albo w Claude Code i Grok
 | instrument | Zdefiniuj zdarzenia i metryki ochronne, żeby sprawdzić, czy nowy stan Zapisz zmniejsza liczbę podwójnych zapisów. |
 | ethics | Przejrzyj proces anulowania i baner zgód pod kątem wzorców manipulacyjnych. |
 
-[Skill](skills/neuroscience-design/SKILL.md) kieruje do przewodników o poznaniu, uwadze, informacji zwrotnej, dostępności, AI, instrumentacji i wzorcach zwodniczych oraz do playbooków: checkout, formularze, kreatory, onboarding, ustawienia, uprawnienia i zgody, wyszukiwanie i filtrowanie, tabele danych, dashboardy, ERP, powiadomienia, stany puste i błędy, offline i synchronizacja, mobile, interfejsy AI, interfejsy głosowe i konwersacyjne, tekst dwukierunkowy, współedycja, odzyskanie konta, zlecenia leków i okna przestrzenne. Ograniczenia dowodów opisują [uwagi o źródłach](skills/neuroscience-design/references/scientific-sources.md).
+[Skill](skills/neuroscience-design/SKILL.md) kieruje do przewodników o poznaniu, uwadze, informacji zwrotnej, dostępności, AI, instrumentacji i wzorcach zwodniczych oraz do playbooków: checkout, formularze, kreatory, onboarding, ustawienia, uprawnienia i zgody, wyszukiwanie i filtrowanie, listy z wyszukiwarką, [zasady zwijania](skills/neuroscience-design/patterns/progressive-disclosure.md), tabele danych, dashboardy, ERP, powiadomienia, stany puste i błędy, offline i synchronizacja, mobile, interfejsy AI, interfejsy głosowe i konwersacyjne, tekst dwukierunkowy, współedycja, odzyskanie konta, zlecenia leków i okna przestrzenne. Ograniczenia dowodów opisują [uwagi o źródłach](skills/neuroscience-design/references/scientific-sources.md).
 
 Skill kieruje też do [127 przypadków z praktyki](skills/neuroscience-design/examples/field-cases/README.md): prawdziwych, zanonimizowanych poprawek, każda z kontrolą do ponownego użycia. Służą do rozpoznania klasy defektu, nigdy jako dowód o Twoim produkcie. [Jak zawodzą pierwsze poprawki](skills/neuroscience-design/references/fix-pitfalls.md) opisuje, czego tym poprawkom zabrakło i o co zapytać przed scaleniem.
 
