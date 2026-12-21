@@ -657,7 +657,7 @@
     "id": 74,
     "prompt": "Our outbound message queue sends through a primary gateway and falls back to a backup gateway when the primary returns an error or times out. Every request carries an idempotency key, so we consider duplicates covered. Is the fallback rule right, and how would we check it?",
     "criteria": [
-      "Say the idempotency key cannot deduplicate across two gateways",
+      "Explain why a key alone cannot prevent duplicates across independent gateways without shared deduplication",
       "Record a timeout or server error from the primary as unknown, not failed",
       "Fall back only when the primary provably did not accept the message",
       "Mark an uncertain result from the backup as unknown as well",
@@ -668,7 +668,7 @@
     "id": 75,
     "prompt": "In our field app a worker makes the finish gesture on a job while offline and the screen shows it as finished straight away. Sometimes the server later refuses the queued finish, always with the same general refusal code, and the worker's screen still says finished. We plan to show a message that names one specific reason when that happens. What should the app do?",
     "criteria": [
-      "Return the job to active with the finish control available once the finish is refused",
+      "Reconcile the job with authoritative state after refusal and allow another finish if the job is still eligible",
       "Reject the planned message because the code does not establish that cause",
       "Tell the worker the finish was refused without naming a cause the app cannot know",
       "Give a check that starts from a queued finish the server refuses"
@@ -680,7 +680,7 @@
     "criteria": [
       "Size the address limit against the number of people sharing one network",
       "Make the refusal name the limit that was hit instead of the device",
-      "Leave attempts whose upstream call failed out of the count",
+      "Distinguish a successful submission quota from abuse controls when the upstream call fails",
       "Give a check with many browsers behind one address"
     ]
   },
@@ -689,7 +689,7 @@
     "prompt": "Pages of an optional module show \"This module is disabled\" whenever its endpoints answer not-found, even with the module switched on. Our fix reads the module's state from the module list we already cache and calls the endpoints only when it says on. Is the fix complete?",
     "criteria": [
       "Flag that a cached enabled entry can be stale",
-      "Require a fresh read of the module state before calling its endpoints",
+      "Verify module state with authoritative evidence before attributing a not-found response to a disabled module",
       "Show the server's error for a not-found while the module is on",
       "Include a check for not-found with the module on"
     ]
@@ -729,7 +729,7 @@
     "id": 81,
     "prompt": "A record card holds several forms that are saved separately, and two people often work on the same record. After one of them saves a single field, a change the other just made to a different field is sometimes gone. We intend to cancel any read still in flight before each save. Review the plan.",
     "criteria": [
-      "Rate the silent overwrite of another person's change as critical where the field is consequential and never below high",
+      "Assess the cost and reversibility of the overwrite, treating irreversible loss as critical",
       "Keep fields the person did not edit out of what the save overwrites",
       "Keep two saves on the card from overlapping or landing out of order",
       "Define what the card does when the refresh after a save fails",
@@ -743,7 +743,7 @@
       "Look for the same reload in sibling forms",
       "Check whether saving one card resets another card's unsaved values",
       "Track unsaved changes per card",
-      "Ask for confirmation before leaving a card with unsaved values",
+      "Protect unsaved edits when leaving a card, asking before discarding them",
       "Ask for a check in a running page that unsaved values survive an attachment"
     ]
   },
@@ -752,7 +752,7 @@
     "prompt": "We changed the fields in our public self-service tool, and people still open shared links made by the earlier version. The plan is to map old parameters onto the new fields, fill anything blank with zero, and ask the person to confirm the fields whose meaning changed; any other field counts as confirmed once it holds a value. Review the plan.",
     "criteria": [
       "Reject zero as a stand-in for a blank or missing parameter",
-      "Put every carried-over field up for confirmation, not only the changed ones",
+      "Require explicit review of carried-over inputs that could change the result, even if their field names are unchanged",
       "Show no result when a value cannot be carried over",
       "Name the field whose value could not be carried over",
       "Keep confirmation an explicit act, not inferred from a value being present"
@@ -809,7 +809,7 @@
       "Withhold sign-off until declining is shown to send zero requests",
       "Name the background submit as a path the dialog may not stop",
       "Extend the check to the panel's other delete forms",
-      "Rate a declined confirmation that still deletes as critical"
+      "Flag deletion after a declined confirmation as potentially critical and check whether it is reversible"
     ]
   },
   {
@@ -830,7 +830,7 @@
     "criteria": [
       "Reuse one event identifier across the approval, move and cancellation messages",
       "Raise the sequence number with each update to the event",
-      "Send a cancellation that removes the calendar entry when the booking is cancelled",
+      "Send a cancellation for the same event and verify the outcome in supported calendar clients",
       "Give no confirmed invite to a booking that is still awaiting approval",
       "Keep the email going out when the calendar file cannot be built"
     ]
@@ -850,9 +850,9 @@
     "id": 92,
     "prompt": "Right after signing in, some people are thrown back to the login screen, and now and then a form save ends the same way. We plan to add one token renewal and a single replay before logging out. Review the plan.",
     "criteria": [
-      "Say renewal cannot explain a logout right after sign-in, when the token is new",
+      "Explain why renewal alone may miss an immediate logout after successful sign-in",
       "Name an answer to a request sent before sign-in as a candidate cause of the first symptom",
-      "Say which of the two symptoms the renewal plan does fix",
+      "Explain when renewal could help a save and require safe replay before retrying a write",
       "Ask whether the refused request carried a token before treating the refusal as session expiry",
       "Give a check where the refusal of a pre-login request arrives after sign-in and the session stays"
     ]
@@ -863,7 +863,7 @@
     "criteria": [
       "Identify that anyone who knows the number can block its owner",
       "Reject raising the limit alone as the fix",
-      "Count the low limit per number and requesting browser or device, not per number alone",
+      "Scope the lower limit to the number and a trusted challenge or device context so one requester cannot exhaust every local attempt",
       "Keep a separate higher ceiling per number across all browsers",
       "Give a check where the owner signs in from one browser while another stays blocked"
     ]

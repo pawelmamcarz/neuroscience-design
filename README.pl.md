@@ -16,9 +16,11 @@ Podgląd korzysta z HTML i CSS bez skryptów witryny, obrazów i zewnętrznych f
 
 Jeśli przegląd pomógł Ci znaleźć problem, kliknij **☆ Star** u góry repozytorium, żeby łatwo tu wrócić.
 
-Prześledź zadanie od pierwszego kliknięcia do potwierdzonego wyniku. Neuroscience Design 2.4.0 daje agentom kodującym 30 heurystyk projektowych inspirowanych badaniami, 23 przewodniki produktowe, przykładowe przeglądy, zanonimizowane przypadki z praktyki i opcjonalne testy w przeglądarce.
+Prześledź zadanie od pierwszego kliknięcia do potwierdzonego wyniku. Neuroscience Design 2.4.1 daje agentom kodującym 30 heurystyk projektowych inspirowanych badaniami, 23 przewodniki produktowe, przykładowe przeglądy, zanonimizowane przypadki z praktyki i opcjonalne testy w przeglądarce.
 
-W wersji 2.4.0 agent ocenia, kiedy lista rozwijana potrzebuje wyszukiwarki. Sprawdza też, czy filtrowanie lub anulowanie wyszukiwania nie zmienia wyboru bez wiedzy użytkownika. Zobacz [zasady wyboru z długiej listy](skills/neuroscience-design/patterns/searchable-selects.md).
+Wersja 2.4.1 dodaje 28 [scenariuszy do oceny przez człowieka](evals/README.md) na podstawie zanonimizowanych przypadków z praktyki. Łącznie jest ich 99. Obejmują m.in. utratę zmian, podwójne wysyłki i powrót do pracy po utracie połączenia.
+
+Od wersji 2.4.0 agent ocenia, kiedy lista rozwijana potrzebuje wyszukiwarki. Sprawdza też, czy filtrowanie lub anulowanie wyszukiwania nie zmienia wyboru bez wiedzy użytkownika. Zobacz [zasady wyboru z długiej listy](skills/neuroscience-design/patterns/searchable-selects.md).
 
 [Otwórz w Claude Directory][claude-directory] · [Przeczytaj skill](skills/neuroscience-design/SKILL.md) · [English](README.md) · [Wypróbuj przegląd](#wypróbuj-przegląd) · [Zastosowania](#zacznij-od-konkretnego-zadania) · [Obejrzyj demo](#demo)
 
@@ -134,7 +136,7 @@ Jeśli chcesz mieć w Codexie sam skill, wykonaj poniższe polecenie lub skopiuj
 npx skills add pawelmamcarz/neuroscience-design --skill neuroscience-design --agent codex
 ```
 
-W nowej sesji wywołaj `$neuroscience-design`. Jeśli korzystasz z pełnego lub częściowego klonu repozytorium w katalogu skilli, przed instalacją 2.4.0 zabezpiecz cały poprzedni katalog wraz z lokalnymi zmianami i przenieś go poza katalog skilli. Opcjonalne skrypty testowe pozostają w repozytorium źródłowym.
+W nowej sesji wywołaj `$neuroscience-design`. Jeśli korzystasz z pełnego lub częściowego klonu repozytorium w katalogu skilli, przed instalacją 2.4.1 zabezpiecz cały poprzedni katalog wraz z lokalnymi zmianami i przenieś go poza katalog skilli. Opcjonalne skrypty testowe pozostają w repozytorium źródłowym.
 
 ### Grok Build CLI
 
