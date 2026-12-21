@@ -14,7 +14,7 @@ The pending guard prevents a second click in this example. If the reply is lost,
 
 ## What is included
 
-This is the Claude Directory distribution of [release 2.4.0](https://github.com/pawelmamcarz/neuroscience-design/releases/tag/v2.4.0). It includes one skill, nine commands, 23 task guides, reference notes, a scoring rubric and worked examples. Try `/neuroscience-design:audit` for one flow or `/neuroscience-design:compare` for alternatives.
+This is the Claude Directory distribution of [release 2.4.1](https://github.com/pawelmamcarz/neuroscience-design/releases/tag/v2.4.1). It includes one skill, nine commands, 23 task guides, reference notes, a scoring rubric and worked examples. Try `/neuroscience-design:audit` for one flow or `/neuroscience-design:compare` for alternatives.
 
 ## Privacy and limits
 
