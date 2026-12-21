@@ -1,7 +1,10 @@
 {
   "name": "neuroscience-design",
   "description": "Neuroscience Design: research-informed UX review for coding agents.",
-  "owner": { "name": "pawelmamcarz", "url": "https://github.com/pawelmamcarz" },
+  "owner": {
+    "name": "Paweł Mamcarz",
+    "url": "https://github.com/pawelmamcarz"
+  },
   "plugins": [
     {
       "name": "neuroscience-design",

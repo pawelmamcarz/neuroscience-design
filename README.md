@@ -1,5 +1,7 @@
 # Neuroscience Design
 
+By [Paweł Mamcarz](https://mamcarz.com/en/neuroscience-design/).
+
 Why did a customer tap Pay twice? Follow a task from the first click to a verified result. Neuroscience Design helps designers and developers review a form, compare two flows and turn a finding into an acceptance test. It distinguishes what the interface shows from what a user might think or do.
 
 ## Try a review
@@ -12,7 +14,7 @@ The pending guard prevents a second click in this example. If the reply is lost,
 
 ## What is included
 
-This is the Claude Directory distribution of [release 2.4.0](https://github.com/pawelmamcarz/neuroscience-design/releases/tag/v2.4.0). It includes one skill, nine commands, 23 task guides, reference notes, a scoring rubric and worked examples. The new guides cover progressive disclosure and searchable dropdowns. Try `/neuroscience-design:audit` for one flow or `/neuroscience-design:compare` for alternatives.
+This is the Claude Directory distribution of [release 2.4.0](https://github.com/pawelmamcarz/neuroscience-design/releases/tag/v2.4.0). It includes one skill, nine commands, 23 task guides, reference notes, a scoring rubric and worked examples. Try `/neuroscience-design:audit` for one flow or `/neuroscience-design:compare` for alternatives.
 
 ## Privacy and limits
 
@@ -21,3 +23,5 @@ Use synthetic examples or redacted outcomes. Keep passwords, recovery codes and 
 A review can suggest research questions and checks. It cannot measure attention, predict a conversion gain or certify accessibility. Only treat a test as executed when the evidence shows its result.
 
 [Documentation](https://github.com/pawelmamcarz/neuroscience-design#install) · [Support](https://github.com/pawelmamcarz/neuroscience-design/issues) · [MIT license](LICENSE)
+
+The Claude Directory edition includes a fix and a reusable check for each field case. Follow the links in the case guides for the original context and evidence.
