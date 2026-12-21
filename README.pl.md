@@ -1,8 +1,8 @@
-# Neuroscience Design
+# <img src="docs/brand/neuroscience-design-logo.svg" width="510" alt="Neuroscience Design">
 
-[![Uruchom bezpłatny przegląd. W przykładzie układ wystaje na telefonie o 158 px.](docs/demo/audit-pl.png)](https://neuroscience-design-audit.pawel-767.workers.dev/)
+[![Uruchom bezpłatny przegląd. W przykładzie układ wystaje na telefonie o 158 px.](docs/demo/audit-pl.png)](https://mamcarz.com/neuroscience-design/)
 
-**[Sprawdź swoją stronę za darmo →](https://neuroscience-design-audit.pawel-767.workers.dev/)** · [Zainstaluj skill](#instalacja) · [English](README.md)
+**[Sprawdź swoją stronę za darmo →](https://mamcarz.com/neuroscience-design/)** · [Zainstaluj skill](#instalacja) · [English](README.md)
 
 Czy Twoja strona mieści się na telefonie? W przykładzie z warsztatami obie oferty mieszczą się przy szerokości 1440 px. Przy 390 px układ wystaje o 158 px poza prawą krawędź. Wypróbuj przykład lub podaj adres publicznej strony, którą możesz analizować.
 

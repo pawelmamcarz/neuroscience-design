@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>Neuroscience Design</title>
+  <rect width="64" height="64" rx="14" fill="#103934"/>
+  <path transform="translate(8 11)" fill="none" stroke="#90e5c4" stroke-width="4" d="M0 22H10L17 5L27 36L35 14L39 22H48"/>
+</svg>

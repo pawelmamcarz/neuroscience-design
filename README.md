@@ -1,8 +1,8 @@
-# Neuroscience Design
+# <img src="docs/brand/neuroscience-design-logo.svg" width="510" alt="Neuroscience Design">
 
-[![Try the free review. The sample layout overflows by 158 px on a phone.](docs/demo/audit-en.png)](https://neuroscience-design-audit.pawel-767.workers.dev/?lang=en)
+[![Try the free review. The sample layout overflows by 158 px on a phone.](docs/demo/audit-en.png)](https://mamcarz.com/en/neuroscience-design/)
 
-**[Review your website for free →](https://neuroscience-design-audit.pawel-767.workers.dev/?lang=en)** · [Install the skill](#install) · [Polski](README.pl.md)
+**[Review your website for free →](https://mamcarz.com/en/neuroscience-design/)** · [Install the skill](#install) · [Polski](README.pl.md)
 
 Does your page fit on a phone? In the built-in workshop example, two offers fit at 1440 px. At 390 px, the layout spills 158 px past the right edge. Try the sample, then check a public page you have permission to review.
 
