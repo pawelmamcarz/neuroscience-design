@@ -2,6 +2,8 @@
 
 Covers an experienced operator keying repeated transactions and posting batches or bulk changes under accounting, audit or approval rules, including batches with mixed results. Load [data tables](data-tables.md) for row selection, inline edits, bulk actions and undo in any table, [dashboards](dashboards.md) for finding an exception on a refreshing view, [forms](forms.md) for one record's field entry and validation, and [AI interfaces](ai-interfaces.md) for suggested or delegated bulk actions.
 
+For repeated catalogue choices, check [searchable selects](searchable-selects.md) alongside direct code entry. Verify the selected record in each edited row.
+
 ## States to design
 
 | What the system knows | What the person sees | What to verify |

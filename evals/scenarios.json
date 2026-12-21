@@ -606,5 +606,31 @@
       "Measure repeated opens by role",
       "Avoid inferring runtime performance from images"
     ]
+  },
+  {
+    "id": 70,
+    "mode": "audit",
+    "prompt": "Audit the back office. On each stocking row staff scroll through 400 products, often with nearly identical names. The same catalogue appears in a returns dialog. The stock report filters by a growing list of locations. Each screen also has a native three-state status filter. What should change and how would you check it?",
+    "criteria": [
+      "Include the returns dialog in the review",
+      "Assess the location filter against realistic list growth",
+      "Keep a simple control for the short status list",
+      "Provide search within the product choices",
+      "Show a distinguishing attribute for similarly named products",
+      "Check a repeated selection by keyboard",
+      "Check selection by touch"
+    ]
+  },
+  {
+    "id": 71,
+    "mode": "test",
+    "prompt": "Plan a test for assigning an existing product to a row. A is selected. Typing in the chooser hides A and leaves B as the only match. Pressing Enter can also save the form. What exactly should we verify before and after choosing B?",
+    "criteria": [
+      "Keep the selected identity A while filtering",
+      "Prevent Enter on an unchosen suggestion from saving the form",
+      "Check that dismissal preserves A",
+      "Verify explicit selection of B changes only the intended row",
+      "Check the submitted identifier against the chosen record"
+    ]
   }
 ]

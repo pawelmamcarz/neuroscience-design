@@ -16,9 +16,9 @@ The preview uses HTML and CSS without site scripts, images or web fonts. The ful
 
 If the review helped you catch a problem, use **☆ Star** at the top of this repository to find it again.
 
-Follow a task from the first tap to a verified result. Neuroscience Design 2.3.0 gives coding agents 30 research-informed design heuristics, 22 product playbooks, worked example reviews, anonymized field cases and optional browser checks.
+Follow a task from the first tap to a verified result. Neuroscience Design 2.4.0 gives coding agents 30 research-informed design heuristics, 23 product playbooks, worked example reviews, anonymized field cases and optional browser checks.
 
-In 2.3.0 the agent checks what to show, summarize or collapse on mobile and desktop. See the [disclosure guide](skills/neuroscience-design/patterns/progressive-disclosure.md) and [order example](skills/neuroscience-design/examples/order-disclosure.md).
+In 2.4.0 the agent checks when a dropdown needs search and whether filtering or cancelling silently changes the selected record. See [choosing a record from a long list](skills/neuroscience-design/patterns/searchable-selects.md).
 
 [Open in Claude Directory][claude-directory] · [Read the skill](skills/neuroscience-design/SKILL.md) · [Polski](README.pl.md) · [Try a review](#try-a-review) · [Use cases](#start-with-a-task) · [Watch the demo](#demo)
 
@@ -70,13 +70,14 @@ Pick a flow and paste a prompt into your coding agent with Neuroscience Design s
 | **Slow Save** | `Review this save flow when the reply is slow or lost. Give me the smallest fix and one retry test.` | A visible pending state and a test that retrying the same action writes once. |
 | **Checkout** | `The payment response times out after I tap Pay. Review what the customer sees before retrying.` | A distinction between unknown and failed, with a way to recover the original attempt. |
 | **Onboarding** | `Review step 2 if I close the tab, return tomorrow, or go Back. Show where entered data is lost.` | A clear resume point and a test that valid entries survive. |
+| **Long dropdowns** | `Review product selection in a 500-item catalogue. Try a name fragment, a code and a search with no matches.` | A keyboard and touch test that verifies the saved product ID in the intended row. |
 | **ERP order entry** | `Review keyboard-only entry of 30 order lines. Rank interruptions and preserve expert shortcuts.` | The repeated-work bottleneck and a check for focus and row recovery. |
 | **Search and tables** | `Compare these two result tables for a buyer who needs the cheapest item delivered by Friday.` | The missing decision cue, plus a test that filters and sort survive opening an item. |
 | **AI drafts** | `Audit Regenerate after I edit an AI draft. Check how I compare, undo, or keep my version.` | A way to preserve human edits and compare revisions without guessing which is current. |
 | **Accessibility** | `Review this form using keyboard only and with sound off. Check errors, focus, and status updates.` | An observable keyboard path and an announcement to verify with assistive technology. |
 | **Consent and cancellation** | `Compare accepting and rejecting optional tracking. List extra steps and propose a neutral alternative.` | An exact list of asymmetries and a test that rejecting is as easy as accepting. |
 
-[Worked reviews](skills/neuroscience-design/examples/README.md) include [checkout recovery](skills/neuroscience-design/examples/checkout-lost-response.md), [expert ERP entry](skills/neuroscience-design/examples/erp-order-entry-experts.md) and [AI draft regeneration](skills/neuroscience-design/examples/ai-draft-regenerate.md). Read them for the evidence and the test, not just the recommendation.
+[Worked reviews](skills/neuroscience-design/examples/README.md) include [order disclosure](skills/neuroscience-design/examples/order-disclosure.md), [checkout recovery](skills/neuroscience-design/examples/checkout-lost-response.md), [expert ERP entry](skills/neuroscience-design/examples/erp-order-entry-experts.md) and [AI draft regeneration](skills/neuroscience-design/examples/ai-draft-regenerate.md). Read them for the evidence and the test, not just the recommendation.
 
 ## One button, three states
 
@@ -130,7 +131,7 @@ For a standalone Codex skill, run the command below or copy only [skills/neurosc
 npx skills add pawelmamcarz/neuroscience-design --skill neuroscience-design --agent codex
 ```
 
-Start a new session and invoke `$neuroscience-design`. Upgrading from a full clone or sparse checkout in the skills directory? Back up the entire old directory including local changes and move it outside the skills directory before installing 2.3.0. The optional test runner stays in the source repository.
+Start a new session and invoke `$neuroscience-design`. Upgrading from a full clone or sparse checkout in the skills directory? Back up the entire old directory including local changes and move it outside the skills directory before installing 2.4.0. The optional test runner stays in the source repository.
 
 ### Grok Build CLI
 
@@ -191,7 +192,7 @@ Describe your task in plain language or specify a mode. In Claude Code and Grok 
 | instrument | Define events and guardrails to test whether the new Save state reduces duplicate saves. |
 | ethics | Review the cancellation flow and consent banner for manipulative patterns. |
 
-The [skill](skills/neuroscience-design/SKILL.md) routes to focused guides for cognition, attention, feedback, accessibility, AI, instrumentation and deceptive patterns, and to playbooks for checkout, forms, wizards, onboarding, settings, permissions and consent, search and filtering, data tables, dashboards, enterprise ERP, notifications, empty and error states, offline and sync, mobile, AI interfaces, voice and conversational flows, bidirectional text, collaboration, account recovery, medication orders and spatial windows. Start with [source notes](skills/neuroscience-design/references/scientific-sources.md) for limitations.
+The [skill](skills/neuroscience-design/SKILL.md) routes to focused guides for cognition, attention, feedback, accessibility, AI, instrumentation and deceptive patterns, and to playbooks for checkout, forms, wizards, onboarding, settings, permissions and consent, search and filtering, searchable dropdowns, [progressive disclosure](skills/neuroscience-design/patterns/progressive-disclosure.md), data tables, dashboards, enterprise ERP, notifications, empty and error states, offline and sync, mobile, AI interfaces, voice and conversational flows, bidirectional text, collaboration, account recovery, medication orders and spatial windows. Start with [source notes](skills/neuroscience-design/references/scientific-sources.md) for limitations.
 
 It also routes to [127 field cases](skills/neuroscience-design/examples/field-cases/README.md): real fixes, anonymized, each with a check to reuse. Use them to recognize a defect class, never as evidence about your product. [How first fixes fail](skills/neuroscience-design/references/fix-pitfalls.md) lists the ways those fixes fell short and what to ask before merge.
 
@@ -201,7 +202,7 @@ It also routes to [127 field cases](skills/neuroscience-design/examples/field-ca
 - Run the [optional Playwright and axe checks](scripts/README.md) on synthetic data. They cover single and multi-step local flows, write a static report.html, and explain the weighted score and coverage.
 - Before calling a fix done, run the checklist in [how first fixes fail](skills/neuroscience-design/references/fix-pitfalls.md).
 - Read a [scored example](skills/neuroscience-design/examples/scored-save-flow.md) to see coverage, untested checks and critical findings reported beside the score.
-- Compare agent behavior using [69 human-graded scenarios](evals/README.md). An optional LLM first pass (`npm run judge`, needs `ANTHROPIC_API_KEY`) sends scenario prompts, criteria and response text to the Anthropic API. Human grading stays the source of truth. GitHub Actions runs the automated fixture and logic tests on pushes and pull requests.
+- Compare agent behavior using [71 human-graded scenarios](evals/README.md). An optional LLM first pass (`npm run judge`, needs `ANTHROPIC_API_KEY`) sends scenario prompts, criteria and response text to the Anthropic API. Human grading stays the source of truth. GitHub Actions runs the automated fixture and logic tests on pushes and pull requests.
 
 ## License
 

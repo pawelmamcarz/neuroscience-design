@@ -2,6 +2,8 @@
 
 Covers finding one item or a set in a collection: typing a query, suggestions, results, zero results, filters and sort, stale or partial results, slow or failed search, and returning from an opened result. Load [data tables](data-tables.md) for row selection, inline edits and bulk actions on results, [empty and error states](empty-and-error-states.md) for empty, denied and failed views with no query, and [AI interfaces](ai-interfaces.md) for correcting and applying generated output.
 
+The Enter behavior below applies to free-text search. When a field requires an existing record, follow [searchable selects](searchable-selects.md). Typing only filters candidates.
+
 ## States to design
 
 | What the system knows | What the person sees | What to verify |

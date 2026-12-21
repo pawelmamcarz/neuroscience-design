@@ -1,8 +1,8 @@
 ---
 name: neuroscience-design
-description: Design, audit, compare or test product interfaces for cognitive load, screen density, progressive disclosure, attention, predictable interactions, feedback, waiting, error recovery and accessibility. Use for UX friction, repeated tasks, AI interactions, measurement plans, manipulative-design review and evidence-based design decisions.
+description: Design, audit, compare or test product interfaces for cognitive load, screen density, progressive disclosure, attention, predictable interactions, feedback, waiting, error recovery and accessibility. Use for UX friction, long dropdowns, repeated tasks, AI interactions, measurement plans, manipulative-design review and evidence-based design decisions.
 metadata:
-  version: "2.3.0"
+  version: "2.4.0"
 ---
 
 # Neuroscience Design
@@ -30,6 +30,8 @@ Start with the person's task and what counts as success. Match the user's langua
 ## Walk the flow
 
 In audit, design and implement, check screen density for each relevant screen. Keep essential decisions visible. When sections compete for space or can collapse, use [progressive disclosure](patterns/progressive-disclosure.md) to choose mobile and desktop defaults by role, consequence and frequency. Check the same tradeoffs when comparing or testing variants.
+
+Check every dropdown in scope, including filters, dialogs and repeated rows. Keep short, stable choices simple. For large or growing lists, use [searchable selects](patterns/searchable-selects.md) and verify that filtering preserves the selected record.
 
 1. Record scope, experience level, input method and available evidence. A still image supports layout findings only. Code can suggest runtime behavior. State any missing evidence.
 2. Follow intent → control → immediate acknowledgement → pending → confirmed result → return. Include Back, interruption and recovery where relevant. On an isolated fixture try a second tap, slow response, explicit rejection and lost confirmation separately. Never exercise live purchases or alter real records for a review.
