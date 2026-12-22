@@ -14,7 +14,7 @@ concurrency:
 jobs:
   sync:
     if: github.repository == 'pawelmamcarz/neuroscience-design' && (github.event_name != 'release' || !github.event.release.prerelease)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, bielik]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
