@@ -32,14 +32,14 @@ Do not cite a case as evidence in a finding. Cite what was observed on the produ
 | File | Cases | What it covers |
 | --- | --- | --- |
 | [Lost response and double submit](lost-response-and-double-submit.md) | 15 | No answer treated as nothing happened; one intent sent twice; payment callbacks that never came or did not match. |
-| [Error states and recovery](error-states-and-recovery.md) | 16 | Failures shown as success, empty, no session or a wrong cause; no retry; one bad record breaking a whole view. |
+| [Error states and recovery](error-states-and-recovery.md) | 18 | Failures shown as success, empty, no session or a wrong cause; no retry, or one that could not work; one bad record breaking a whole view; failures in the wrong language. |
 | [Truthful feedback](truthful-feedback.md) | 15 | Confirmations, labels and counts stating what the system did not know or what was no longer true. |
 | [Data loss and live refresh](data-loss-and-live-refresh.md) | 14 | Typed values replaced by a reload, a sibling action, a dismissed dialog, a session check or a partial save. |
-| [Time and stale state](time-and-stale-state.md) | 12 | Two clocks for "today"; pages left open while the record changed; output that outlived its data. |
-| [Validation and input](validation-and-input.md) | 12 | Input silently rewritten; rules shown but not enforced; bot-protection steps with no way forward. |
+| [Time and stale state](time-and-stale-state.md) | 13 | Two clocks for "today"; days counted from the wrong moment; pages left open while the record changed; output that outlived its data. |
+| [Validation and input](validation-and-input.md) | 13 | Input silently rewritten; rules shown but not enforced; a selected record missing from its list; bot-protection steps with no way forward. |
 | [Destructive actions and notifications](destructive-actions-and-notifications.md) | 10 | Confirmations that did not guard; actions fired by Enter or a key; messages to the wrong person, late or not at all. |
-| [Sessions, login and links](sessions-login-and-links.md) | 10 | One-time links spent early; valid sessions cleared; accepted logins that looked failed; destinations dropped on the way. |
-| [Accessibility, mobile and navigation](accessibility-mobile-and-navigation.md) | 13 | Focus lost or stolen; click-only controls; content hidden without script; overlays and wide layouts on phones. |
+| [Sessions, login and links](sessions-login-and-links.md) | 11 | One-time links spent early; valid sessions cleared; accepted logins that looked failed; destinations or choices dropped on the way. |
+| [Accessibility, mobile and navigation](accessibility-mobile-and-navigation.md) | 18 | Focus lost or stolen; click-only controls; content or search lost without script; blank entry pages and frames; navigation in the wrong language; overlays, wide layouts and clipped text. |
 | [AI, search and offline](ai-search-and-offline.md) | 10 | Streamed replies cut short; late responses over newer ones; queued writes lost or sent under another account. |
 
 ## Find a case by symptom
@@ -54,6 +54,8 @@ Do not cite a case as evidence in a finding. Cite what was observed on the produ
 | A failed submit hides the filled form | [error states](error-states-and-recovery.md) | 1 |
 | The error names the wrong cause: no session, edit conflict, feature off | [error states](error-states-and-recovery.md) | 8, 13, 14 |
 | One bad record or unexpected response shape breaks the whole view | [error states](error-states-and-recovery.md) | 11, 12 |
+| A field keeps failing to load and offers a retry, because the person lacks permission for its data | [error states](error-states-and-recovery.md) | 18 |
+| Text, dates, errors or navigation appear in the wrong language | [error states](error-states-and-recovery.md), [accessibility](accessibility-mobile-and-navigation.md) | 17; 17 |
 | The screen says sent, reserved or handed over before that is known | [truthful feedback](truthful-feedback.md) | 1, 6, 7 |
 | The screen confirms whatever the server answered | [truthful feedback](truthful-feedback.md) | 4, 5, 8 |
 | Missing data shown as a definite "unavailable" | [truthful feedback](truthful-feedback.md) | 11 |
@@ -62,17 +64,23 @@ Do not cite a case as evidence in a finding. Cite what was observed on the produ
 | Session expiry, a click outside or a visit elsewhere discarded a draft | [data loss](data-loss-and-live-refresh.md) | 7, 9, 11 |
 | Two people got the same slot, or acted on a state that had moved on | [time and stale state](time-and-stale-state.md) | 1, 2, 3 |
 | Preview and server disagree about "today" or the hour | [time and stale state](time-and-stale-state.md) | 4, 5, 7 |
+| A due date is off because the entry was uploaded later than it was made | [time and stale state](time-and-stale-state.md) | 13 |
 | Old results, steps or assets stay on screen after the state changed | [time and stale state](time-and-stale-state.md) | 8, 9, 11, 12 |
 | The typed value was changed silently | [validation](validation-and-input.md) | 3, 6 |
+| The linked record is missing from the dropdown, and saving could drop or change it | [validation](validation-and-input.md) | 13 |
 | A bot-protection step blocks submit with no usable message | [validation](validation-and-input.md) | 4, 7 |
 | Enter in a field submitted the form or fired another action | [validation](validation-and-input.md), [destructive actions](destructive-actions-and-notifications.md) | 11; 3 |
 | **Cancel** in a confirmation did not stop the action | [destructive actions](destructive-actions-and-notifications.md) | 1 |
 | A message went to the wrong person, or a scheduled one did not go | [destructive actions](destructive-actions-and-notifications.md) | 2, 9 |
 | The login link was already used when the person opened it | [sessions and links](sessions-login-and-links.md) | 1, 2 |
 | The person was logged out while the session was valid | [sessions and links](sessions-login-and-links.md) | 4, 5 |
+| A link, a reload or a language switch opens the default instead of what was chosen | [sessions and links](sessions-login-and-links.md) | 10, 11 |
 | Focus is lost or jumps after a dialog closes or a region reloads | [accessibility](accessibility-mobile-and-navigation.md) | 4, 5, 9 |
 | A fixed banner or a wide layout hides controls on a phone | [accessibility](accessibility-mobile-and-navigation.md) | 6, 7, 11 |
 | Content stays invisible or the header breaks when a script assumption fails | [accessibility](accessibility-mobile-and-navigation.md) | 1, 2 |
+| Search does nothing before the script loads or when scripts are blocked | [accessibility](accessibility-mobile-and-navigation.md) | 14 |
+| The bare site address or an embedded frame is blank although the content works at its own address | [accessibility](accessibility-mobile-and-navigation.md) | 15, 16 |
+| Long labels or typed text run out of their card or are cut off | [accessibility](accessibility-mobile-and-navigation.md) | 18 |
 | A streamed answer stops early and looks finished | [AI, search and offline](ai-search-and-offline.md) | 5 |
 | An older response replaced a newer one | [AI, search and offline](ai-search-and-offline.md) | 4, 6, 8 |
 | Queued offline work was lost or sent under another account | [AI, search and offline](ai-search-and-offline.md) | 1, 2 |

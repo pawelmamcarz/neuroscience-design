@@ -754,7 +754,13 @@ test('recovery checks', async t => {
   })
   await t.test('load reads the failure text again after a pause', async t => {
     const local = await serve(t, {'/recent':items,
-      '/empty':loading({failed:"recent.textContent = 'Could not load.'; setTimeout(() => recent.textContent = 'No orders', 100)"}),
+      // Replaced once the runner has read the failure text, whatever the speed of the machine.
+      '/empty':loading({failed:`recent.textContent = 'Could not load.'
+        Object.defineProperty(recent,'innerText',{get() {
+          const text = recent.textContent
+          if (text === 'Could not load.') setTimeout(() => recent.textContent = 'No orders')
+          return text
+        }})`}),
       // Retries by itself three times. Every request under the fault gets the fault.
       '/again':loading({failed:"recent.textContent = 'Could not load.'; if ((window.tries = (window.tries ?? 0) + 1) < 3) setTimeout(load, 20)"})})
     const {retry, loaded, ...once} = loadFlow.load
@@ -879,6 +885,12 @@ test('recovery checks', async t => {
     const ready = '<p role="status" class="s" id="status">Ready</p>'
     const insert = "main.insertAdjacentHTML('beforeend','<p role=\"status\" id=\"status\">Saved</p>')"
     const set = "document.querySelector('#status').textContent = 'Saved'"
+    // Runs `change` right after the runner first reads where the result is, whatever the speed of the machine.
+    const afterRead = change => set + `; const {contains} = Node.prototype
+      Node.prototype.contains = function (node) {
+        if (node?.id === 'status') { Node.prototype.contains = contains; queueMicrotask(() => { ${change} }) }
+        return contains.call(this, node)
+      }`
     const within = '<div role="status" id="region"><span id="status">Ready</span></div>'
     const local = await serve(t, {
       '/absent':page(ready, "document.querySelector('#status').remove()", insert),
@@ -886,6 +898,7 @@ test('recovery checks', async t => {
       '/hidden':page('<p role="status" id="status" hidden></p>', '', set + "; document.querySelector('#status').hidden = false"),
       '/empty':page('<p role="status" id="status"></p>', '', set),
       '/late':page(ready, '', set + "; setTimeout(() => { document.querySelector('#status').outerHTML = '<p role=\"status\" id=\"status\">Saved</p>' }, 50)"),
+      '/replaced':page(ready, '', afterRead("document.querySelector('#status').outerHTML = '<p role=\"status\" id=\"status\">Saved</p>'")),
       '/moved':page('<div role="status" id="region"><span id="status">Ready</span></div>', '',
         "document.querySelector('#status').remove(); main.insertAdjacentHTML('beforeend','<p id=\"status\">Saved</p>')"),
       '/silenced':page(ready, '', "document.querySelector('#status').setAttribute('aria-live','off'); " + set),
@@ -897,7 +910,7 @@ test('recovery checks', async t => {
       '/nested-demoted':page(within, '', "document.querySelector('#status').setAttribute('role','alert'); "
         + "document.querySelector('#region').removeAttribute('role'); " + set),
       '/veiled':page('<p role="status" id="status" style="visibility:hidden"></p>', '', set + "; document.querySelector('#status').style.visibility = ''"),
-      '/closed':page('<div id="box">' + ready + '</div>', '', set + "; setTimeout(() => document.querySelector('#box').remove(), 150)"),
+      '/closed':page('<div id="box">' + ready + '</div>', '', afterRead("document.querySelector('#box').remove()")),
       '/lapsed':page(ready, '', set + "; setTimeout(() => document.querySelector('#status').removeAttribute('role'), 50)"),
       '/leave':page(ready, '', "location.href = '/done'"),
       '/done':page('<p role="status" id="status">Saved</p>', '', '')})
@@ -922,6 +935,10 @@ test('recovery checks', async t => {
     const late = await at('/late')
     fails(late,'Result is not inside the live region present before the commit: #status')
     assert.equal(late.live.persisted,false)
+    // Replaced right after the first read: both facts must describe the same moment.
+    const replaced = await at('/replaced')
+    fails(replaced,'Result is not inside the live region present before the commit: #status')
+    assert.deepEqual([replaced.live.persisted,replaced.live.stillLive],[false,null])
     // A status that is gone at the second read was in the region at the first. The first reading stays.
     const closed = await at('/closed')
     assert.equal(closed.passed, true, JSON.stringify(closed))

@@ -2,7 +2,7 @@
 
 > Real fixes, anonymized. Each case is taken from a real change in a working codebase; where a defect was caught before release, the Evidence line says so. Systems, labels, data and wording are generalized so the source cannot be recognized. No number here is a measurement. Use the cases to recognize a defect and to choose a check, not as evidence that a fix works elsewhere.
 
-In each case the content or the action existed, but a keyboard, a screen reader, a narrow screen or a fixed overlay stood between it and the person. Read this when reviewing dialogs, regions that reload, script-enhanced navigation, fixed banners and any desktop layout that also ships to phones.
+In each case the content or the action existed, but a keyboard, a screen reader, a narrow screen, a fixed overlay, a missing script or the way the page was served or laid out stood between it and the person. Read this when reviewing dialogs, regions that reload, script-enhanced navigation and search, entry addresses, embedded frames, pages in a second language, fixed banners and any desktop layout that also ships to phones.
 
 ## Cases
 
@@ -156,11 +156,71 @@ In each case the content or the action existed, but a keyboard, a screen reader,
 - **Check to reuse:** Given a stored grant, when the page loads, then the grant is queued before the start-up call.
 - **See:** [permissions and consent](../../patterns/permissions-and-consent.md), [instrumentation](../../references/instrumentation.md)
 
+### 14. Fixing the search form's address removed its fallback without script
+
+- **System and surface:** online shop · search forms in the header, the mobile menu and a shared search bar
+- **Before:** The site was served under a path prefix. The forms submitted to an address without it, so a search left the application.
+- **Cause:** The form target was a raw absolute path. The router adds the prefix; a native form submit does not.
+- **Fix:** A submit handler sends the query through the router, and the native target was removed.
+- **Second attempt:** Inferred from the markup: with no target, a submit before the script attached, or with scripts blocked, reloaded the current page instead of opening results. A later change put a working native target back next to the handler in the header and menu. The shared search bar kept the script-only form, and at that point the menu itself still needed script to open.
+- **Evidence:** regression test added with the second change; the first had none. A browser test with scripts disabled searches from the header and expects the results page with the query and a matching item.
+- **Severity if unfixed:** medium · search could appear to do nothing; browsing still worked.
+- **Check to reuse:** Given scripts are disabled, when a query is submitted from the header search on a page other than results, then the results page opens with that query.
+- **See:** [search and filtering](../../patterns/search-and-filtering.md), [mobile](../../patterns/mobile.md), [how first fixes fail](../../references/fix-pitfalls.md)
+
+### 15. The bare site address answered with a blank page
+
+- **System and surface:** back-office panel · the site's bare address, typed without a path
+- **Before:** Opening the bare address showed a white screen: an empty not-found response. The panel answered only under a sub-path.
+- **Cause:** The server had no route for the root. Inferred: inner addresses loaded the panel with a not-found status, because the page shell was served as the not-found fallback.
+- **Fix:** The root and the sub-path without its trailing slash redirect to the panel. Inner addresses return the page shell with a success status.
+- **Evidence:** regression test added with the fix (an existing test, extended). It checks the redirect from the root and the page shell on one inner address, not the slashless variant or a browser.
+- **Severity if unfixed:** high · a person who knows only the bare address could be stopped there, with nothing pointing to the panel.
+- **Check to reuse:** Given a signed-out browser, when the bare address is opened, then the login form appears.
+- **See:** [empty and error states](../../patterns/empty-and-error-states.md), [feedback](../../references/feedback.md)
+
+### 16. Site's own security header left embedded panels blank; the frames then cut their content
+
+- **System and surface:** marketing site · content page with panels from the same site shown in frames
+- **Before:** The browser refused to show the panels, so visitors got frames without content.
+- **Cause:** A site-wide response header, older than the panels, forbade framing by any page, including the site's own.
+- **Fix:** The header now allows framing by the same site and still refuses other sites.
+- **Second attempt:** The frames had fixed heights that were too short, and a layout change had dropped the taller ones for narrow screens. Inferred: one frame with scrolling switched off cut its content; the others needed scrolling inside the frame. A follow-up raised most heights, set taller ones again for narrow screens, where content stacks in one column, and allowed scrolling. The heights are still fixed values, so longer content could outgrow them again.
+- **Evidence:** no test in either change. The diffs show the header value, the heights and the scrolling setting.
+- **Severity if unfixed:** medium · the embedded content could not be read on the page, though the text around it could.
+- **Check to reuse:** Given the page served with its production response headers, when it loads at phone and desktop widths, then every frame shows its content and the last line can be reached.
+- **See:** [mobile](../../patterns/mobile.md), [empty and error states](../../patterns/empty-and-error-states.md)
+
+### 17. Second-language pages showed two navigation bars and a footer in the wrong language
+
+- **System and surface:** public site · header and footer on pages in the second language
+- **Before:** Every second-language page showed the default-language navigation bar, then its own bar below it. The footer stayed in the default language, and the page declared the default language to assistive technology.
+- **Cause:** The outer layout wraps every page and always drew the default-language header and footer. The nested layout for the second language added its own bar instead of replacing the outer one.
+- **Fix:** One shared shell picks the language from the address and draws one bar and one footer. The nested layout draws nothing.
+- **Second attempt:** The first change corrected the declared page language only by script after load, so the page as served still named the default language. A later change gave each language its own outer layout that declares it from the start.
+- **Evidence:** test added later, with the second pass. A source-level check asserts the language each outer layout declares; it does not count navigation bars. The first change had no test.
+- **Severity if unfixed:** medium · the extra bar could lead readers out of their language. Inferred: a screen reader could use the wrong pronunciation.
+- **Check to reuse:** Given a second-language page with scripts blocked, when it loads, then it has one navigation bar, a footer in that language and a matching declared page language.
+- **See:** [accessibility](../../references/accessibility.md), [attention](../../references/attention.md)
+
+### 18. Long labels left their cards; the first fix did not cover text typed by people
+
+- **System and surface:** web panel · chart labels and a text card of limited height
+- **Before:** Long category labels ran past the edge of their cards. Inferred from the style rules: a long entry, or one long string without spaces, could also outgrow the text card, which hides whatever does not fit.
+- **Cause:** Labels were forbidden to wrap. The text card chose between two text sizes by character count and never measured whether the text fitted.
+- **Fix:** Labels wrap and may shrink with their column.
+- **Second attempt:** The first pass covered the fixed labels only. The next one lets typed text break anywhere, adds a smaller size for the longest entries, then reduces the size step by step until the text fits or reaches a minimum.
+- **Evidence:** no test of the layout in either change. The diffs show the wrapping rules and the measuring step.
+- **Severity if unfixed:** low · part of a long label or entry could be unreadable; shorter ones were not affected.
+- **Check to reuse:** Given an entry at the maximum permitted length, once as normal words and once as a single unbroken string, when the card renders, then all of the text is inside the card and nothing around it is pushed out.
+- **See:** [dashboards](../../patterns/dashboards.md), [forms](../../patterns/forms.md)
+
 ## What repeats
 
-- Cases 1, 2: styles changed the page on the assumption that a script feature was in place. Both fixes made the script confirm that before setting the switch.
+- Cases 1, 2: styles changed the page on the assumption that a script feature was in place. Both fixes made the script confirm that before setting the switch. Cases 14, 17: the first fix worked only after script had run. The second put the native form target back in the header and menu (14) and the page language in the page as served (17).
 - Cases 5, 9: a dialog or region was removed or re-rendered and focus went with it. Cases 4, 10: new content appeared and nothing moved focus to it. Each fix names where focus lands; cases 4 and 9 also had to stop moving focus when the person had not lost it.
-- Cases 4, 5, 6, 8, 10, 11: the first fix was partial or was undone. The gap sat on a path the first fix did not cover: a reload while open, a close after removal, the form under the banner, a scrolled list, a rebuilt wrapper, nested insets.
+- Cases 4, 5, 6, 8, 10, 11, 14, 16, 17, 18: the first fix was partial or was undone. The gap sat on a path the first fix did not cover: a reload while open, a close after removal, the form under the banner, a scrolled list, a rebuilt wrapper, nested insets, a submit without script, content taller than its frame, the page before script ran, text typed by people.
 - Cases 7, 11: a layout built for a wide screen reached phones unchanged, and the control the person needed ended up clipped or off to the side. Case 6: a fixed overlay covered form controls at both phone and desktop sizes.
+- Cases 16, 18: a box of fixed or limited size hid content that outgrew it. In both the clipping is inferred from the markup or style rules.
 - Cases 4, 5: clickable containers without button semantics could not be reached or activated by keyboard.
-- Cases 1 and 3 shipped without a test of the failing behaviour. Tests in cases 2, 7, 9, 10 and 12 run on stubs, simulated pages, markup or style text, not on rendered layout or real focus in a browser.
+- Cases 1, 3, 16 and 18 shipped without a test of the failing behaviour. Tests in cases 2, 7, 9, 10, 12, 15 and 17 run on stubs, simulated pages, server responses, source, markup or style text, not on rendered layout or real focus in a browser.

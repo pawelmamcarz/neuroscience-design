@@ -2,7 +2,7 @@
 
 > Real fixes, anonymized. Each case is taken from a real change in a working codebase; where a defect was caught before release, the Evidence line says so. Systems, labels, data and wording are generalized so the source cannot be recognized. No number here is a measurement. Use the cases to recognize a defect and to choose a check, not as evidence that a fix works elsewhere.
 
-In each case something failed and the interface said something else: success, no data, no session, a conflict, a disabled feature. Or it left no way forward. Read this when reviewing what a screen shows after a request fails, stalls, is refused or returns an unexpected shape, and what the person can do next.
+In each case something failed and the interface said something else: success, no data, no session, a conflict, a disabled feature. Or it left no way forward. In case 17 the message was in the wrong language. Read this when reviewing what a screen shows after a request fails, stalls, is refused or returns an unexpected shape, and what the person can do next.
 
 ## Cases
 
@@ -186,11 +186,34 @@ In each case something failed and the interface said something else: success, no
 - **Check to reuse:** Given the server is unreachable from page load, when the first poll fails, then no counter shows a number and the page says it is retrying.
 - **See:** [dashboards](../../patterns/dashboards.md), [empty and error states](../../patterns/empty-and-error-states.md)
 
+### 17. Panel language followed the browser; delivery errors stayed in fixed technical English
+
+- **System and surface:** back-office panel · login, record lists and message-delivery failures
+- **Before:** Without an explicit language choice, a browser set to another language got login and the panel in that language, not the team's. Some lists showed dates in the browser's format and time zone. Delivery failures were recorded as fixed technical English sentences.
+- **Cause:** The default came from the browser's language header. Those dates were formatted without a locale or time zone. Error text was hard-coded in the sending layer.
+- **Fix:** Staff pages and the requests they make prefer the team's language; an explicit choice still wins.
+- **Second attempt:** The default did not reach the hard-coded errors or those dates. A follow-up moved the errors to the translation table and gave the dates the active language and a fixed business time zone. The background worker inferred whether to retry from the English wording, so the temporary failure now carries an explicit retry flag.
+- **Evidence:** regression test added with the fix, for the default and a kept explicit choice. The follow-up adds a test that a translated temporary failure is still retryable; no test covers the dates.
+- **Severity if unfixed:** medium · staff could misread a date or a delivery failure.
+- **Check to reuse:** Given a browser in another language and no saved choice, when a staff list opens, then its text and dates use the team's language. Given a translated temporary failure, when the worker classifies it, then it is still retried.
+- **See:** [empty and error states](../../patterns/empty-and-error-states.md), [settings](../../patterns/settings.md), [feedback](../../references/feedback.md)
+
+### 18. Optional picker offered a retry to people who had no right to its data
+
+- **System and surface:** back-office panel · new-record form with an optional link to a customer
+- **Before:** Staff allowed to create records but not to view customers still saw the customer picker. Its lookup was refused, so its selection list was disabled, with a could-not-load message and **Try again**. Retrying could not succeed while the permission was missing. The form could still be sent without the field, but nothing said so.
+- **Cause:** The form checked the permission to create, not the separate permission its lookup needed. The picker turned every failure, refusal included, into the same temporary-error message.
+- **Fix:** The picker shows only to people who may view customers; without that permission the submission carries no customer link. The picker's generic failure message is unchanged.
+- **Evidence:** regression test added with the fix. Component tests submit the form without the permission, confirm no customer lookup is sent, and keep the picker for permitted roles.
+- **Severity if unfixed:** medium · staff could keep retrying, or take an optional field for a fault that blocks the form.
+- **Check to reuse:** Given a role that may submit the form but not read one optional field's source, when the form opens, then that field is absent, no request for it is sent and the form submits.
+- **See:** [forms](../../patterns/forms.md), [searchable selects](../../patterns/searchable-selects.md), [empty and error states](../../patterns/empty-and-error-states.md)
+
 ## What repeats
 
 - Cases 6, 15, 16: a failed load was rendered as an empty or zero result, so "we do not know" read as "there is nothing".
-- Cases 8, 13, 14: one status or flag stood in for a specific cause and the screen named the wrong one. In case 13 the offered recovery could not work; in case 8 that is inferred.
+- Cases 8, 13, 14, 18: one status, flag or message stood in for a specific cause and the screen named the wrong one. In cases 13 and 18 the offered recovery could not work; in case 8 that is inferred.
 - Cases 1, 5: the error path cut the person off from what they had typed. Case 1 kept the form filled with a retry beside it; case 5 linked back to the form and said what survives.
-- Cases 2, 10, 11, 14: the first fix was partial. The follow-ups were a refusal text that guessed its cause (2), a limit still too low and a counted failed attempt (10), the next bad record behind the first crash (11), and a stale cache (14).
+- Cases 2, 10, 11, 14, 17: the first fix was partial. The follow-ups were a refusal text that guessed its cause (2), a limit still too low and a counted failed attempt (10), the next bad record behind the first crash (11), a stale cache (14), and error texts and dates the language default did not reach (17).
 - Cases 2, 9: client state outlived the server-side failure, and the control needed to retry stayed hidden.
 - Cases 8, 11, 15 shipped without a test; the tests in cases 6 and 16 do not exercise the failing path in a browser.

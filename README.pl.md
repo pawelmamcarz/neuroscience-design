@@ -199,7 +199,7 @@ Pisz językiem naturalnym, podaj tryb po nazwie skilla albo w Claude Code i Grok
 
 [Skill](skills/neuroscience-design/SKILL.md) kieruje do przewodników o poznaniu, uwadze, informacji zwrotnej, dostępności, AI, instrumentacji i wzorcach zwodniczych oraz do playbooków: checkout, formularze, kreatory, onboarding, ustawienia, uprawnienia i zgody, wyszukiwanie i filtrowanie, listy z wyszukiwarką, [zasady zwijania](skills/neuroscience-design/patterns/progressive-disclosure.md), tabele danych, dashboardy, ERP, powiadomienia, stany puste i błędy, offline i synchronizacja, mobile, interfejsy AI, interfejsy głosowe i konwersacyjne, tekst dwukierunkowy, współedycja, odzyskanie konta, zlecenia leków i okna przestrzenne. Ograniczenia dowodów opisują [uwagi o źródłach](skills/neuroscience-design/references/scientific-sources.md).
 
-Skill kieruje też do [127 przypadków z praktyki](skills/neuroscience-design/examples/field-cases/README.md): prawdziwych, zanonimizowanych poprawek, każda z kontrolą do ponownego użycia. Służą do rozpoznania klasy defektu, nigdy jako dowód o Twoim produkcie. [Jak zawodzą pierwsze poprawki](skills/neuroscience-design/references/fix-pitfalls.md) opisuje, czego tym poprawkom zabrakło i o co zapytać przed scaleniem.
+Skill kieruje też do [137 przypadków z praktyki](skills/neuroscience-design/examples/field-cases/README.md): prawdziwych, zanonimizowanych poprawek, każda z kontrolą do ponownego użycia. Służą do rozpoznania klasy defektu, nigdy jako dowód o Twoim produkcie. [Jak zawodzą pierwsze poprawki](skills/neuroscience-design/references/fix-pitfalls.md) opisuje, czego tym poprawkom zabrakło i o co zapytać przed scaleniem.
 
 ## Zweryfikuj zmianę
 
