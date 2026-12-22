@@ -8,7 +8,7 @@ In each case the interface stated something the system did not know or that was 
 
 ### 1. Result page said sent and offered another send on an unknown outcome
 
-- **System and surface:** notification service · result page after sending messages
+- **System and surface:** web panel · result page after sending messages
 - **Before:** The heading said sent for messages only accepted or queued. With an unknown outcome the primary action was still **New message**.
 - **Cause:** Accepted, queued, scheduled and unknown shared one success label. The primary action ignored the outcome.
 - **Fix:** An unknown outcome gets its own heading, a note to check the history, and no **New message**.
@@ -32,9 +32,9 @@ In each case the interface stated something the system did not know or that was 
 ### 3. Paid-but-not-ready notice could never appear
 
 - **System and surface:** online shop · order page, paid-but-not-ready state and retry after failed payment
-- **Before:** A paying customer kept seeing the preparing state; the notice meant to replace it after a waiting period never showed. After a failed payment, **Pay again** did not renew the item's hold.
-- **Cause:** The period ran from a timestamp every background retry overwrote. The retry path skipped checks the checkout had.
-- **Fix:** Measure from a marker written once at the first failure. The retry retakes its hold and passes the checkout's gate.
+- **Before:** A paying customer kept seeing the preparing state; the notice meant to replace it after a waiting period never showed. After a failed payment, **Pay again** skipped checks the checkout makes.
+- **Cause:** The period ran from a timestamp every background retry overwrote. The retry path did not share the checkout's checks.
+- **Fix:** Measure from a marker written once at the first failure. The retry passes the same checks as the checkout.
 - **Second attempt:** The notice shipped one change earlier, with a page test, and never fired.
 - **Evidence:** regression test added with the fix. The condition became a pure function with its own test.
 - **Severity if unfixed:** high · a paying customer could wait with no way forward.
@@ -87,15 +87,15 @@ In each case the interface stated something the system did not know or that was 
 - **Check to reuse:** Given no connection, when the worker confirms the interruption, then the message says stored on the device and claims no delivery.
 - **See:** [offline and sync](../../patterns/offline-and-sync.md), [feedback](../../references/feedback.md)
 
-### 8. App showed the worker as available while the server discarded the position
+### 8. App showed a normal status while the server discarded the reading
 
-- **System and surface:** field app for mobile workers · availability status card
-- **Before:** The server accepted the periodic signal but skipped a location reading that was too inaccurate or too old. The app cleared its missing-position warning on any successful response and waited the full idle interval before sending again.
-- **Cause:** The client ignored the response field saying whether the position was stored.
+- **System and surface:** mobile app · status card fed by a periodic device reading
+- **Before:** The server accepted the periodic signal but skipped a reading that was too inaccurate or too old. The app cleared its missing-reading warning on any successful response and waited the full idle interval before sending again.
+- **Cause:** The client ignored the response field saying whether the reading was stored.
 - **Fix:** The client reads the field, shows the warning and retries after the short interval used for failures.
-- **Evidence:** regression test added with the fix. Asserts the warning, the short retry, and that a stored position clears the warning.
-- **Severity if unfixed:** high · the worker could look available yet be left out of job assignment, with no hint why.
-- **Check to reuse:** Given the server accepts a signal but reports the position as not stored, when the card renders, then the warning shows and the retry is not delayed to the idle interval.
+- **Evidence:** regression test added with the fix. Asserts the warning, the short retry, and that a stored reading clears the warning.
+- **Severity if unfixed:** high · the person could look active yet be skipped by a process that needs the reading, with no hint why.
+- **Check to reuse:** Given the server accepts a signal but reports the reading as not stored, when the card renders, then the warning shows and the retry is not delayed to the idle interval.
 - **See:** [offline and sync](../../patterns/offline-and-sync.md), [feedback](../../references/feedback.md)
 
 ### 9. Success banner reported a replayed old result as the current save
@@ -120,27 +120,27 @@ In each case the interface stated something the system did not know or that was 
 - **Check to reuse:** Given a pending payment, when automatic checking ends, then no text promises a refresh and a manual check is offered.
 - **See:** [checkout](../../patterns/checkout.md), [feedback](../../references/feedback.md)
 
-### 11. Feed outage displayed as unavailable instead of not confirmed
+### 11. Stale or missing feed data displayed as unavailable instead of not confirmed
 
 - **System and surface:** online shop · availability label on item cards and item page
 - **Before:** When the external availability feed was stale or had no row for an item, the item was labelled not available, like an item known to be out of stock.
 - **Cause:** Missing data was coerced to the explicit not-available value when the feed was merged.
 - **Fix:** Missing or stale data gives an undefined availability, shown as not confirmed with a prompt to ask. Known withdrawals still show as such.
-- **Second attempt:** The first response to the outage paused the feed, making every affected item read as unavailable. This fix followed.
+- **Second attempt:** An earlier workaround changed how the feed was used and made affected items read as unavailable. This fix followed.
 - **Evidence:** regression test added with the fix. Feed unit tests cover stale and missing rows.
 - **Severity if unfixed:** medium · shoppers could give up on orderable items.
 - **Check to reuse:** Given a stale feed, when an item without a known withdrawal renders, then its label says not confirmed, not unavailable.
 - **See:** [empty and error states](../../patterns/empty-and-error-states.md), [feedback](../../references/feedback.md)
 
-### 12. Recipient picker searched fine but clicking a result did nothing
+### 12. Picker searched fine but clicking a result did nothing
 
-- **System and surface:** messaging tool · compose form, pick-from-contacts dialog
-- **Before:** The person could open the picker and search. Clicking a row added nothing to the recipients field and showed no message.
+- **System and surface:** web app · form with a pick-from-list dialog
+- **Before:** The person could open the picker and search. Clicking a row added nothing to the form field and showed no message.
 - **Cause:** The browser script was a server-side function serialized to text. It called a helper missing in the browser, so the click handler threw. The feature's tests ran the function on the server only.
-- **Fix:** A self-contained browser script with one click listener for all rows. Each pick shows an added confirmation and refreshes the recipient counter.
+- **Fix:** A self-contained browser script with one click listener for all rows. Each pick shows an added confirmation and refreshes the count of selected entries.
 - **Evidence:** regression test added with the fix. A DOM-level test runs the shipped script and clicks a row.
-- **Severity if unfixed:** medium · the picker was unusable; recipients could still be typed by hand.
-- **Check to reuse:** Given the script as delivered to the browser, when a result row is clicked, then the recipient field gains the entry and a confirmation shows.
+- **Severity if unfixed:** medium · the picker was unusable; entries could still be typed by hand.
+- **Check to reuse:** Given the script as delivered to the browser, when a result row is clicked, then the field gains the entry and a confirmation shows.
 - **See:** [forms](../../patterns/forms.md), [feedback](../../references/feedback.md)
 
 ### 13. Actions enabled with nothing to act on, and silent no-ops
@@ -183,5 +183,5 @@ In each case the interface stated something the system did not know or that was 
 - Cases 1, 6, 7: the confirmation named the end result (sent, reserved, handed over) at the moment of an intermediate one (accepted, pending approval, stored locally). Case 9: the banner showed a replayed request's old status as the current one.
 - Cases 2, 11: unknown had no state of its own, so it was left to the reader or shown as a definite value.
 - Cases 3, 10: a notice depended on elapsed time, and the clock behind it did not behave as the text assumed.
-- Cases 1, 6, 13: the first fix was partial and needed a second pass. Case 11: the first response to an outage made every affected item read as unavailable. Case 5: the defect returned on a neighbouring surface. Case 3: the first version of the notice never fired.
+- Cases 1, 6, 13: the first fix was partial and needed a second pass. Case 11: an earlier workaround made affected items read as unavailable. Case 5: the defect returned on a neighbouring surface. Case 3: the first version of the notice never fired.
 - Cases 3, 12: tests existed and passed while the behaviour was broken, because they did not exercise the path the person takes.

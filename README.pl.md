@@ -204,7 +204,7 @@ Skill kieruje też do [127 przypadków z praktyki](skills/neuroscience-design/ex
 ## Zweryfikuj zmianę
 
 - Użyj [szablonu przeglądu](skills/neuroscience-design/assets/audit-template.md), żeby zapisać obserwacje i testy akceptacyjne.
-- Uruchom [opcjonalne testy Playwright i axe](scripts/README.md) na danych syntetycznych. Obejmują jedno- i wieloetapowe przepływy lokalne, zapisują statyczny report.html i wyjaśniają ważony wynik oraz pokrycie.
+- Uruchom [opcjonalne testy Playwright i axe](scripts/README.md) na danych syntetycznych. Obejmują jedno- i wieloetapowe przepływy lokalne z opcjonalnymi testami ponowienia, ponownego wysłania, nieudanego ładowania, klawisza Enter i regionu live statusu, zapisują statyczny report.html i wyjaśniają ważony wynik oraz pokrycie.
 - Zanim uznasz poprawkę za gotową, przejdź listę kontrolną z [Jak zawodzą pierwsze poprawki](skills/neuroscience-design/references/fix-pitfalls.md).
 - Przeczytaj [przykład z punktacją](skills/neuroscience-design/examples/scored-save-flow.md), żeby zobaczyć pokrycie, nieprzetestowane kontrole i krytyczne ustalenia podane obok wyniku.
 - Porównaj zachowanie agenta na [99 scenariuszach ocenianych przez człowieka](evals/README.md). Opcjonalna wstępna ocena przez LLM (`npm run judge`, wymaga `ANTHROPIC_API_KEY`) wysyła treść scenariuszy, kryteria i tekst odpowiedzi do API Anthropic. Źródłem prawdy pozostaje ocena człowieka. GitHub Actions uruchamia automatyczne testy fixture i logiki przy każdym pushu i pull requeście.

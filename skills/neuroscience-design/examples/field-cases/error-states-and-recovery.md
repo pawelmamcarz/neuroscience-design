@@ -108,14 +108,14 @@ In each case something failed and the interface said something else: success, no
 
 ### 10. Rate limit locked out a shared network, blamed the device
 
-- **System and surface:** public submission form · many people, one address
-- **Before:** A few people on shared Wi-Fi could exhaust a small per-address limit for all. The refusal blamed the person's device.
+- **System and surface:** public form · request limit per network address
+- **Before:** Several people behind one network address could exhaust a small shared limit for everyone. The refusal blamed the person's device.
 - **Cause:** The limit was keyed on address only, with one refusal message.
 - **Fix:** A per-browser limit beside a looser per-address limit.
-- **Second attempt:** The address limit was still below the number of people sharing the network. A second change made reservation atomic and with it began counting attempts whose upstream call failed, and tested that. A third raised the limit, named the limit hit, and returned the slot on upstream silence.
+- **Second attempt:** The address limit was still too low for a shared network. A second change made reservation atomic and with it began counting attempts whose upstream call failed, and tested that. A third raised the limit, named the limit hit, and returned the slot on upstream silence.
 - **Evidence:** regression test added with the fix. The last change's test asserts the slot returns.
 - **Severity if unfixed:** high · a shared network could be blocked with a wrong reason.
-- **Check to reuse:** Given many browsers behind one address, when the shared limit is hit, then the message names the network; when the upstream fails, then no attempt counts.
+- **Check to reuse:** Given several browsers behind one address, when the shared limit is hit, then the message names the network; when the upstream fails, then no attempt counts.
 - **See:** [forms](../../patterns/forms.md), [instrumentation](../../references/instrumentation.md)
 
 ### 11. One record with a missing amount collapsed the whole list
@@ -175,12 +175,12 @@ In each case something failed and the interface said something else: success, no
 - **Check to reuse:** Given a date picker that loads slots, when the date changes twice and the first answer arrives last, then the second date's list shows; when the server answers with an error status, then an error with a retry shows, not an empty day.
 - **See:** [forms](../../patterns/forms.md), [empty and error states](../../patterns/empty-and-error-states.md)
 
-### 16. Status page showed zero when the server was unreachable
+### 16. Overview showed zero when the server was unreachable
 
-- **System and surface:** public status page · auto-polling counters with an empty state
+- **System and surface:** dashboard · auto-refreshing counters with an empty state
 - **Before:** The counter was zero in the markup. If the first poll failed, the page rendered the empty state. The poll had no timeout.
 - **Cause:** The failure path of the first request rendered a zero-total payload. Not loaded, failed and empty were one state.
-- **Fix:** A start panel shows until the first successful answer: connecting, then no connection and retrying. Counters start blank with a waiting label. The poll has a timeout.
+- **Fix:** Until the first successful answer the page says it is connecting, then that there is no connection and it is retrying. Counters stay blank until then. The poll has a timeout.
 - **Evidence:** regression test added with the fix. A static page test asserts no zero before the server answers; no failed poll runs in a browser.
 - **Severity if unfixed:** medium · a viewer could read an outage as no activity.
 - **Check to reuse:** Given the server is unreachable from page load, when the first poll fails, then no counter shows a number and the page says it is retrying.

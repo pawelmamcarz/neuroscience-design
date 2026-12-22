@@ -149,13 +149,13 @@ These defects share one gap: the interface treated "no answer" as "nothing happe
 
 ### 13. Retry after a slow response stored a second entry and used up the quota
 
-- **System and surface:** public form · mobile form whose result depends on a slow third-party service
-- **Before:** No client timeout, so a stalled request kept the button busy. A resend after a lost response was stored as a second entry and counted against a per-browser limit. Errors did not say whether the typed text survived.
-- **Cause:** No idempotency key, no client abort, no upstream timeout.
-- **Fix:** One client-generated id per entry, reused on retry. A client timeout aborts and says the text is kept. The server stores a hashed unique key: a repeat returns the stored result with no new row, upstream call or slot; an in-flight repeat gets an in-progress conflict; an abandoned reservation is taken over.
+- **System and surface:** mobile web form · submit that waits on a slow third-party service
+- **Before:** No client timeout, so a stalled request kept the button busy. A resend after a lost response was stored as a second entry and counted against a submission limit. Errors did not say whether the typed values survived.
+- **Cause:** No idempotency key, no client abort, no timeout on the third-party call.
+- **Fix:** One client-generated id per entry, reused on retry. A client timeout aborts and says the typed values are kept. The server stores a hashed unique key: a repeat returns the stored result with no new row, third-party call or counted attempt; an in-flight repeat gets an in-progress conflict; an abandoned attempt is taken over.
 - **Evidence:** regression test added with the fix. Covers replay, double send in flight, takeover and timeout.
 - **Severity if unfixed:** high · retries could exhaust the limit and block further entries.
-- **Check to reuse:** Given one entry id sent twice while the first is processing, when both complete, then one entry, one upstream call and one slot exist.
+- **Check to reuse:** Given one entry id sent twice while the first is processing, when both complete, then one entry, one third-party call and one counted attempt exist.
 - **See:** [mobile](../../patterns/mobile.md), [AI interfaces](../../patterns/ai-interfaces.md)
 
 ### 14. Fallback gateway could deliver the same message twice
