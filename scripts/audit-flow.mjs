@@ -55,16 +55,21 @@ function measureTarget(el, selector) {
 
 // Runs in the page. Finds the live region that holds an element: the element or its nearest ancestor
 // with aria-live polite or assertive, role status, alert or log, or an output element. aria-live off ends the search.
-// wanted: accept only that node and continue past any nearer live region.
-function liveRoot(el, wanted) {
-  for (let node = el; node; node = node.parentElement) {
+// Without root it returns that region. With root, the region found earlier, it says whether root still holds the
+// element and is still a live region for it, continuing past any nearer one. Both come from one read of the page,
+// so they describe the same moment. Undefined when no element matches.
+function liveRegion({selector, root}) {
+  const status = document.querySelector(selector)
+  let found = null
+  for (let node = status; node && !found; node = node.parentElement) {
     const live = node.getAttribute('aria-live')
-    if (live === 'off') return null
+    if (live === 'off') break
     const role = (node.getAttribute('role') ?? '').trim().split(/\s+/)[0]
     if ((live === 'polite' || live === 'assertive' || ['status', 'alert', 'log'].includes(role) || node.tagName === 'OUTPUT')
-        && (!wanted || node === wanted)) return node
+        && (!root || node === root)) found = node
   }
-  return null
+  if (!root) return found
+  return status ? {holds:root.isConnected && root.contains(status), live:found === root} : undefined
 }
 
 export async function audit(browser, config, scenario, output) {
@@ -454,7 +459,7 @@ export async function audit(browser, config, scenario, output) {
       const status = page.locator(config.status)
       const matches = await status.count()
       // A status element that is absent now cannot be a region that exists before its text.
-      if (matches === 1) root = await status.evaluateHandle(liveRoot).catch(() => null)
+      if (matches === 1) root = await page.evaluateHandle(liveRegion, {selector:config.status}).catch(() => null)
       if (matches > 1) fail('Status selector must match exactly one element, matched ' + matches + ': ' + config.status)
       else {
         // checkVisibility is false for display none and visibility hidden, true for an empty rendered node.
@@ -466,21 +471,14 @@ export async function audit(browser, config, scenario, output) {
         else if (!region.shown) skip = 'Live region hidden before the commit, not comparable'
       }
     }
-    // Undefined when no status element is left. Null when the document was replaced and the handle is stale.
-    const holdsStatus = () => root.evaluate((node, selector) => {
-      const status = document.querySelector(selector)
-      return status ? node.isConnected && node.contains(status) : undefined
-    }, config.status).catch(() => null)
-    // The same search as before the commit, run again from the status. It must reach the same node.
-    const isLive = () => page.locator(config.status).first().evaluateHandle(liveRoot, root)
-      .then(found => found.asElement() !== null).catch(() => null)
-    // Liveness is read only while the node holds the status. Otherwise the first reason already says it.
     const compare = async () => {
-      const persisted = await holdsStatus()
+      // Null when the document was replaced and the handle is stale.
+      const now = await page.evaluate(liveRegion, {selector:config.status, root}).catch(() => null)
       // A status that is gone was not moved out of the region. An earlier reading stays.
-      if (persisted === undefined) return
-      region.persisted = persisted
-      region.stillLive = persisted === true ? await isLive() : null
+      if (now === undefined) return
+      region.persisted = now && now.holds
+      // Judged only while the region holds the status. Otherwise the first reason already says it.
+      region.stillLive = now?.holds ? now.live : null
     }
     const first = {lost:'lost', reject:'reject', retry:'reject', resend:'lost'}[scenario]
     let expected = config.expected?.[first ?? scenario] ?? config.expected?.normal
