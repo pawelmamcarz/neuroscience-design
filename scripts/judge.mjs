@@ -78,6 +78,8 @@ export const BASE_DELAY_MS = 2000
 export const MAX_DELAY_MS = 60000
 const DELIMITER_NOTE = 'Response contains grader delimiter tags. Confidence set to low. Grade by hand.'
 const squash = s => s.replace(/\s+/g, ' ').trim()
+// Judges often drop Markdown bold and code marks when they copy a quote. The words must still match exactly.
+const plainQuote = s => squash(s.replace(/\*\*|`/g, ''))
 
 // Strict parse and validation. Throws on any shape problem so the caller can retry.
 // Downgrades confidence when the evidence is not a real quote from the response.
@@ -87,7 +89,7 @@ export function parseVerdicts(text, scenario, response) {
   const list = data && !Array.isArray(data) && data.verdicts
   const n = scenario.criteria.length
   if (!Array.isArray(list) || list.length !== n) throw Error('Expected ' + n + ' verdicts')
-  const haystack = squash(response)
+  const haystack = plainQuote(response)
   const out = Array(n).fill(null)
   for (const v of list) {
     if (!v || typeof v !== 'object') throw Error('Verdict is not an object')
@@ -96,7 +98,7 @@ export function parseVerdicts(text, scenario, response) {
     if (typeof v.pass !== 'boolean') throw Error('pass must be boolean')
     if (!CONFIDENCE.includes(v.confidence)) throw Error('confidence must be low, medium or high')
     if (typeof v.evidence !== 'string' || typeof v.reason !== 'string') throw Error('evidence and reason must be strings')
-    const quote = squash(v.evidence)
+    const quote = plainQuote(v.evidence)
     const quote_verified = quote ? haystack.includes(quote) : null
     let confidence = v.confidence
     if (quote_verified === false) confidence = 'low' // not a verbatim quote
