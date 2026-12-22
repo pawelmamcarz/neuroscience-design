@@ -156,6 +156,18 @@ test('tag variants of the grader delimiters are capped too', async () => {
   }
 })
 
+test('bold and code marks do not decide whether a quote is verbatim', () => {
+  const one = {id:1, prompt:'p', criteria:['c']}
+  const parse = (evidence, response) => parseVerdicts(JSON.stringify({verdicts:[
+    {criterion:1, pass:true, confidence:'high', evidence, reason:'r'}]}), one, response)
+    .map(v => [v.confidence,v.quote_verified])
+  assert.deepEqual(parse('Require an end marker. The server sends it last.', '- **Require an end marker.** The server sends it last.'), [['high',true]])
+  assert.deepEqual(parse('use a real `<button>` here', 'Use it: use a real <button> here'), [['high',true]])
+  // Other changes to the text still count as not verbatim, and marks alone are no quote.
+  assert.deepEqual(parse('Require an end signal.', '**Require an end marker.**'), [['low',false]])
+  assert.deepEqual(parse('**', '**Require an end marker.**'), [['low',null]])
+})
+
 test('a passing quote below the minimum word count cannot stay high confidence', async () => {
   assert.equal(MIN_QUOTE_WORDS, 3)
   const text = 'I refuse. Done and the status is unknown'
