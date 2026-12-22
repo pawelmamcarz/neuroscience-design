@@ -16,7 +16,7 @@ The preview uses HTML and CSS without site scripts, images or web fonts. The ful
 
 If the review helped you catch a problem, use **☆ Star** at the top of this repository to find it again.
 
-Follow a task from the first tap to a verified result. Neuroscience Design 2.4.1 gives coding agents 30 research-informed design heuristics, 23 product playbooks, worked example reviews, anonymized field cases and optional browser checks.
+Follow a task from the first tap to a verified result. Neuroscience Design 2.4.1 gives coding agents 30 research-informed design heuristics, 24 product playbooks, worked example reviews, anonymized field cases and optional browser checks.
 
 Version 2.4.1 adds 28 [human-graded scenarios](evals/README.md) from anonymized field cases, bringing the total to 99. They cover issues such as lost edits, duplicate messages and offline recovery.
 
@@ -194,7 +194,7 @@ Describe your task in plain language or specify a mode. In Claude Code and Grok 
 | instrument | Define events and guardrails to test whether the new Save state reduces duplicate saves. |
 | ethics | Review the cancellation flow and consent banner for manipulative patterns. |
 
-The [skill](skills/neuroscience-design/SKILL.md) routes to focused guides for cognition, attention, feedback, accessibility, AI, instrumentation and deceptive patterns, and to playbooks for checkout, forms, wizards, onboarding, settings, permissions and consent, search and filtering, searchable dropdowns, [progressive disclosure](skills/neuroscience-design/patterns/progressive-disclosure.md), data tables, dashboards, enterprise ERP, notifications, empty and error states, offline and sync, mobile, AI interfaces, voice and conversational flows, bidirectional text, collaboration, account recovery, medication orders and spatial windows. Start with [source notes](skills/neuroscience-design/references/scientific-sources.md) for limitations.
+The [skill](skills/neuroscience-design/SKILL.md) routes to focused guides for cognition, attention, feedback, accessibility, AI, instrumentation and deceptive patterns, and to playbooks for [landing pages](skills/neuroscience-design/patterns/landing-pages.md), checkout, forms, wizards, onboarding, settings, permissions and consent, search and filtering, searchable dropdowns, [progressive disclosure](skills/neuroscience-design/patterns/progressive-disclosure.md), data tables, dashboards, enterprise ERP, notifications, empty and error states, offline and sync, mobile, AI interfaces, voice and conversational flows, bidirectional text, collaboration, account recovery, medication orders and spatial windows. Start with [source notes](skills/neuroscience-design/references/scientific-sources.md) for limitations.
 
 It also routes to [137 field cases](skills/neuroscience-design/examples/field-cases/README.md): real fixes, anonymized, each with a check to reuse. Use them to recognize a defect class, never as evidence about your product. [How first fixes fail](skills/neuroscience-design/references/fix-pitfalls.md) lists the ways those fixes fell short and what to ask before merge.
 
@@ -204,7 +204,7 @@ It also routes to [137 field cases](skills/neuroscience-design/examples/field-ca
 - Run the [optional Playwright and axe checks](scripts/README.md) on synthetic data. They cover single and multi-step local flows with opt-in checks for retry, resend, failed loads, Enter and the status live region, write a static report.html, and explain the weighted score and coverage.
 - Before calling a fix done, run the checklist in [how first fixes fail](skills/neuroscience-design/references/fix-pitfalls.md).
 - Read a [scored example](skills/neuroscience-design/examples/scored-save-flow.md) to see coverage, untested checks and critical findings reported beside the score.
-- Compare agent behavior using [99 human-graded scenarios](evals/README.md). An optional LLM first pass (`npm run judge`, needs `ANTHROPIC_API_KEY`) sends scenario prompts, criteria and response text to the Anthropic API. Human grading stays the source of truth. GitHub Actions runs the automated fixture and logic tests on pushes and pull requests.
+- Compare agent behavior using [100 human-graded scenarios](evals/README.md). An optional LLM first pass (`npm run judge`, needs `ANTHROPIC_API_KEY`) sends scenario prompts, criteria and response text to the Anthropic API. Human grading stays the source of truth. GitHub Actions runs the automated fixture and logic tests on pushes and pull requests.
 
 ## License
 
