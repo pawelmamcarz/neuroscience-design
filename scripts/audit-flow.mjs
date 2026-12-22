@@ -12,7 +12,7 @@ export const cases = ['normal', 'slow', 'reject', 'lost', 'double', 'keyboard',
 
 // Response delay for the slow and double scenarios, in ms.
 export const delay = 900
-// Wait after the Enter key before the result is read, in ms.
+// Wait after the Enter key, and between the two reads of a load failure text, in ms.
 export const settle = 300
 // HTTP status served for the load fault named status.
 export const faultStatus = 503
@@ -55,13 +55,14 @@ function measureTarget(el, selector) {
 
 // Runs in the page. Finds the live region that holds an element: the element or its nearest ancestor
 // with aria-live polite or assertive, role status, alert or log, or an output element. aria-live off ends the search.
-function liveRoot(el) {
+// wanted: accept only that node and continue past any nearer live region.
+function liveRoot(el, wanted) {
   for (let node = el; node; node = node.parentElement) {
     const live = node.getAttribute('aria-live')
     if (live === 'off') return null
-    if (live === 'polite' || live === 'assertive') return node
     const role = (node.getAttribute('role') ?? '').trim().split(/\s+/)[0]
-    if (['status', 'alert', 'log'].includes(role) || node.tagName === 'OUTPUT') return node
+    if ((live === 'polite' || live === 'assertive' || ['status', 'alert', 'log'].includes(role) || node.tagName === 'OUTPUT')
+        && (!wanted || node === wanted)) return node
   }
   return null
 }
@@ -202,9 +203,12 @@ export async function audit(browser, config, scenario, output) {
             if (plain(body) && Object.hasOwn(body, name)) value = body[name]
           } catch { opaque = unreadable = true }
           const key = value === undefined || value === null ? ''
-            : typeof value === 'object' ? JSON.stringify(value) : String(value)
+            : typeof value === 'object' ? JSON.stringify(value)
+            // The text a browser sends for an unset variable or a plain object. Every order would share it.
+            : ['undefined', 'null', '[object Object]'].includes(value) ? '' : String(value)
           keys.push(key)
-          bodies.push(request.postData())
+          // A multipart boundary differs per request, so those bodies cannot be compared.
+          bodies.push(request.headers()['content-type']?.startsWith('multipart/') ? null : request.postData())
           if (attempts === 2 && !unreadable && bodies[0] !== null && bodies[1] !== null) sameBody = bodies[0] === bodies[1]
           // Null when the body could not be read: the key was not seen missing.
           sent.push(opaque ? null : key !== '')
@@ -282,9 +286,7 @@ export async function audit(browser, config, scenario, output) {
     // The last configured fill for a selector is the value the page should keep.
     const filled = [...new Map(steps.flatMap(s => Object.entries(s.fill ?? {})))]
     const valued = pairs => pairs.every(([s,v]) => document.querySelector(s)?.value === v)
-    const kept = () => holds(valued, filled)
-    // One read without waiting.
-    const keptNow = () => page.evaluate(valued, filled).catch(() => false)
+    const kept = (pairs = filled) => holds(valued, pairs)
     const focused = locator => locator.evaluate(el => document.activeElement === el)
     const tabTo = async (locator, selector) => {
       for (let i=0; i<30 && !await focused(locator); i++) {
@@ -319,7 +321,8 @@ export async function audit(browser, config, scenario, output) {
       } else await locator.click()
       return true
     }
-    await capture('initial')
+    // The load scenario judges load.status only. A failed load may replace the page and the top-level status with it.
+    await capture('initial', config.status, scenario === 'load')
     if (scenario === 'nocolor') emulated = await page.evaluate(() => matchMedia('(forced-colors: active)').matches)
     const stepStatus = step => step.status ?? config.status
     // Enter stops in the first step that fills the declared field, before that step's action.
@@ -378,7 +381,10 @@ export async function audit(browser, config, scenario, output) {
           fault = kind
           await page.reload()
         }
-        const reached = await reaches(where, load.failed)
+        const shown = await reaches(where, load.failed)
+        // Read again after a pause. A cleanup that replaces the failure text is caught here.
+        if (shown) await page.waitForTimeout(settle)
+        const stayed = shown && await reaches(where, load.failed)
         await capture('failed-' + kind, where)
         const state = states.at(-1)
         // No request under this fault means the fault was never met. That is untested, not a failure.
@@ -386,8 +392,9 @@ export async function audit(browser, config, scenario, output) {
           unrequested = 'Page did not request the load endpoint' + (index ? ' after reload under ' + faultLabel[kind] : '')
           break
         }
-        if (!reached) fail((load.empty !== undefined && state.text?.trim() === load.empty
-          ? 'Failed load shown as the empty state on ' : 'Load failure text not shown on ') + faultLabel[kind])
+        if (!stayed) fail((load.empty !== undefined && state.text?.trim() === load.empty
+          ? 'Failed load shown as the empty state on '
+          : shown ? 'Load failure text replaced on ' : 'Load failure text not shown on ') + faultLabel[kind])
         else if (!state.visible) fail('Load failure text not visible on ' + faultLabel[kind])
       }
       if (!failure && !unrequested && load.retry) {
@@ -426,6 +433,16 @@ export async function audit(browser, config, scenario, output) {
       else {
         // committing stays false, so a POST to the endpoint is blocked and named until the run ends.
         phase = 'Enter in ' + enter.field
+        // The browser submits nothing from an input while its form is invalid or its first submit button is disabled.
+        // Without a write that says nothing about Enter in a complete form. Read without firing invalid events.
+        const held = await field.evaluate(el => {
+          if (!el.form || el.tagName !== 'INPUT') return false
+          const button = [...document.querySelectorAll('button, input')]
+            .find(node => node.form === el.form && ['submit', 'image'].includes(node.type))
+          return Boolean(button?.matches(':disabled')
+            || (!el.form.noValidate && !button?.formNoValidate && el.form.matches(':invalid')))
+        })
+        if (held) skip = 'Form invalid or its submit button disabled at Enter: ' + enter.field
         await field.press('Enter')
         await page.waitForTimeout(settle)
         // Recorded, not judged: Enter may advance the flow and unmount this status. A write is caught by the route.
@@ -449,19 +466,21 @@ export async function audit(browser, config, scenario, output) {
         else if (!region.shown) skip = 'Live region hidden before the commit, not comparable'
       }
     }
-    const holdsStatus = () => root.evaluate((node, selector) =>
-      node.isConnected && node.contains(document.querySelector(selector)), config.status).catch(() => null)
-    // The same search as before the commit, run again from the status and continued past any nearer live
-    // region, in one read of the page. It must reach the same node. liveRoot itself is sent, not restated.
-    const reachesRoot = new Function('node', 'selector', liveRoot + `
-      let found = liveRoot(document.querySelector(selector))
-      while (found && found !== node) found = liveRoot(found.parentElement)
-      return found === node`)
-    const isLive = () => root.evaluate(reachesRoot, config.status).catch(() => null)
+    // Undefined when no status element is left. Null when the document was replaced and the handle is stale.
+    const holdsStatus = () => root.evaluate((node, selector) => {
+      const status = document.querySelector(selector)
+      return status ? node.isConnected && node.contains(status) : undefined
+    }, config.status).catch(() => null)
+    // The same search as before the commit, run again from the status. It must reach the same node.
+    const isLive = () => page.locator(config.status).first().evaluateHandle(liveRoot, root)
+      .then(found => found.asElement() !== null).catch(() => null)
     // Liveness is read only while the node holds the status. Otherwise the first reason already says it.
     const compare = async () => {
-      region.persisted = await holdsStatus()
-      region.stillLive = region.persisted === true ? await isLive() : null
+      const persisted = await holdsStatus()
+      // A status that is gone was not moved out of the region. An earlier reading stays.
+      if (persisted === undefined) return
+      region.persisted = persisted
+      region.stillLive = persisted === true ? await isLive() : null
     }
     const first = {lost:'lost', reject:'reject', retry:'reject', resend:'lost'}[scenario]
     let expected = config.expected?.[first ?? scenario] ?? config.expected?.normal
@@ -472,20 +491,27 @@ export async function audit(browser, config, scenario, output) {
     if (!failure && twice) {
       const rejected = scenario === 'retry'
       const again = (rejected ? retry : resend).action ?? config.action
+      // Only values still in the page can be seen to survive. A wizard may have unmounted the fields of earlier steps.
+      const held = (rejected ? retry : resend).values === false ? []
+        : await page.evaluate(pairs => pairs.filter(([s,v]) => document.querySelector(s)?.value === v), filled)
+      const judged = held.length > 0
       committing = true
       if (await activate(config.action, false)) {
         const shown = await reaches(config.status, expected)
         await capture(rejected ? 'rejected' : 'lost')
-        if (!shown) fail(rejected ? 'Rejection text not shown' : 'Lost response text not shown')
-        const judged = filled.length > 0 && (rejected ? retry : resend).values !== false
+        const message = rejected ? 'Rejection text' : 'Lost response text'
+        if (!shown) fail(message + ' not shown')
+        else if (!states.at(-1).visible) fail(message + ' not visible')
         const wiped = rejected ? 'Rejected submit did not keep entered values' : 'Lost response did not keep entered values'
         if (!failure && judged) {
-          valuesKept = await kept()
+          valuesKept = await kept(held)
           if (!valuesKept) fail(wiped)
         }
         const ready = !failure && await usable(again)
         // Second read, right before the second activation. A wipe that lands after the message is caught here.
-        if (ready && judged && !(valuesKept = await keptNow())) fail(wiped)
+        if (ready && judged && !(valuesKept = await page.evaluate(valued, held).catch(() => false))) fail(wiped)
+        // A POST that came before the second activation is not its result.
+        if (attempts > 1) fail('Second POST sent before the ' + (rejected ? 'retry' : 'resend') + ' action')
         if (!failure) {
           canUse = ready && await activate(again, false).catch(() => false)
           if (!canUse) fail((rejected ? 'Retry action not usable after rejection: '

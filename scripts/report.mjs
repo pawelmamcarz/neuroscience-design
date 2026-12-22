@@ -28,6 +28,7 @@ function detail(r, files) {
   const keyed = sent.length && sent.every(value => typeof value === 'boolean')
     ? ['declared key sent on ' + sent.filter(Boolean).length + ' of ' + sent.length + ' observed POSTs'] : []
   parts.push(list([...facts.map(([label, value]) => escape(label) + ': ' + tri(value)), ...keyed]))
+  if (r.kept === null) parts.push('<p>entered values after failure: not judged</p>')
   if (r.live) parts.push('<p>Markup fact. Not screen reader output.</p>')
   if (r.loads !== undefined) parts.push('<p>Load requests: ' + count(r.loads) + '</p>')
   if (r.entered && r.entered.status !== null) parts.push('<p>Enter pressed in ' + escape(r.entered.field) + '. Status after it: '
