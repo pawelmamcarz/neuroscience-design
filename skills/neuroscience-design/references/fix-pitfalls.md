@@ -16,6 +16,8 @@ The fix lands on the form, panel, path or entry point where the defect was repor
 - [Destructive actions](../examples/field-cases/destructive-actions-and-notifications.md) 2: an older panel, still reachable, kept the old behavior.
 - [Validation](../examples/field-cases/validation-and-input.md) 10: the sibling form followed later.
 - [Lost response](../examples/field-cases/lost-response-and-double-submit.md) 4: a related save action lacked the busy marker until the next change.
+- [Error states](../examples/field-cases/error-states-and-recovery.md) 17: the language default reached the pages; hard-coded errors and some list dates kept the old behavior.
+- [Sessions and links](../examples/field-cases/sessions-login-and-links.md) 11: the cart link carried the chosen option; the product page still kept it out of its address and shown code.
 
 **Ask before merge.** Where else does this code path, template or pattern exist? Is the fix shared by default, or does each new surface have to opt in?
 
@@ -26,6 +28,7 @@ The defect has a part on the client and a part on the server. The first fix clos
 - [AI, search and offline](../examples/field-cases/ai-search-and-offline.md) 5: the client fix alone did not cure a cut-off stream; a server change did. Inferred in the case.
 - [Time and stale state](../examples/field-cases/time-and-stale-state.md) 1: the server refused the second write, the screen kept the stale list.
 - [Time and stale state](../examples/field-cases/time-and-stale-state.md) 7: the form's rule changed; another screen and the server caught up in later changes.
+- [Accessibility](../examples/field-cases/accessibility-mobile-and-navigation.md) 17: script corrected the declared page language after load; the page as served still named the wrong one.
 
 **Ask before merge.** Does every layer that computes or enforces this rule agree after the change? When the server refuses, what does the screen show next?
 
@@ -40,8 +43,9 @@ The main path is fixed. A neighbouring state, account type or input still takes 
 - [Validation](../examples/field-cases/validation-and-input.md) 2, 5, 7, 9: typing still changed the selection; blank input and a truthiness test; the widget-failed-to-load branch returned silently; a partial value labelled like a full one.
 - [Truthful feedback](../examples/field-cases/truthful-feedback.md) 13: some controls still enabled in the empty state.
 - [Data loss](../examples/field-cases/data-loss-and-live-refresh.md) 1: the newest load still overwrote the field.
+- [Accessibility](../examples/field-cases/accessibility-mobile-and-navigation.md) 14, 18: a search submitted without script, inferred in the case; text typed by people, longer than the fixed labels.
 
-**Ask before merge.** List the states of the record, the account and the input: pending, expired, empty, partial, oversized, reloaded. Which of them did the fix run against?
+**Ask before merge.** List the states of the record, the account and the input: pending, expired, empty, partial, oversized, reloaded, submitted without script. Which of them did the fix run against?
 
 ## Guard that creates a new failure
 
@@ -118,6 +122,7 @@ The first fix filters the bad result. The source that produces it stays, or the 
 - [Data loss](../examples/field-cases/data-loss-and-live-refresh.md) 1, 2: dropping stale or cancelled responses was not enough; dirty tracking and one save at a time replaced it.
 - [Error states](../examples/field-cases/error-states-and-recovery.md) 14: the state came from a cached list, so a stale entry still fired the failing calls.
 - [Error states](../examples/field-cases/error-states-and-recovery.md) 11: the first fix exposed a second crash behind it.
+- [Accessibility](../examples/field-cases/accessibility-mobile-and-navigation.md) 16: once the frames were allowed to load, their fixed heights were too short for the content.
 
 **Ask before merge.** Where does the wrong value come from? After the fix, run the path to the end: what is the next thing that fails?
 

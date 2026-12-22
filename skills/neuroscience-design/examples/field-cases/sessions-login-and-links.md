@@ -2,7 +2,7 @@
 
 > Real fixes, anonymized. Each case is taken from a real change in a working codebase; where a defect was caught before release, the Evidence line says so. Systems, labels, data and wording are generalized so the source cannot be recognized. No number here is a measurement. Use the cases to recognize a defect and to choose a check, not as evidence that a fix works elsewhere.
 
-In most cases the person held, or had just earned, a valid way in, and the interface took it away or hid it: a link spent before they used it, a session cleared by an unrelated response, a successful login that looked failed, a destination dropped on the way. Case 10 is the same loss for an address that carried state. Read this when reviewing login, one-time codes and links, session expiry and renewal, and where the person lands after signing in.
+In most cases the person held, or had just earned, a valid way in, and the interface took it away or hid it: a link spent before they used it, a session cleared by an unrelated response, a successful login that looked failed, a destination dropped on the way. Cases 10 and 11 are the same loss for a link or an address that should have carried state. Read this when reviewing login, one-time codes and links, session expiry and renewal, and where the person lands after signing in.
 
 ## Cases
 
@@ -121,11 +121,24 @@ In most cases the person held, or had just earned, a valid way in, and the inter
 - **Check to reuse:** Given a page opened with a query and a fragment, when the language is switched, then the new address keeps both.
 - **See:** [search and filtering](../../patterns/search-and-filtering.md), [feedback](../../references/feedback.md)
 
+### 11. Chosen product option was missing from the cart link, the address and the shown code
+
+- **System and surface:** online shop · product page with an option picker, and cart lines
+- **Before:** The cart held the right option, but its line link opened the product with the default option selected. On the product page, choosing an option marked its button, while the product code shown and copied stayed that of the base product. The address did not change, so a reload or a shared link lost the choice.
+- **Cause:** The choice lived in component state and the cart entry. The link was built from the product alone, and the code was rendered outside the picker.
+- **Fix:** The cart link carries the option; the product page could already read it from the address.
+- **Second attempt:** That left the product page itself unchanged. A later change writes the choice to the address without adding a history entry, shows and copies the option's own code, and states the selection in a status line.
+- **Evidence:** regression test added with the fix. A browser test checks the option in the cart link; the later change adds one for the address, the copied code, and the selection and shown code after a reload.
+- **Severity if unfixed:** medium · a person could share or quote the wrong option, or add it from the reopened page.
+- **Check to reuse:** Given a non-default option is chosen, when the page is reloaded or reopened from the cart, then the same option is selected and the code shown is its own.
+- **See:** [checkout](../../patterns/checkout.md), [cognition](../../references/cognition.md), [feedback](../../references/feedback.md)
+
 ## What repeats
 
 - Cases 1, 2: a one-time link was spent by loading its address. Both fixes moved the spend to an explicit submit, and both needed a second change for a path the first left open.
 - Cases 4, 5: the client cleared a valid session on an unauthorized answer it should not have trusted. Case 4 needed two changes, one per request wrapper, for two different unauthorized-answer defects.
 - Cases 7, 8: the server had accepted the credential, and the screen still showed a pre-login step; in case 8 the spent code was still filled in.
 - Cases 6, 9, 10: the place the person was heading for was dropped at an intermediate step: a password change, a terms screen, a language switch.
+- Cases 10, 11: a link or an address left out what the person had set. Each first fix covered one part: the matching page without its query and fragment (10), the cart link without the product page (11).
 - Cases 2, 7: one generic message covered several distinct states (expired, used, replaced), so the screen could not offer the action that fits. Case 9: several refusals ended on one framework error page.
 - Cases 4, 5: the race was never reproduced in a browser. Case 4's tests only pin that the handling exists; case 5's before behavior was derived from the code.

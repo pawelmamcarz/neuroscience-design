@@ -2,7 +2,7 @@
 
 > Real fixes, anonymized. Each case is taken from a real change in a working codebase; where a defect was caught before release, the Evidence line says so. Systems, labels, data and wording are generalized so the source cannot be recognized. No number here is a measurement. Use the cases to recognize a defect and to choose a check, not as evidence that a fix works elsewhere.
 
-These defects share one gap: the screen showed a moment that had already passed, or a day computed by a different clock than the one the server used, so the person acted on one thing and the system on another. Read this when a rule depends on "today", when a page can stay open while the record changes, or when cached output can outlive the data. Cases are ordered by potential severity.
+These defects share one gap: the screen showed a moment that had already passed, or a day counted from the wrong clock or the wrong moment, so the person acted on one thing and the system on another. Read this when a rule depends on "today", when a page can stay open while the record changes, or when cached output can outlive the data. Cases are ordered by potential severity.
 
 ## Cases
 
@@ -142,9 +142,21 @@ These defects share one gap: the screen showed a moment that had already passed,
 - **Check to reuse:** Given a browser that loaded the previous release, when it opens a page after the new release, then it fetches the new stylesheet and script.
 - **See:** [feedback](../../references/feedback.md)
 
+### 13. "Tomorrow" counted from the day of upload
+
+- **System and surface:** web panel · due dates proposed from relative date words in an entry that may be uploaded later
+- **Before:** Inferred: an entry saying "tomorrow", uploaded two days after it was made, got a due date counted from the day it was processed.
+- **Cause:** Inferred: relative date words were resolved against the server's processing day.
+- **Fix:** The entry carries the time it was made. Relative dates are resolved from that day in local time; the day the server stored the entry is only a fallback.
+- **Evidence:** regression test added with the fix. It processes an entry with an earlier capture time and asserts the due dates follow that day. The delayed upload itself is not exercised. The defect was caught before release.
+- **Severity if unfixed:** medium · a wrong date could be confirmed unnoticed and the task done late; it can be corrected at confirmation.
+- **Check to reuse:** Given an entry saying "tomorrow" made offline on day one, when it is uploaded and processed on day three, then the proposed due date is day two.
+- **See:** [offline and sync](../../patterns/offline-and-sync.md), [forms](../../patterns/forms.md)
+
 ## What repeats
 
 - Cases 4 and 7: one rule about "today" was computed in several places, and one of them used UTC. Case 5: hours were formatted in two layers and one of them skipped the local-time conversion.
+- Cases 5 and 13: a time was taken from the wrong moment: the sender's clock instead of arrival (5), the processing day instead of the day the entry was made (13, inferred).
 - Cases 2 and 3: the write trusted what the page showed at render time. The fix sent the rendered state with the action (case 2 in the operator panel, case 3 on the button) and the server refused a mismatch. Case 1: the database rule refused the second write.
 - Cases 2 and 9: the first fix covered one surface or entry point and the same defect was closed on another in a later change.
 - Cases 1 and 7: the first fix needed a follow-up, in case 1 for a failure the new rule caused and for the missing refresh on conflict, in case 7 because the rule itself was changed later.

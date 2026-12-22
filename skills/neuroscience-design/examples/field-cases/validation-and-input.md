@@ -143,10 +143,22 @@ In each case the system accepted, rewrote or rejected input in a way the person 
 - **Check to reuse:** Given a form whose fields are generated from remaining items, when no items remain, then the form is not rendered.
 - **See:** [empty and error states](../../patterns/empty-and-error-states.md), [cognition](../../references/cognition.md)
 
+### 13. Linked record missing from a shortened option list
+
+- **System and surface:** back-office panel · review form with a pre-filled related record
+- **Before:** Inferred: when the linked record fell outside the options the select loaded, or had been deactivated, it was not in the list. Saving without touching the field could drop or replace the link.
+- **Cause:** Inferred: the options came from a limited, active-only query, and the current value was not added to them.
+- **Fix:** The form holds the current value apart from the options and shows it by name, with a note when it is inactive. A search field replaces the select. Saving accepts the value already linked.
+- **Evidence:** regression test added with the fix. The linked record is both inactive and past the earlier option limit: the page names it, and a save that sends it keeps the link. No browser is driven. Found before release, not reported from use.
+- **Severity if unfixed:** high · a record could be saved with no link or the wrong one, unnoticed.
+- **Check to reuse:** Given one form linked to a record past the option limit and one linked to an inactive record, when each is opened and saved untouched, then both links are unchanged and the inactive one is marked.
+- **See:** [searchable selects](../../patterns/searchable-selects.md), [forms](../../patterns/forms.md)
+
 ## What repeats
 
 - Cases 3, 5, 6: input was converted instead of rejected. A clamp or a number conversion produced a valid-looking value that the person did not enter.
 - Cases 1, 8: the rule in the interface and the rule on the server disagreed: one was display-only, one was implied but did not exist. Case 3: the rule was applied on every key and never stated.
+- Cases 2, 13: the submitted record depended on the options the control listed, so one missing from the list could be changed without the person choosing it. In case 13 that is inferred.
 - Cases 2, 9: a confirmation stayed in effect after the thing it covered changed.
 - Cases 4, 7: a third-party check stood between the person and submit, and its failure path gave no usable way forward.
 - Cases 2, 5, 7, 9, 10: the first fix was partial or opened a new hole and needed another pass.
