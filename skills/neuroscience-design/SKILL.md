@@ -2,7 +2,7 @@
 name: neuroscience-design
 description: Design, audit, compare or test product interfaces for cognitive load, screen density, progressive disclosure, attention, predictable interactions, feedback, waiting, error recovery and accessibility. Use for UX friction, landing pages that look good but do not explain the offer, long dropdowns, repeated tasks, AI interactions, measurement plans, manipulative-design review and evidence-based design decisions.
 metadata:
-  version: "2.4.1"
+  version: "2.5.0"
 ---
 
 # Neuroscience Design

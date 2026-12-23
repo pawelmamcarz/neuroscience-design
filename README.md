@@ -16,9 +16,9 @@ The preview uses HTML and CSS without site scripts, images or web fonts. The ful
 
 If the review helped you catch a problem, use **☆ Star** at the top of this repository to find it again.
 
-Follow a task from the first tap to a verified result. Neuroscience Design 2.4.1 gives coding agents 30 research-informed design heuristics, 24 product playbooks, worked example reviews, anonymized field cases and optional browser checks.
+Follow a task from the first tap to a verified result. Neuroscience Design 2.5.0 gives coding agents 30 research-informed design heuristics, 24 product playbooks, worked example reviews, anonymized field cases and optional browser checks.
 
-Version 2.4.1 adds 28 [human-graded scenarios](evals/README.md) from anonymized field cases, bringing the total to 99. They cover issues such as lost edits, duplicate messages and offline recovery.
+Version 2.5.0 adds a guide to [landing pages](skills/neuroscience-design/patterns/landing-pages.md): is the offer clear with the visuals removed, and does each visual support it? It also adds ten field cases and five optional [browser checks](scripts/README.md) for retries, failed loading, Enter and live status messages.
 
 Since 2.4.0 the agent checks when a dropdown needs search and whether filtering or cancelling silently changes the selected record. See [choosing a record from a long list](skills/neuroscience-design/patterns/searchable-selects.md).
 
@@ -133,7 +133,7 @@ For a standalone Codex skill, run the command below or copy only [skills/neurosc
 npx skills add pawelmamcarz/neuroscience-design --skill neuroscience-design --agent codex
 ```
 
-Start a new session and invoke `$neuroscience-design`. Upgrading from a full clone or sparse checkout in the skills directory? Back up the entire old directory including local changes and move it outside the skills directory before installing 2.4.1. The optional test runner stays in the source repository.
+Start a new session and invoke `$neuroscience-design`. Upgrading from a full clone or sparse checkout in the skills directory? Back up the entire old directory including local changes and move it outside the skills directory before installing 2.5.0. The optional test runner stays in the source repository.
 
 ### Grok Build CLI
 
