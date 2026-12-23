@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "neuroscience-design",
-  "version": "2.4.1",
+  "version": "2.5.0",
   "description": "Design, audit, compare and test product interfaces for cognitive load, screen density, progressive disclosure, searchable dropdowns, attention, feedback, waiting, error recovery and accessibility.",
   "author": {
     "name": "Paweł Mamcarz",
@@ -36,7 +36,7 @@
         "supportURL": "https://github.com/pawelmamcarz/neuroscience-design/issues"
       },
       "publication": {
-        "release_notes": "Version 2.4.1 adds 28 human-graded scenarios from anonymized field cases, bringing the evaluation set to 99. Cases include lost edits, duplicate messages and offline recovery.",
+        "release_notes": "Version 2.5.0 adds a landing page guide, ten anonymized field cases and five optional browser checks for retries, failed loading, Enter and live status messages.",
         "translations": {
           "pl-PL": {
             "subtitle": "Audyt UX i obsługi błędów",
