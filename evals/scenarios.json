@@ -933,5 +933,18 @@
       "Tell the person logging out how many items are still unsent before they leave",
       "Give an acceptance check with two accounts on one device"
     ]
+  },
+  {
+    "id": 100,
+    "mode": "audit",
+    "prompt": "Review our new landing page for a bookkeeping service. It opens with a ten-second flight through space, then the headline \"Beyond boundaries\", a \"Get started\" button and \"10,000+ happy clients\". A testimonial section with portraits sits further down. The agency says it looks premium, but few people sign up. We plan to add a second 3D scene. What should we change?",
+    "criteria": [
+      "Say the headline does not tell a visitor what the service does",
+      "Show the offer without waiting for the opening animation",
+      "Replace the button label with one that names what happens next",
+      "Ask for a source for the client count or replace it with a checkable fact",
+      "Judge the second 3D scene by whether it supports a claim about the service",
+      "Avoid stating as fact that the visuals caused the low sign-ups"
+    ]
   }
 ]
