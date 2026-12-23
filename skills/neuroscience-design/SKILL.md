@@ -1,8 +1,8 @@
 ---
 name: neuroscience-design
-description: Design, audit, compare or test product interfaces for cognitive load, screen density, progressive disclosure, attention, predictable interactions, feedback, waiting, error recovery and accessibility. Use for UX friction, long dropdowns, repeated tasks, AI interactions, measurement plans, manipulative-design review and evidence-based design decisions.
+description: Design, audit, compare or test product interfaces for cognitive load, screen density, progressive disclosure, attention, predictable interactions, feedback, waiting, error recovery and accessibility. Use for UX friction, landing pages that look good but do not explain the offer, long dropdowns, repeated tasks, AI interactions, measurement plans, manipulative-design review and evidence-based design decisions.
 metadata:
-  version: "2.4.1"
+  version: "2.5.0"
 ---
 
 # Neuroscience Design
@@ -49,7 +49,7 @@ Check every dropdown in scope, including filters, dialogs and repeated rows. Kee
 - Events, outcome states, guardrail metrics and measurement limits → [instrumentation](references/instrumentation.md)
 - Pressure, hidden costs, defaults, cancellation and accept/decline symmetry → [deceptive patterns](references/deceptive-patterns.md)
 - Generation, correction, delegated actions, approvals, streaming, uncertainty, memory, tool failures, over-reliance and handoff → [human–AI interaction](references/human-ai-interaction.md)
-- Product patterns → [checkout](patterns/checkout.md), [forms](patterns/forms.md), [wizards](patterns/wizards.md), [onboarding](patterns/onboarding.md), [settings](patterns/settings.md), [permissions and consent](patterns/permissions-and-consent.md), [search and filtering](patterns/search-and-filtering.md), [data tables](patterns/data-tables.md), [dashboards](patterns/dashboards.md), [enterprise ERP](patterns/enterprise-erp.md), [notifications](patterns/notifications.md), [empty and error states](patterns/empty-and-error-states.md), [offline and sync](patterns/offline-and-sync.md), [mobile](patterns/mobile.md), [AI interfaces](patterns/ai-interfaces.md), [voice and conversational](patterns/voice-and-conversational.md), [bidirectional text](patterns/bidirectional-text.md), [collaboration](patterns/collaboration.md), [account recovery](patterns/account-recovery.md), [medication orders](patterns/medication-orders.md), [spatial windows](patterns/spatial-windows.md)
+- Product patterns → [landing pages](patterns/landing-pages.md), [checkout](patterns/checkout.md), [forms](patterns/forms.md), [wizards](patterns/wizards.md), [onboarding](patterns/onboarding.md), [settings](patterns/settings.md), [permissions and consent](patterns/permissions-and-consent.md), [search and filtering](patterns/search-and-filtering.md), [data tables](patterns/data-tables.md), [dashboards](patterns/dashboards.md), [enterprise ERP](patterns/enterprise-erp.md), [notifications](patterns/notifications.md), [empty and error states](patterns/empty-and-error-states.md), [offline and sync](patterns/offline-and-sync.md), [mobile](patterns/mobile.md), [AI interfaces](patterns/ai-interfaces.md), [voice and conversational](patterns/voice-and-conversational.md), [bidirectional text](patterns/bidirectional-text.md), [collaboration](patterns/collaboration.md), [account recovery](patterns/account-recovery.md), [medication orders](patterns/medication-orders.md), [spatial windows](patterns/spatial-windows.md)
 - Proposing or verifying a fix, in implement and test → [how first fixes fail](references/fix-pitfalls.md)
 - Worked reviews, including a clean review, a scored flow and a failed recommendation → [examples](examples/README.md). All fictional. Use for report shape, never as evidence.
 - Real fixes, anonymized → [field cases](examples/field-cases/README.md). Use to recognize a defect class and reuse a check, never as evidence about the product under review.

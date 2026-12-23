@@ -10,7 +10,7 @@
 
 ## One state or branch left out
 
-**Ask before merge.** List the states of the record, the account and the input: pending, expired, empty, partial, oversized, reloaded. Which of them did the fix run against?
+**Ask before merge.** List the states of the record, the account and the input: pending, expired, empty, partial, oversized, reloaded, submitted without script. Which of them did the fix run against?
 
 ## Guard that creates a new failure
 
