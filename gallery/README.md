@@ -6,12 +6,13 @@ Published by `.github/workflows/pages.yml` at `https://pawelmamcarz.github.io/ne
 
 ## Commands
 
-Run from the repository root. Both need the Chromium that belongs to Playwright.
+Run from the repository root. The first two and the last need the Chromium that belongs to Playwright.
 
 ```
 npm run gallery:build     # writes gallery/dist/
 npm run gallery:verify    # builds, then plays every card and compares it with the runner
 node gallery/serve.mjs    # serves gallery/dist/ on http://127.0.0.1:4180/ for a look
+npm run media             # writes docs/demo/hero.gif and docs/demo/social-preview.png; also needs ffmpeg
 ```
 
 `gallery:build` exits 1 when the runner does not fail a broken page or does not pass a fixed one. `gallery:verify` also exits 1 when a played card differs from the runner, when a page asks for an address outside the site, or when it asks for a file the site does not have. Without a browser both print the install command and exit 2.
@@ -37,6 +38,7 @@ A second implementation of the mock can drift from the first. `verify` is the gu
 | `frame.js`, `frame.css` | The script tag added to each copied page, and the look it gives an example inside the gallery. |
 | `play.mjs` | Drives a built page with Playwright: `open`, `settled`, `hand`, `pressPlay`, `view`. Used by `verify`, by the tests, and meant for the script that makes the media. |
 | `serve.mjs` | A file server for the built site: GET only, no backend. |
+| `media.mjs` | Makes the README animation and the social preview from screenshots of the first card and from lines the demo printed in the same run. It builds the site into a temporary folder and writes nothing when a check fails. |
 
 ## Hooks for scripts
 
