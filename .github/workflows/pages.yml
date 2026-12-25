@@ -1,0 +1,48 @@
+name: Gallery
+# Builds the gallery "Play the Bug" and publishes it with GitHub Pages.
+# One-time setting by the repository owner: Settings > Pages > Source > GitHub Actions.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+# One deployment at a time. A run in progress is allowed to finish, so a deployment is never cut off half way.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    # Always a GitHub runner, also for the owner's pushes, which the test workflow sends to the owner's machine.
+    # This job installs a browser with its system libraries, which needs sudo, and its result is published.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install chromium --only-shell --with-deps
+      # Runs the runner on the fixture for every card, writes its lines into the pages, then plays every card
+      # of the built site in the browser. A difference between the two ends the job here, before the upload.
+      - run: npm run gallery:verify
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: gallery/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
