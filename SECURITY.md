@@ -53,7 +53,7 @@ Release assets, when a release has them, are two archives and a `SHA256SUMS` fil
 sha256sum -c SHA256SUMS
 ```
 
-The archives are built by [tools/release-kit.mjs](tools/release-kit.mjs) from the tracked files of the release commit. It stores the files in sorted order with one fixed date, so running it again on the same commit gives the same bytes and the same checksums.
+The archives are built by [tools/release-kit.mjs](tools/release-kit.mjs) from the tracked files of the release commit. The plugin archive also gets one generated file, a short README written from the manifest. The files are stored in sorted order with one fixed date, so running the tool again on the same commit gives the same bytes and the same checksums.
 
 To pin an install to a release, use the tag in the install line. [docs/install.md](docs/install.md) lists the form for each agent.
 

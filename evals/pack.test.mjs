@@ -188,7 +188,19 @@ test('the release kit is deterministic and packs one skill', async t => {
   const pluginZip = archives[names[0]]
   const expected = ['.agents/plugins/marketplace.json', '.claude-plugin', '.cursor-plugin', 'LICENSE', 'commands', 'gemini-extension.json', 'plugin.json', 'skills']
     .flatMap(tracked).sort()
-  assert.deepEqual([...pluginZip.keys()], expected)
+  // One generated file: a short README, so the archive says what it is without the repository around it.
+  assert.deepEqual([...pluginZip.keys()], [...expected, 'README.md'].sort())
+  const readme = pluginZip.get('README.md').toString('utf8')
+  assert.ok(readme.startsWith('# Neuroscience Design ' + version + '\n'))
+  assert.ok(readme.includes(git('rev-parse', 'HEAD').toString().trim()))
+  assert.ok(readme.includes('https://github.com/pawelmamcarz/neuroscience-design'))
+  assert.ok(readme.includes('9 commands'))
+  assert.ok(readme.split(/\s+/).length >= 40)
+  // It names files inside the archive only, and links nowhere by relative path.
+  assert.doesNotMatch(readme, /\]\((?!https:\/\/)/)
+  for (const [, path] of readme.matchAll(/`([^`\s]+\/[^`\s]*|[A-Z]+(?:\.md)?)`/g)) {
+    assert.ok(path === 'SHA256SUMS' || [...pluginZip.keys()].some(name => name === path || name.startsWith(path)), 'README names ' + path)
+  }
   assert.deepEqual([...pluginZip.keys()].filter(n => n.toLowerCase().endsWith('skill.md')), ['skills/neuroscience-design/SKILL.md'])
   assert.equal([...pluginZip.keys()].filter(n => /^commands\/[a-z]+\.md$/.test(n)).length, 9)
   // The manifest sits at the top of the archive, and the runner and its dependencies stay out.

@@ -4,6 +4,7 @@
 //   node tools/release-kit.mjs [--ref <commit or tag>] [--out <folder>]
 //
 // The archives hold tracked files of that commit, read from Git, never from the working tree.
+// The plugin archive gains one generated file, a short README written from the manifest.
 // Entries are sorted, stored without compression and stamped with one fixed date, so the same
 // commit gives the same bytes on every machine. Nothing is uploaded and nothing is tagged.
 import { execFileSync } from 'node:child_process'
@@ -54,6 +55,25 @@ function tracked(commit, paths) {
   }
   files.sort(([a], [b]) => Buffer.compare(Buffer.from(a), Buffer.from(b)))
   return files.map(([path, id]) => [path, git(['cat-file', 'blob', id])])
+}
+
+// The plugin archive leaves the repository README behind: its links and pictures point at files
+// that are not packed. This one names only what is inside, and where the archive came from.
+function readme(manifest, commit, files) {
+  const count = pattern => files.filter(([path]) => pattern.test(path)).length
+  return Buffer.from([
+    '# Neuroscience Design ' + manifest.version,
+    manifest.description,
+    'This archive holds the plugin as text: ' + count(/^skills\/[^/]+\/SKILL\.md$/) + ' skill in `skills/' + NAME + '/`, '
+      + count(/^commands\/[^/]+\.md$/) + ' commands in `commands/`, the licence and the manifests that plugin hosts read. '
+      + 'It has no hooks, no MCP server, no install script and no program to run.',
+    'Start with `skills/' + NAME + '/SKILL.md`. Each file in `commands/` asks the skill for one mode, such as audit, compare or test.',
+    'Built from commit ' + commit + ' of ' + manifest.repository + '. The same commit always gives the same archive, '
+      + 'so the `SHA256SUMS` file published with a release can be checked against a build of your own. '
+      + 'The source repository also holds the install guide, the security notes and an optional browser runner. '
+      + 'The runner is not part of this archive.',
+    'Licence: ' + manifest.license + '. See `LICENSE`.'
+  ].join('\n\n') + '\n')
 }
 
 // A ZIP writer for stored entries. One fixed timestamp (1980-01-01 00:00), mode 0644, no extra fields.
@@ -120,6 +140,9 @@ export function build({ref = 'HEAD', out = join(root, 'artifacts', 'release')} =
   const version = manifest.version
 
   const plugin = tracked(commit, PLUGIN_PATHS)
+  if (plugin.some(([path]) => path === 'README.md')) throw new UsageError('README.md is generated for the plugin archive and must not be packed twice')
+  plugin.push(['README.md', readme(manifest, commit, plugin)])
+  plugin.sort(([a], [b]) => Buffer.compare(Buffer.from(a), Buffer.from(b)))
   // The skill archive has the skill folder at its top level, which is what a skill upload expects.
   const skill = tracked(commit, [SKILL_PATH]).map(([path, bytes]) => [path.slice('skills/'.length), bytes])
   if (skill.filter(([path]) => path.toLowerCase().endsWith('skill.md')).length !== 1) throw new UsageError('Expected exactly one SKILL.md in the skill folder')
