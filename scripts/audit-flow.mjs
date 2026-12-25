@@ -1,11 +1,8 @@
-import { chromium } from 'playwright'
 import AxeBuilder from '@axe-core/playwright'
-import { readFile, mkdir, writeFile, readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { createServer, request as forward } from 'node:http'
 import { once } from 'node:events'
-import { pathToFileURL } from 'node:url'
-import { render } from './report.mjs'
+import { isMain } from './main.mjs'
 
 export const cases = ['normal', 'slow', 'reject', 'lost', 'double', 'keyboard',
   'back', 'interrupt', 'mobile', 'nocolor', 'retry', 'resend', 'load', 'enter', 'live']
@@ -72,14 +69,34 @@ function liveRegion({selector, root}) {
   return status ? {holds:root.isConnected && root.contains(status), live:found === root} : undefined
 }
 
-export async function audit(browser, config, scenario, output) {
-  if (!cases.includes(scenario)) throw Error('Unknown scenario')
-  const url = new URL(config.url)
+// Every key a flow file may hold. Any other key stops the run, so a mistyped name is never read as an omitted one.
+const known = ['url', 'endpoint', 'method', 'ignore', 'action', 'status', 'expected', 'timeout', 'success', 'failure',
+  'recovery', 'steps', 'back', 'interrupt', 'retry', 'resend', 'load', 'enter', 'live']
+// The write methods a flow may declare. GET is never a write here.
+const methods = ['POST', 'PUT', 'PATCH', 'DELETE']
+const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+const text = value => typeof value === 'string' && value !== ''
+const maybe = (value, check) => value === undefined || check(value)
+const flag = value => typeof value === 'boolean'
+// The two ways the load scenario can fail a request.
+const kinds = ['status', 'network']
+
+// Checks a flow file without opening a page and throws the first problem found.
+// Returns the parsed parts the runner uses. ignore comes back as absolute URL prefixes.
+export function validate(config) {
+  if (!plain(config)) throw Error('A flow file must hold one JSON object')
+  const extra = Object.keys(config).filter(key => !known.includes(key))
+  if (extra.length) throw Error('Unknown flow key: ' + extra.join(', '))
+  let url = null
+  try { url = new URL(config.url) } catch {}
+  if (!url) throw Error('Use an isolated HTTP loopback fixture: url must be an absolute URL')
   if (url.protocol !== 'http:' || !['localhost','127.0.0.1','[::1]'].includes(url.hostname))
     throw Error('Use an isolated HTTP loopback fixture')
   const endpoint = new URL(config.endpoint, url)
   if (!config.endpoint || endpoint.origin !== url.origin || !config.action || !config.status)
     throw Error('Provide same-origin endpoint, action and status selectors')
+  const method = config.method === undefined ? 'POST' : config.method
+  if (!methods.includes(method)) throw Error('method must be POST, PUT, PATCH or DELETE')
   const steps = config.steps ?? []
   if (!Array.isArray(steps) || steps.some(s => !s || typeof s.action !== 'string' || typeof s.expected !== 'string'
       || (s.status !== undefined && typeof s.status !== 'string')
@@ -89,16 +106,11 @@ export async function audit(browser, config, scenario, output) {
   const timeout = config.timeout ?? 5000
   if (!Number.isInteger(timeout) || timeout < 100 || timeout > 30000) throw Error('Use a timeout of 100 to 30000 ms')
   const {retry, resend, load, enter, live} = config
-  const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value)
-  const text = value => typeof value === 'string' && value !== ''
-  const maybe = (value, check) => value === undefined || check(value)
-  const flag = value => typeof value === 'boolean'
   if (!maybe(retry, v => plain(v) && maybe(v.action, text) && maybe(v.values, flag)))
     throw Error('retry takes an optional action selector and values flag')
   if (!maybe(resend, v => plain(v) && plain(v.key) && (v.key.header === undefined) !== (v.key.body === undefined)
       && text(v.key.header ?? v.key.body) && maybe(v.action, text) && maybe(v.expected, text) && maybe(v.values, flag)))
     throw Error('resend needs key.header or key.body, and optional action, expected and values')
-  const kinds = ['status', 'network']
   let loadEndpoint = null
   if (load !== undefined) {
     try { if (plain(load) && text(load.endpoint)) loadEndpoint = new URL(load.endpoint, url) } catch {}
@@ -113,6 +125,28 @@ export async function audit(browser, config, scenario, output) {
   }
   if (!maybe(enter, v => plain(v) && text(v.field))) throw Error('enter needs a field selector')
   if (!maybe(live, flag)) throw Error('live must be true or false')
+  // Each entry is an absolute http or https URL. A request whose URL starts with it is dropped without failing the run.
+  // An origin is the shortest prefix: it comes back with its trailing slash, so it matches that origin only.
+  const ignore = (Array.isArray(config.ignore) ? config.ignore : config.ignore === undefined ? [] : [null]).map(entry => {
+    try {
+      const prefix = new URL(entry)
+      prefix.hash = ''
+      return typeof entry === 'string' && ['http:', 'https:'].includes(prefix.protocol) ? prefix.href : null
+    } catch { return null }
+  })
+  if (ignore.includes(null)) throw Error('ignore takes a list of absolute http or https URLs: origins or URL prefixes')
+  // The page and the declared endpoints are what the run is about. An entry that swallowed one would hide it.
+  const recovered = config.recovery?.endpoint === undefined ? null : new URL(config.recovery.endpoint, url)
+  const own = [url, endpoint, loadEndpoint, recovered].filter(Boolean).map(target => target.href.split('#')[0])
+  const covering = ignore.find(prefix => own.some(href => href.startsWith(prefix)))
+  if (covering) throw Error('ignore cannot cover the page, the endpoint or a declared load or recovery endpoint: ' + covering)
+  return {url, endpoint, method, steps, timeout, loadEndpoint, ignore}
+}
+
+export async function audit(browser, config, scenario, output) {
+  if (!cases.includes(scenario)) throw Error('Unknown scenario')
+  const {url, endpoint, method, steps, timeout, loadEndpoint, ignore} = validate(config)
+  const {retry, resend, load, enter, live} = config
   if (scenario === 'back' && !(steps.length && config.back))
     return untested(scenario, 'Needs steps and a back declaration')
   if (scenario === 'interrupt' && !(steps.length && config.interrupt))
@@ -125,7 +159,7 @@ export async function audit(browser, config, scenario, output) {
   const keyboard = scenario === 'keyboard', mobile = scenario === 'mobile'
   const delayed = scenario === 'slow' || scenario === 'double'
   let reconciled = null, preserved = null, restored = null, emulated = null
-  let attempts = 0, writes = 0, blocked = 0, failure = null, scanned = false, incomplete = 0
+  let attempts = 0, writes = 0, blocked = 0, ignored = 0, failure = null, scanned = false, incomplete = 0
   let phase = scenario === 'load' ? 'Load' : 'Page', committing = false, proxied = 0
   // Recovery evidence. Null means not exercised.
   let valuesKept = null, canUse = null, retried = null, entered = null, same = null, unreadable = false
@@ -144,14 +178,26 @@ export async function audit(browser, config, scenario, output) {
   // The first failure is the root cause. Later ones do not replace it.
   const fail = reason => { failure ??= reason }
   const outside = () => 'Blocked ' + blocked + ' request' + (blocked === 1 ? '' : 's') + ' outside the allowed set'
+  const plural = method === 'PATCH' ? 'PATCHes' : method + 's'
+  const dropped = href => ignore.some(prefix => href.startsWith(prefix))
+  // What was blocked, so a flow can name it under ignore: the origin, or method and path on the page's own origin.
+  // No query string and no body. Kept apart from the count, which also covers writes before the commit.
+  const refused = new Set()
+  const refuse = (target, verb) => refused.add(target.origin === url.origin ? verb + ' ' + target.pathname : target.origin)
   // Every request the route handler lets through, and every redirect hop after it, passes this proxy.
   // Playwright does not route redirect hops, so the origin check has to sit on the network path.
   const proxy = createServer((incoming, outgoing) => {
     proxied++
     let target = null
     try { target = new URL(incoming.url) } catch {}
+    // A redirect hop to an ignored URL is dropped here like any other hop. It is counted apart and does not fail the run.
+    if (target && dropped(target.href)) {
+      ignored++
+      return incoming.socket.destroy()
+    }
     if (!target || target.origin !== url.origin || incoming.method !== 'GET') {
       blocked++
+      if (target) refuse(target, incoming.method)
       return incoming.socket.destroy()
     }
     const upstream = forward({host:url.hostname.replace(/^\[|\]$/g, ''), port:url.port || 80, method:'GET',
@@ -162,7 +208,18 @@ export async function audit(browser, config, scenario, output) {
     upstream.on('error', () => outgoing.destroy())
     outgoing.on('close', () => upstream.destroy())
     upstream.end()
-  }).on('connect', (incoming, socket) => { proxied++; blocked++; socket.destroy() })
+  }).on('connect', (incoming, socket) => {
+    // An HTTPS hop shows its host and port only, so only an entry that is a whole origin can match it.
+    proxied++
+    let hop = null
+    try { hop = new URL('https://' + incoming.url) } catch {}
+    if (hop && ignore.includes(hop.href)) ignored++
+    else {
+      blocked++
+      if (hop) refused.add(hop.origin)
+    }
+    socket.destroy()
+  })
     .on('clientError', (error, socket) => socket.destroy())
   proxy.listen(0, '127.0.0.1')
   await once(proxy, 'listening')
@@ -190,7 +247,7 @@ export async function audit(browser, config, scenario, output) {
       if (config.recovery && request.method() === 'GET' &&
           target.href === new URL(config.recovery.endpoint,url).href && target.origin === url.origin)
         return route.fulfill({ json: writes ? config.recovery.committed : config.recovery.empty })
-      if (target.href === endpoint.href && request.method() === 'POST') {
+      if (target.href === endpoint.href && request.method() === method) {
         if (!committing) {
           blocked++
           fail(phase + ' wrote before commit')
@@ -237,9 +294,21 @@ export async function audit(browser, config, scenario, output) {
         if (scenario === 'lost') return route.abort('failed')
         return route.fulfill({ json: config.success ?? {ok:true} })
       }
+      // The endpoint was written with a method the flow does not declare. Named here, since the count alone would not say it.
+      if (target.href === endpoint.href && methods.includes(request.method())) {
+        blocked++
+        fail('Write to the endpoint used ' + request.method() + ', the flow declares ' + method)
+        return route.abort()
+      }
+      // Dropped like any other request outside the allowed set, but declared by the flow, so it does not fail the run.
+      if (dropped(target.href)) {
+        ignored++
+        return route.abort()
+      }
       if (target.origin === url.origin && request.method() === 'GET')
         return route.continue()
       blocked++
+      refuse(target, request.method())
       return route.abort()
     }
     await context.route('**/*', route => {
@@ -508,8 +577,8 @@ export async function audit(browser, config, scenario, output) {
         const ready = !failure && await usable(again)
         // Second read, right before the second activation. A wipe that lands after the message is caught here.
         if (ready && judged && !(valuesKept = await page.evaluate(valued, held).catch(() => false))) fail(wiped)
-        // A POST that came before the second activation is not its result.
-        if (attempts > 1) fail('Second POST sent before the ' + (rejected ? 'retry' : 'resend') + ' action')
+        // A write that came before the second activation is not its result.
+        if (attempts > 1) fail('Second ' + method + ' sent before the ' + (rejected ? 'retry' : 'resend') + ' action')
         if (!failure) {
           canUse = ready && await activate(again, false).catch(() => false)
           if (!canUse) fail((rejected ? 'Retry action not usable after rejection: '
@@ -565,7 +634,7 @@ export async function audit(browser, config, scenario, output) {
     if (failure?.startsWith('Blocked ')) failure = outside()
     if (blocked) fail(outside())
     if (attempts !== posts)
-      fail('Expected ' + posts + ' POST' + (posts === 1 ? '' : 's') + ' to the endpoint, counted ' + attempts)
+      fail('Expected ' + posts + ' ' + (posts === 1 ? method : plural) + ' to the endpoint, counted ' + attempts)
     // Without a readable key the mock cannot deduplicate, so its write count is not judged.
     if (writes !== due && !unreadable) fail('Expected ' + due + ' simulated write' + (due === 1 ? '' : 's') + ', counted ' + writes)
     if (pending && !(pending.visible && pending.text.trim() === config.expected.pending))
@@ -580,6 +649,9 @@ export async function audit(browser, config, scenario, output) {
       && (noCommit || (terminal?.visible === true && terminal.text.trim() === expected))
       && (!pending || (pending.visible && pending.text.trim() === config.expected.pending))
     const result = {scenario, attempts, writes, reconciled, preserved, restored, blocked, states}
+    // Present only when the flow declares ignore, and only when something was refused.
+    if (ignore.length) result.ignored = ignored
+    if (refused.size) result.refused = [...refused].sort().slice(0, 20)
     if (keyboard) result.focusOrder = focusOrder
     if (mobile) result.targets = targets
     if (scenario === 'nocolor') {
@@ -613,23 +685,9 @@ export async function audit(browser, config, scenario, output) {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const source = process.argv[2] ?? 'evals/flow.json'
-  const config = JSON.parse(await readFile(source,'utf8'))
-  const dir = resolve('artifacts', String(Date.now()))
-  await mkdir(dir,{recursive:true})
-  const browser = await chromium.launch()
-  const results = []
-  try {
-    for (const scenario of cases) {
-      try { results.push(await audit(browser,config,scenario,dir)) }
-      catch (error) { results.push({scenario, passed:false, error:error.message}) }
-    }
-  } finally { await browser.close() }
-  await writeFile(resolve(dir,'report.json'),JSON.stringify(results,null,2))
-  await writeFile(resolve(dir,'report.html'),render(results,{files:await readdir(dir), source}))
-  console.table(results.map(r => ({scenario:r.scenario,
-    passed:r.passed === null ? 'untested' : r.passed, violations:r.violations?.length})))
-  console.log(dir)
-  if (results.some(r => r.passed === false || r.violations?.length)) process.exitCode = 1
-}
+// node scripts/audit-flow.mjs [flow.json] is the earlier way to run a check. It is the check command of cli.mjs,
+// with the repository's sample flow when none is named.
+// No await at the top level: cli.mjs imports this module, and each would wait for the other.
+if (isMain(import.meta.url)) import('./cli.mjs')
+  .then(({ main }) => main(['check', ...process.argv.slice(2)], {fallback: 'evals/flow.json'}))
+  .then(code => { process.exitCode = code })

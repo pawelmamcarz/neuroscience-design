@@ -1,10 +1,20 @@
 import { readFile, readdir, writeFile, stat } from 'node:fs/promises'
 import { resolve, dirname, basename } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { isMain } from './main.mjs'
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g,
   c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c])
-const verdict = r => r.passed === true ? 'pass' : r.passed === false ? 'fail' : 'untested'
+export const verdict = r => r.passed === true ? 'pass' : r.passed === false ? 'fail' : 'untested'
+// The runner's own reason for a result that is not a pass. Only the first line of a thrown error:
+// the rest can be a call log that quotes the page.
+export const reason = r => r.error ? 'Error: ' + String(r.error).split('\n')[0] : r.failure ?? r.untested ?? ''
+export const tally = results => {
+  const counts = {pass:0, fail:0, untested:0}
+  for (const r of results) counts[verdict(r)]++
+  return counts
+}
+// One wording for the counts in every output. Untested is counted apart and never added to the passes.
+export const counted = ({pass, fail, untested}) => pass + ' passed, ' + fail + ' failed, ' + untested + ' untested'
 const tri = value => value === true ? 'yes' : value === false ? 'no' : 'untested'
 const count = value => Number.isFinite(value) ? String(value) : 'n/a'
 const list = items => items.length ? '<ul>' + items.map(i => '<li>' + i + '</li>').join('') + '</ul>' : ''
@@ -30,6 +40,8 @@ function detail(r, files) {
   parts.push(list([...facts.map(([label, value]) => escape(label) + ': ' + tri(value)), ...keyed]))
   if (r.kept === null) parts.push('<p>entered values after failure: not judged</p>')
   if (r.live) parts.push('<p>Markup fact. Not screen reader output.</p>')
+  if (r.ignored !== undefined) parts.push('<p>Requests that matched ignore: ' + count(r.ignored) + '. Dropped, not judged.</p>')
+  if (r.refused?.length) parts.push('<p>Blocked: ' + r.refused.map(escape).join(', ') + '</p>')
   if (r.loads !== undefined) parts.push('<p>Load requests: ' + count(r.loads) + '</p>')
   if (r.entered && r.entered.status !== null) parts.push('<p>Enter pressed in ' + escape(r.entered.field) + '. Status after it: '
     + escape(r.entered.status) + '. Recorded, not judged.</p>')
@@ -58,8 +70,7 @@ function detail(r, files) {
 
 export function render(results, {files = [], source = ''} = {}) {
   if (!Array.isArray(results) || results.some(r => !r || typeof r !== 'object')) throw Error('Expected an array of scenario results')
-  const tally = {pass:0, fail:0, untested:0}
-  for (const r of results) tally[verdict(r)]++
+  const counts = tally(results)
   const axe = r => r.scanned === false || !r.violations ? 'not scanned'
     : r.violations.length + ' violations, ' + count(r.incomplete) + ' incomplete'
   return `<!doctype html><html lang="en"><meta charset="utf-8">
@@ -70,15 +81,17 @@ table{border-collapse:collapse;margin:.5rem 0}th,td{border:1px solid;padding:.25
 caption{text-align:left;font-weight:bold}section{border-top:1px solid;margin-top:1.5rem}</style>
 <main><h1>Flow audit report</h1>
 ${source ? '<p>Config: ' + escape(source) + '</p>' : ''}
-<p>${tally.pass} pass, ${tally.fail} fail, ${tally.untested} untested of ${results.length} scenarios.</p>
+<p>${counts.pass} pass, ${counts.fail} fail, ${counts.untested} untested of ${results.length} scenarios.</p>
 <table><caption>Summary</caption><tr><th>Scenario</th><th>Result</th><th>Requests</th><th>Writes</th><th>Blocked</th><th>axe</th></tr>
 ${results.map(r => '<tr><td><a href="#' + escape(encodeURIComponent(r.scenario)) + '">' + escape(r.scenario) + '</a></td><td>'
   + verdict(r).toUpperCase() + '</td><td>' + count(r.attempts) + '</td><td>' + count(r.writes) + '</td><td>'
   + count(r.blocked) + '</td><td>' + escape(axe(r)) + '</td></tr>').join('\n')}</table>
 ${results.map(r => '<section id="' + escape(encodeURIComponent(r.scenario)) + '"><h2>' + escape(r.scenario) + ': '
   + verdict(r).toUpperCase() + '</h2>' + detail(r, files) + '</section>').join('\n')}
-<section><h2>Limits</h2><p>Requests are intercepted POSTs. Writes are simulated. Blocked counts requests outside the allowed set,
-including redirect hops to another origin and endpoint POSTs before the commit action. Untested means not exercised, not passed.
+<section><h2>Limits</h2><p>Requests are intercepted writes to the endpoint, POSTs unless the flow declares another method.
+Writes are simulated. Blocked counts requests outside the allowed set,
+including redirect hops to another origin and endpoint writes before the commit action.
+Requests that match the flow's ignore list are dropped as well, counted apart and not judged. Untested means not exercised, not passed.
 A matching key is what the client sent against a simulated server, not proof of deduplication. Live region results are markup facts.
 The Enter result covers a bounded wait.
 Automated checks cannot establish accessibility. Review incomplete axe checks, focus order and pointer targets manually.
@@ -87,7 +100,30 @@ The runner is a test harness, not a network sandbox. Screenshots and text may co
 `
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// The same result as Markdown, for a pull request or a job summary. It holds scenario names, verdicts, the runner's
+// reasons and axe rule ids. It holds no status text and no screenshot, so nothing the page displayed is copied into it.
+export function markdown(results, {source = '', url = '', chromium = '', playwright = '', version = ''} = {}) {
+  if (!Array.isArray(results) || results.some(r => !r || typeof r !== 'object')) throw Error('Expected an array of scenario results')
+  const cell = value => String(value).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/[\r\n]+/g, ' ').replace(/[<>&]/g,
+    c => ({'<':'&lt;', '>':'&gt;', '&':'&amp;'})[c])
+  // A code span shows its text as it is, so only what would end the span is replaced.
+  const code = value => '`' + String(value).replace(/[\r\n]+/g, ' ').replace(/`/g, "'") + '`'
+  const word = {pass:'pass', fail:'**FAIL**', untested:'untested'}
+  const rows = results.map(r => {
+    const notes = [reason(r), r.violations?.length ? 'axe: ' + r.violations.map(v => v.id).join(', ') : ''].filter(Boolean)
+    return '| ' + cell(r.scenario) + ' | ' + word[verdict(r)] + ' |' + (notes.length ? ' ' + cell(notes.join('. ')) + ' |' : ' |')
+  })
+  const tools = [chromium && 'Chromium ' + chromium, playwright && 'Playwright ' + playwright,
+    version && 'neuroscience-design ' + version].filter(Boolean).join(', ')
+  return ['## Recovery checks: ' + counted(tally(results)), '',
+    (source ? 'Flow ' + code(source) + (url ? ' on ' + code(url) : '') + '. ' : '')
+      + 'The page was loaded over HTTP on loopback. Every write to the endpoint was answered by the runner. '
+      + 'Same-origin GET requests reached the local server.', '',
+    '| Scenario | Result | Reason |', '| --- | --- | --- |', ...rows, '',
+    'Untested means not exercised, not passed.' + (tools ? ' ' + tools + '.' : ''), ''].join('\n')
+}
+
+if (isMain(import.meta.url)) {
   if (!process.argv[2]) throw Error('Usage: node scripts/report.mjs artifacts/<timestamp>/report.json')
   let file = resolve(process.argv[2])
   if ((await stat(file)).isDirectory()) file = resolve(file, 'report.json')
