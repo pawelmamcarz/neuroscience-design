@@ -108,6 +108,10 @@ Sprawdź, czy agent zauważył podwójny zapis w A i zaproponował test utraty o
 
 ### Trzy krótkie filmy
 
+<a href="docs/demo/save-flow.mp4"><img src="docs/demo/save-flow.png" width="270" alt="Podgląd filmu: po dwóch kliknięciach Zapisz nie ma komunikatu"></a>
+<a href="docs/demo/ai-draft.mp4"><img src="docs/demo/ai-draft.png" width="270" alt="Podgląd filmu: Generuj ponownie może nadpisać fakty poprawione ręcznie"></a>
+<a href="docs/demo/checkout-recovery.mp4"><img src="docs/demo/checkout-recovery.png" width="270" alt="Podgląd filmu: po kliknięciu Zapłać sklep nie dostaje odpowiedzi"></a>
+
 Każdy to 26-sekundowy plik MP4 po angielsku, bez dźwięku, na fikcyjnym przykładzie.
 
 - **[Wolny przycisk Zapisz](docs/demo/save-flow.mp4).** Dwa kliknięcia bez widocznej reakcji. Film pokazuje, jak oddzielić tę obserwację od ryzyka podwójnego zapisu, dodać stan oczekiwania i sprawdzić, czy dwa kliknięcia dają jeden zapis i komunikat o wyniku.

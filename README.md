@@ -107,6 +107,10 @@ Look for a review that identifies the duplicate in A and checks what happens if 
 
 ### Three short videos
 
+<a href="docs/demo/save-flow.mp4"><img src="docs/demo/save-flow.png" width="270" alt="Video preview: a slow Save button gives no feedback after two clicks"></a>
+<a href="docs/demo/ai-draft.mp4"><img src="docs/demo/ai-draft.png" width="270" alt="Video preview: Regenerate can overwrite facts edited by hand"></a>
+<a href="docs/demo/checkout-recovery.mp4"><img src="docs/demo/checkout-recovery.png" width="270" alt="Video preview: the checkout loses the response after the customer taps Pay"></a>
+
 Each is a 26-second MP4 without sound, made from a synthetic example.
 
 - **[A slow Save button](docs/demo/save-flow.mp4).** Two clicks and no visible feedback. The video separates that observation from the risk of a duplicate write, then shows a pending state and a test: two clicks while waiting should produce one write and announce the result.

@@ -241,6 +241,9 @@ test('both READMEs name the current release and keep the headings other pages li
       assert.ok((await stat(new URL(src, source))).isFile(), file + ' shows ' + src)
       assert.match(tag, /\salt="[^"]+"/, file + ' has an image without a text alternative: ' + src)
     }
+    for (const [, href] of text.matchAll(/<a\s[^>]*?href="([^"#]+)"/g)) {
+      if (!/^[a-z]+:/i.test(href)) assert.ok((await stat(new URL(href, source))).isFile(), file + ' links to ' + href)
+    }
   }
 })
 
