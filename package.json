@@ -1,6 +1,6 @@
 {
   "name": "neuroscience-design",
-  "version": "2.5.0",
+  "version": "3.0.0",
   "private": true,
   "scripts": {
     "test": "node --test evals/*.test.mjs",
@@ -14,7 +14,8 @@
     "judge": "node scripts/judge.mjs",
     "gallery:build": "node gallery/build.mjs",
     "gallery:verify": "node gallery/build.mjs --verify",
-    "media": "node gallery/media.mjs"
+    "media": "node gallery/media.mjs",
+    "release:kit": "node tools/release-kit.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
