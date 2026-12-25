@@ -8,16 +8,17 @@ The skill is text. [skills/neuroscience-design/](skills/neuroscience-design/) ho
 
 The plugin adds nine command files in [commands/](commands/), which are also text, and the manifests. It has no hooks, no MCP server, no install script and no binary.
 
-How much arrives depends on the installer. The rows below were observed on 2026-12-25 with a local clone as the source. An install from GitHub was not run.
+How much arrives depends on the installer. The rows below were observed on 2026-12-25, first with a local clone as the source and then, after the release, with GitHub at the tag `v3.0.0`. Where the two sources gave different results, the row says so.
 
 | Installer | What it put on the machine |
 | --- | --- |
-| `npx skills` 1.12.2 | The skill folder only: 60 files, identical to the source. |
+| `npx skills` 1.12.2 | The skill folder only: 60 files, identical to the source. In the install from GitHub the tool also wrote `skills-lock.json` in the project folder and one state file in the home folder. |
 | Claude Directory | A text-only package that the packager builds from four paths: `.claude-plugin`, `LICENSE`, `commands` and `skills`. It has no `package.json`. Seen in a dry run of the packager, not in an install. |
 | Claude Code 2.1.358, from this repository's own marketplace | The tracked files of the repository, 150 on that day, and the four npm packages named in `package-lock.json`: Playwright, its core package, axe and its Playwright adapter. 26 MB in total in the plugin cache. No browser was downloaded. Claude Code ran `npm ci` with `--ignore-scripts`, so no package script ran. The packages are the runner's test dependencies. Nothing in the plugin starts them. |
-| Codex CLI 0.180.0 | A copy of the clone, Git history included. No npm packages. |
-| Gemini CLI 0.74.1 | A copy of the repository files. No npm packages. |
-| Copilot CLI 1.0.129 | Nothing. It loads a local folder in place. |
+| Codex CLI 0.180.0 | From a local clone: a copy of the clone, Git history included. From GitHub: a clone at the tag, 150 files plus the Git history, 5.8 MB. No npm packages from either source. |
+| Gemini CLI 0.74.1 | From a local clone: a copy of the repository files. From GitHub: 150 files plus one metadata file that the tool writes, 3.4 MB, without Git history. In the run where it fell back to `git clone`, the copy also had a `.git` folder holding the commit of the tag, 5.4 MB in all. No npm packages from either source. |
+| Copilot CLI 1.0.129 | From a local folder: nothing, it loads the folder in place. From GitHub: a copy of the repository files in its own folder under the home folder, 150 that day, 3.3 MB, no Git history, no npm packages. |
+| Grok CLI 1.0.116 | From GitHub, the only source run: a clone at the tag, 150 files plus a `.git` folder holding the commit of the tag, 5.4 MB. No npm packages. |
 
 To get text only, use `npx skills` or the skill archive attached to a release, which hold the skill alone, or the Claude Directory, which holds the skill, the nine commands and the manifests. See [docs/install.md](docs/install.md).
 
