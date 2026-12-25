@@ -258,7 +258,7 @@ ${manifest.pending.map(row => `    <li><span class="what">${escape(row.what)}</s
     <div><dt>Your browser</dt><dd>No analytics, no cookies, no request to another site: the content policy of this page forbids connections. What is typed into an example stays in the session storage of this tab and goes when the tab closes.</dd></div>
     <div><dt>Accessibility</dt><dd>The page around the examples is scanned with axe at 1280 and 390 pixels wide, with the examples left out. The examples marked Broken on purpose are broken on purpose.</dd></div>
     <div><dt>Browsers</dt><dd>The plays are verified in Chromium. Firefox and Safari have not been checked yet.</dd></div>
-    <div><dt>The check</dt><dd>The runner is in the <a href="${repo}">repository</a>. From a clone, <code>npm run demo</code> runs five scenarios on the first pair and prints the same line.</dd></div>
+    <div><dt>The check</dt><dd>The runner is in the <a href="${repo}">repository</a>. In a clone with its dependencies installed, <code>npm run demo</code> runs five scenarios on the first pair and reports the same failure.</dd></div>
   </dl>
 </section>`
   return page(site, {index: 0, up: '', main, title: 'Play the Bug: seven bugs behind a screen that says Saved',

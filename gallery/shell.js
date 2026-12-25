@@ -26,7 +26,9 @@
   const save = (slot, state) => session.set(key(slot, '@server'), JSON.stringify(state))
 
   const armed = {a: null, b: null}, pending = {a: 0, b: 0}, heights = {a: 0, b: 0}
-  let said = {a: [], b: []}, waiting = {}, loading = 0, playing = false, epoch = 0, quiet = null, spoken = '', told = ''
+  // waiting holds, per example, everyone who waits for it to finish loading.
+  const waiting = {a: [], b: []}
+  let said = {a: [], b: []}, loading = 0, playing = false, epoch = 0, quiet = null, spoken = '', told = ''
   const json = (body, status = 200) => new Response(JSON.stringify(body), {status, headers: {'Content-Type': 'application/json'}})
   const dropped = () => new TypeError('Failed to fetch')
   // A fault is used up by the first request it applies to, once per example.
@@ -53,7 +55,10 @@
       const tallest = Math.max(heights.a, heights.b)
       for (const each of slots) frame(each).style.height = tallest + 'px'
     },
-    ready(slot) { waiting[slot]?.(); touch() },
+    ready(slot) {
+      for (const done of waiting[slot].splice(0)) done()
+      touch()
+    },
     // The simulated server. It mirrors the mock of the runner: the same delay before a save is answered, a
     // rejection with HTTP 422, a write whose reply is lost, a list load that fails. It stores one record per
     // key. That is an assumption of this simulation, not a fact about any backend.
@@ -180,7 +185,7 @@
     loading++
     touch()
     await Promise.all(slots.map(slot => new Promise(done => {
-      waiting[slot] = done
+      waiting[slot].push(done)
       let target = frame(slot)
       if (reload) return target.contentWindow.location.reload()
       if (fresh) {
@@ -217,10 +222,11 @@
       if (move.wait) {
         for (const end = Date.now() + 5000; Date.now() < end; await sleep(50))
           if (find(move.wait)?.innerText.trim() === move.text) return
-        throw Error(move.text)
+        throw Error('an example did not show \u201c' + move.text + '\u201d')
       }
-      const node = find(move.fill || move.click || move.double || move.in)
-      if (!node) throw Error(move.fill || move.click || move.double || move.in)
+      const selector = move.fill || move.click || move.double || move.in
+      const node = find(selector)
+      if (!node) throw Error('an example has no ' + selector)
       if (move.fill) {
         node.value = move.value
         node.dispatchEvent(new Event('input', {bubbles: true}))
@@ -251,7 +257,7 @@
       playing = false
     } catch (error) {
       playing = false
-      say('The play stopped before an example showed \u201c' + error.message + '\u201d. Choose Start over to try again.')
+      say('The play stopped: ' + error.message + '. Choose Start over to try again.')
     }
     // The examples take the focus when they move between steps. Give it back to the button that was pressed.
     button.focus()

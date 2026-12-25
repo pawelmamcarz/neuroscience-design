@@ -55,6 +55,7 @@ A page holds one card: `.card[data-card]`. `data-busy` is `true` while an exampl
 
 ## Limits
 
+- The site needs a file server, any one that answers a directory with its `index.html`. Opened from disk the page shows, and the examples stay empty.
 - The plays are verified in Chromium only. `frame.js` replaces `sessionStorage` on the example's window, which is standard behaviour and has not been checked in Firefox or Safari.
 - The accessibility scan covers the page around the examples at 1280 and 390 pixels wide, with the examples left out. The broken examples are broken on purpose.
 - The row "Changed inside a status region" is a fact about the markup. It is not screen reader output.
