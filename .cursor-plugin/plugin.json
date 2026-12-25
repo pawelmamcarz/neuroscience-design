@@ -1,0 +1,19 @@
+{
+  "name": "neuroscience-design",
+  "version": "2.5.0",
+  "description": "Design, audit, compare and test product interfaces for cognitive load, screen density, progressive disclosure, searchable dropdowns, attention, feedback, waiting, error recovery and accessibility.",
+  "author": {
+    "name": "Paweł Mamcarz"
+  },
+  "homepage": "https://github.com/pawelmamcarz/neuroscience-design",
+  "repository": "https://github.com/pawelmamcarz/neuroscience-design",
+  "license": "MIT",
+  "keywords": [
+    "ux",
+    "design-review",
+    "accessibility",
+    "cognitive-load",
+    "human-ai-interaction"
+  ],
+  "logo": ".claude-plugin/icon.png"
+}

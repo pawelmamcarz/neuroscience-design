@@ -140,11 +140,12 @@ test('field cases keep their template, count and links', async () => {
 test('Codex and Grok load the same versioned workflow as Claude Code', async () => {
   const read = path => readFile(new URL(path, root), 'utf8')
   const json = async path => JSON.parse(await read(path))
-  const [pkg, lock, plugin, claude, marketplace] = await Promise.all([
-    'package.json', 'package-lock.json', 'plugin.json', '.claude-plugin/plugin.json', '.agents/plugins/marketplace.json'
+  const [pkg, lock, plugin, claude, marketplace, cursor, gemini] = await Promise.all([
+    'package.json', 'package-lock.json', 'plugin.json', '.claude-plugin/plugin.json', '.agents/plugins/marketplace.json',
+    '.cursor-plugin/plugin.json', 'gemini-extension.json'
   ].map(json))
   assert.equal(plugin.$schema, 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json')
-  for (const manifest of [plugin, claude, lock, lock.packages['']]) {
+  for (const manifest of [plugin, claude, lock, lock.packages[''], cursor, gemini]) {
     assert.equal(manifest.name, pkg.name)
     assert.equal(manifest.version, pkg.version)
   }
