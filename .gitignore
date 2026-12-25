@@ -5,3 +5,4 @@ candidate.json
 transcripts.json
 review.json
 *.review.json
+gallery/dist/
