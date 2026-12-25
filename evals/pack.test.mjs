@@ -202,3 +202,37 @@ test('the release kit refuses arguments it does not know', () => {
   const kit = fileURLToPath(new URL('tools/release-kit.mjs', root))
   assert.throws(() => execFileSync(process.execPath, [kit, '--publish'], {stdio: 'pipe'}), error => error.status === 2)
 })
+
+test('SECURITY.md describes the skill folder and quotes the skill as they are', async () => {
+  const security = await readFile(new URL('SECURITY.md', root), 'utf8')
+  const files = await skillFiles()
+  const count = ext => files.filter(file => file.endsWith(ext)).length
+  const stated = security.match(/holds (\d+) files: (\d+) Markdown files, (\d+) JSON files, (\d+) YAML file and a licence/)
+  assert.ok(stated, 'SECURITY.md no longer states what the skill folder holds')
+  assert.deepEqual(stated.slice(1).map(Number), [files.length, count('.md'), count('.json'), count('.yaml')])
+  assert.match(security, new RegExp('The list has ' + LINK_HOSTS.length + ' hosts today'))
+  // Every sentence quoted from the skill under that heading is in SKILL.md word for word.
+  const section = security.split('## What the skill tells an agent to do')[1].split('\n## ')[0]
+  const quotes = [...section.matchAll(/"([^"]+)"/g)].map(match => match[1])
+  assert.ok(quotes.length >= 4)
+  const text = await readFile(new URL('SKILL.md', skill), 'utf8')
+  for (const quote of quotes) assert.ok(text.includes(quote), 'Not in SKILL.md: ' + quote)
+})
+
+test('the release documents link only to files and headings that exist', async () => {
+  const anchors = text => [...text.matchAll(/^#+\s+(.+)$/gm)]
+    .map(([, heading]) => heading.trim().toLowerCase().replace(/[^\w\- ]/g, '').replaceAll(' ', '-'))
+  for (const file of ['CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md', 'docs/install.md', 'docs/submissions.md']) {
+    const source = new URL(file, root)
+    const text = await readFile(source, 'utf8')
+    for (const [, link] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+      if (/^https:\/\//.test(link)) continue
+      const [path, anchor] = link.split('#')
+      const target = path ? new URL(path, source) : source
+      assert.ok(target.href.startsWith(root.href), file + ' links outside the repository to ' + link)
+      const entry = await stat(target).catch(() => null)
+      assert.ok(entry && (path.endsWith('/') ? entry.isDirectory() : entry.isFile()), file + ' links to ' + link)
+      if (anchor) assert.ok(anchors(await readFile(target, 'utf8')).includes(anchor), file + ' links to a missing heading: ' + link)
+    }
+  }
+})
