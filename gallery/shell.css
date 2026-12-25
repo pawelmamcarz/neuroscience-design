@@ -58,8 +58,10 @@ main { padding: 2rem 0 3.5rem }
 .button:hover { background: var(--soft) }
 .button.primary { color: var(--brand-ink); background: var(--brand); border-color: var(--brand) }
 .button.primary:hover { background: #0a2a26 }
-.button[aria-pressed=true] { color: var(--brand-ink); background: var(--ink); box-shadow: inset 0 0 0 2px var(--card) }
-.button[aria-pressed=true]::before { content: "\2713\00a0" / "" }
+/* A fault is a switch: a ring that fills when the fault is set. The button keeps its width in both states. */
+.button[aria-pressed]::before { content: ""; display: inline-block; width: .8125em; height: .8125em; margin-right: .5em; vertical-align: -.06em; border: 1.5px solid currentColor; border-radius: 50% }
+.button[aria-pressed=true] { color: var(--brand-ink); background: var(--ink) }
+.button[aria-pressed=true]::before { background: currentColor; box-shadow: inset 0 0 0 2.5px var(--ink) }
 .button[aria-disabled=true] { color: var(--muted); background: var(--soft); border-color: var(--line); cursor: default }
 
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; margin-top: 1.25rem }
@@ -96,6 +98,7 @@ main { padding: 2rem 0 3.5rem }
 
 .summary { margin-top: 1.25rem; padding: .75rem 1rem; font-size: 1rem; background: var(--soft); border-radius: 8px }
 .summary span { display: block }
+.summary span + span { margin-top: .25rem }
 .fix { margin-top: .875rem; max-width: 48rem; font-size: 1rem }
 .fix strong, .hand strong { font-weight: 700 }
 
@@ -152,5 +155,6 @@ main { padding: 2rem 0 3.5rem }
 @media (forced-colors: active) {
   .tag::before { display: none }
   .button[aria-pressed=true] { border-width: 3px }
+  .button[aria-pressed=true]::before { background: ButtonText; box-shadow: none }
 }
 @media print { .controls, .skip { display: none } }

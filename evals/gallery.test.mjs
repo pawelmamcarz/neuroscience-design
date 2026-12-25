@@ -3,13 +3,13 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, readdir, rm, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
 import { build, disagreements, verify } from '../gallery/build.mjs'
 import { cards, extra, pending } from '../gallery/cards.mjs'
-import { open, settled, view } from '../gallery/play.mjs'
+import { open, pressPlay, settled, view } from '../gallery/play.mjs'
 import { serve } from '../gallery/serve.mjs'
 import { fixture } from '../scripts/fixture.mjs'
 import { launch } from '../scripts/launch.mjs'
@@ -181,6 +181,34 @@ test('the first card plays from the keyboard alone, and the result is announced'
   const outline = await page.locator('[data-do=reset]').evaluate(el => getComputedStyle(el).outlineStyle + ' ' + parseFloat(getComputedStyle(el).outlineWidth))
   assert.match(outline, /^solid [2-9]/)
   await context.close()
+})
+
+test('the site works under a sub-path, as a project page is served', async t => {
+  const parent = await mkdtemp(join(tmpdir(), 'nd-gallery-path-'))
+  await symlink(out, join(parent, 'neuroscience-design'))
+  const host = serve(parent).listen(0, '127.0.0.1')
+  t.after(async () => {
+    host.closeAllConnections()
+    host.close()
+    await rm(parent, {recursive: true, force: true})
+  })
+  await once(host, 'listening')
+  const base = 'http://127.0.0.1:' + host.address().port + '/neuroscience-design/'
+  const card = manifest.cards.find(card => card.id === 'failed-load')
+  const {page, context, requests, missing} = await open(browser, base + card.path)
+  await pressPlay(page)
+  const played = await view(page)
+  assert.deepEqual(disagreements(cards.find(each => each.id === card.id), {broken: card.versions.broken.facts, fixed: card.versions.fixed.facts}, played, 'button'), [])
+  // The examples ask for /recent and /save at the root of the host. Neither leaves the page.
+  assert.deepEqual(requests.filter(url => !url.startsWith(base)), [])
+  assert.deepEqual(missing, [])
+  await page.locator('.crumbs a').click()
+  await page.waitForURL(base)
+  await context.close()
+  const direct = await open(browser, base + 'p/wizard/eager/')
+  await direct.page.waitForURL(base)
+  assert.deepEqual(direct.requests.filter(url => !url.startsWith(base)), [])
+  await direct.context.close()
 })
 
 test('opened outside the gallery, a copied page asks nothing of the network', async t => {

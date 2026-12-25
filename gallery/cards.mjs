@@ -32,7 +32,7 @@ export const cards = [
     frame: 'Save form',
     title: 'Click Save twice, quickly',
     lede: 'Both versions end on “Saved”. Nothing on either screen says how many saves were sent.',
-    hand: 'Double-click Save in each version.',
+    hand: 'Double-click Save in each version, or press Enter on it twice.',
     fix: 'The fixed version disables the button while the save is pending, so the second click sends nothing.',
     controls: [], server: 'writes',
     steps: [{double: single.action}, {wait: single.status, text: single.expected.normal}],
