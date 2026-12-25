@@ -15,6 +15,15 @@ export const tally = results => {
 }
 // One wording for the counts in every output. Untested is counted apart and never added to the passes.
 export const counted = ({pass, fail, untested}) => pass + ' passed, ' + fail + ' failed, ' + untested + ' untested'
+// A scenario can pass and still end on a page where axe found violations, and those fail the run.
+// One sentence for every output, so a count of 0 failed is never the last word on such a run. Empty without violations.
+const flagged = results => results.filter(r => r.violations?.length)
+export const axeNote = results => {
+  const hit = flagged(results)
+  if (!hit.length) return ''
+  const rules = [...new Set(hit.flatMap(r => r.violations.map(v => String(v.id))))].sort()
+  return 'axe violations in ' + hit.length + ' scenario' + (hit.length === 1 ? '' : 's') + ': ' + rules.join(', ') + '. They fail the run.'
+}
 const tri = value => value === true ? 'yes' : value === false ? 'no' : 'untested'
 const count = value => Number.isFinite(value) ? String(value) : 'n/a'
 const list = items => items.length ? '<ul>' + items.map(i => '<li>' + i + '</li>').join('') + '</ul>' : ''
@@ -71,7 +80,8 @@ function detail(r, files) {
 export function render(results, {files = [], source = ''} = {}) {
   if (!Array.isArray(results) || results.some(r => !r || typeof r !== 'object')) throw Error('Expected an array of scenario results')
   const counts = tally(results)
-  const axe = r => r.scanned === false || !r.violations ? 'not scanned'
+  const axe = axeNote(results)
+  const scan = r => r.scanned === false || !r.violations ? 'not scanned'
     : r.violations.length + ' violations, ' + count(r.incomplete) + ' incomplete'
   return `<!doctype html><html lang="en"><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
@@ -81,11 +91,11 @@ table{border-collapse:collapse;margin:.5rem 0}th,td{border:1px solid;padding:.25
 caption{text-align:left;font-weight:bold}section{border-top:1px solid;margin-top:1.5rem}</style>
 <main><h1>Flow audit report</h1>
 ${source ? '<p>Config: ' + escape(source) + '</p>' : ''}
-<p>${counts.pass} pass, ${counts.fail} fail, ${counts.untested} untested of ${results.length} scenarios.</p>
+<p>${counts.pass} pass, ${counts.fail} fail, ${counts.untested} untested of ${results.length} scenarios.${axe ? ' ' + escape(axe) : ''}</p>
 <table><caption>Summary</caption><tr><th>Scenario</th><th>Result</th><th>Requests</th><th>Writes</th><th>Blocked</th><th>axe</th></tr>
 ${results.map(r => '<tr><td><a href="#' + escape(encodeURIComponent(r.scenario)) + '">' + escape(r.scenario) + '</a></td><td>'
   + verdict(r).toUpperCase() + '</td><td>' + count(r.attempts) + '</td><td>' + count(r.writes) + '</td><td>'
-  + count(r.blocked) + '</td><td>' + escape(axe(r)) + '</td></tr>').join('\n')}</table>
+  + count(r.blocked) + '</td><td>' + escape(scan(r)) + '</td></tr>').join('\n')}</table>
 ${results.map(r => '<section id="' + escape(encodeURIComponent(r.scenario)) + '"><h2>' + escape(r.scenario) + ': '
   + verdict(r).toUpperCase() + '</h2>' + detail(r, files) + '</section>').join('\n')}
 <section><h2>Limits</h2><p>Requests are intercepted writes to the endpoint, POSTs unless the flow declares another method.
@@ -115,7 +125,10 @@ export function markdown(results, {source = '', url = '', chromium = '', playwri
   })
   const tools = [chromium && 'Chromium ' + chromium, playwright && 'Playwright ' + playwright,
     version && 'neuroscience-design ' + version].filter(Boolean).join(', ')
-  return ['## Recovery checks: ' + counted(tally(results)), '',
+  const axe = axeNote(results)
+  // The heading is what a job summary shows first. With violations it must not read as a clean run.
+  return ['## Recovery checks: ' + counted(tally(results)) + (axe ? ', ' + flagged(results).length + ' with axe violations' : ''), '',
+    ...(axe ? ['**' + cell(axe) + '**', ''] : []),
     (source ? 'Flow ' + code(source) + (url ? ' on ' + code(url) : '') + '. ' : '')
       + 'The page was loaded over HTTP on loopback. Every write to the endpoint was answered by the runner. '
       + 'Same-origin GET requests reached the local server.', '',

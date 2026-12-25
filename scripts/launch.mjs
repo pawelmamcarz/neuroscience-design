@@ -14,6 +14,13 @@ const old = version => {
   return major < floor[0] || (major === floor[0] && minor < floor[1])
 }
 
+// The command that installs the Chromium of one Playwright version. The headless shell and its option
+// arrived with Playwright 1.49. Version 1.48 has neither and runs headless from its full Chromium.
+export const installLine = version => {
+  const [major, minor] = version.split('.').map(Number)
+  return 'npx playwright@' + version + ' install chromium' + (major > 1 || minor >= 49 ? ' --only-shell' : '')
+}
+
 function load(from) {
   try {
     const require = createRequire(from)
@@ -53,6 +60,6 @@ export async function launch({channel, cwd = process.cwd()} = {}) {
       + ' on this machine. Nothing was downloaded.',
     ...why,
     'Install it yourself:',
-    '  npx playwright@' + version + ' install chromium --only-shell',
+    '  ' + installLine(version),
     'Or use an installed browser: add --channel chrome or --channel msedge.'].join('\n'))
 }

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-import { appendFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { appendFile, mkdir, open, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { once } from 'node:events'
 import { dirname, resolve } from 'node:path'
 import { audit, cases, delay, validate } from './audit-flow.mjs'
 import { fixture } from './fixture.mjs'
 import { launch } from './launch.mjs'
 import { isMain } from './main.mjs'
-import { counted, markdown, reason, render, tally, verdict } from './report.mjs'
+import { axeNote, counted, markdown, reason, render, tally, verdict } from './report.mjs'
 
 const usage = `Usage: neuroscience-design demo
        neuroscience-design check <flow.json> [--summary <file>]
@@ -35,7 +35,9 @@ fixture that holds no real data. The tool downloads nothing. Without a
 browser it prints the install command and stops.
 
 Exit codes: 0 nothing failed, 1 a scenario failed or axe found a violation,
-2 wrong usage, invalid flow file, page not served or no browser.`
+2 wrong usage, invalid flow file, page not served, no browser or a summary
+that could not be written. A run stopped by a signal reports no result and
+exits with 128 plus the signal number.`
 
 function options(argv) {
   const parsed = {files: []}
@@ -60,39 +62,88 @@ const word = result => verdict(result) === 'fail' ? 'FAIL' : verdict(result)
 const tools = env => 'Chromium ' + env.chromium + (env.channel ? ' (installed ' + env.channel + ')' : '') + ', Playwright ' + env.playwright
 const seconds = since => (Math.round((Date.now() - since) / 100) / 10).toFixed(1) + ' s'
 
-async function check({file, summary, channel}) {
+// Ctrl-C, a cancelled job and a closed terminal end the run. What ran until then is not a result: one line says so,
+// no report and no summary is written, and the exit code is 128 plus the signal number. Playwright closes its
+// browser on the same signals, which ends the scenario that is under way, but it ends the process on SIGINT only.
+const signals = {SIGHUP:129, SIGINT:130, SIGTERM:143}
+function interruptible() {
+  const abort = new AbortController()
+  const stop = {code:0, signal:abort.signal}
+  const handlers = Object.entries(signals).map(([name, code]) => [name, () => {
+    if (stop.code) return
+    stop.code = code
+    console.error('Interrupted by ' + name + '. The run did not finish, so there is no result.')
+    abort.abort()
+  }])
+  for (const [name, handler] of handlers) process.on(name, handler)
+  // After this a signal ends the process the usual way.
+  stop.release = () => { for (const [name, handler] of handlers) process.off(name, handler) }
+  return stop
+}
+
+// One GET before a browser starts. A page that is not being served is a setup problem, not fifteen failed scenarios.
+// A redirect is left to the browser, which follows it on the same origin only.
+// limit is the wait in ms. A page that takes the connection and answers late is worded apart from no server.
+export async function served(url, limit, signal) {
+  let answer = null
+  try {
+    answer = await fetch(url, {redirect:'manual', signal:AbortSignal.any([AbortSignal.timeout(limit), ...(signal ? [signal] : [])])})
+    await answer.body?.cancel()
+  } catch (error) {
+    if (signal?.aborted) throw error
+    if (error.name === 'TimeoutError') throw Error('No answer within ' + limit + ' ms from ' + url.href
+      + '\nSomething holds the port and has not answered. If the page needs longer, set "timeout" in the flow file, up to 30000.')
+    throw Error('No answer from ' + url.href + '\nStart the local fixture that serves this page, then run the check again.')
+  }
+  if (answer.status >= 400)
+    throw Error(url.href + ' answered HTTP ' + answer.status + '\nCheck that the local fixture on this port is the one that serves this page.')
+}
+
+// Finds a summary path that cannot be written before the run, not after it. Creates the folder and leaves no file.
+async function writable(path) {
+  try {
+    await mkdir(dirname(resolve(path)), {recursive:true})
+    const existed = await stat(path).then(() => true, () => false)
+    await (await open(path, 'a')).close()
+    if (!existed) await rm(path)
+  } catch (error) { throw Error('Cannot write the summary to ' + path + ' (' + (error.code ?? error.message) + ')') }
+}
+
+async function check({file, summary, channel}, stop) {
   let source = null, config = null
   try { source = await readFile(file, 'utf8') } catch { throw Error('Cannot read ' + file) }
   try { config = JSON.parse(source) } catch { throw Error(file + ' is not valid JSON') }
-  let url = null
-  try { ({url} = validate(config)) } catch (error) { throw Error(file + ': ' + error.message) }
-  // One GET before a browser starts. A page that is not being served is a setup problem, not fifteen failed scenarios.
-  // A redirect is left to the browser, which follows it on the same origin only.
-  let answer = null
-  try {
-    answer = await fetch(url, {redirect:'manual', signal:AbortSignal.timeout(5000)})
-    await answer.body?.cancel()
-  } catch { throw Error('No answer from ' + url.href + '\nStart the local fixture that serves this page, then run the check again.') }
-  if (answer.status >= 400)
-    throw Error(url.href + ' answered HTTP ' + answer.status + '\nCheck that the local fixture on this port is the one that serves this page.')
+  let url = null, timeout = null
+  try { ({url, timeout} = validate(config, {full:true})) } catch (error) { throw Error(file + ': ' + error.message) }
+  if (summary) await writable(summary)
+  // The wait is the flow's own timeout and never under five seconds.
+  await served(url, Math.max(timeout, 5000), stop.signal)
   const started = Date.now()
   const {browser, ...env} = await launch({channel})
   const dir = resolve('artifacts', String(started))
   const results = []
   const violated = result => result.violations?.length ? 'axe: ' + result.violations.map(v => v.id).join(', ') : ''
-  console.log('Recovery checks: ' + file + ' on ' + url.href)
   try {
-    await mkdir(dir, {recursive:true})
+    if (!stop.code) {
+      console.log('Recovery checks: ' + file + ' on ' + url.href)
+      await mkdir(dir, {recursive:true})
+    }
     for (const scenario of cases) {
+      if (stop.code) break
       try { results.push(await audit(browser, config, scenario, dir)) }
       catch (error) { results.push({scenario, passed:false, error:error.message}) }
+      // A scenario cut short by a signal has no result. Its error is the closed browser, not the page.
+      if (stop.code) break
       // One line as each scenario ends, so a long run shows where it is.
       console.log(row(scenario, word(results.at(-1)), [reason(results.at(-1)), violated(results.at(-1))].filter(Boolean).join('. ')))
     }
   } finally { await browser.close() }
+  if (stop.code) return stop.code
+  stop.release()
   await writeFile(resolve(dir, 'report.json'), JSON.stringify(results, null, 2))
   await writeFile(resolve(dir, 'report.html'), render(results, {files:await readdir(dir), source:file}))
   console.log(counted(tally(results)) + '. Untested is not a pass.')
+  if (axeNote(results)) console.log(axeNote(results))
   const refused = [...new Set(results.flatMap(result => result.refused ?? []))].sort()
   if (refused.length) {
     console.log('Blocked: ' + refused.join(', '))
@@ -106,14 +157,16 @@ async function check({file, summary, channel}) {
   console.log('Same-origin GET requests reached the local server.')
   const version = JSON.parse(await readFile(new URL('./package.json', import.meta.url), 'utf8')).version
   const text = markdown(results, {source:file, url:url.href, chromium:env.chromium, playwright:env.playwright, version})
-  if (summary) {
-    await mkdir(dirname(resolve(summary)), {recursive:true})
-    await writeFile(summary, text)
-  }
-  if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, text)
+  // A summary that cannot be written does not hide the run: it is said after the report folder,
+  // and a run that failed keeps exit code 1.
+  const unwritten = []
+  const put = (path, write) => write(path, text).catch(error => unwritten.push(path + ' (' + (error.code ?? error.message) + ')'))
+  if (summary) await put(summary, writeFile)
+  if (process.env.GITHUB_STEP_SUMMARY) await put(process.env.GITHUB_STEP_SUMMARY, appendFile)
   console.log('Report and screenshots:')
   console.log(dir)
-  return results.some(result => result.passed === false || result.violations?.length) ? 1 : 0
+  for (const path of unwritten) console.error('Could not write the summary to ' + path)
+  return results.some(result => result.passed === false || result.violations?.length) ? 1 : unwritten.length ? 2 : 0
 }
 
 const five = ['normal', 'slow', 'reject', 'lost', 'double']
@@ -134,7 +187,7 @@ export function expectation(correct, broken) {
   return null
 }
 
-async function demo({channel}) {
+async function demo({channel}, stop) {
   const started = Date.now()
   const {browser, ...env} = await launch({channel})
   console.log('Recovery checks demo. One Save button on two versions of a page, served by')
@@ -150,6 +203,7 @@ async function demo({channel}) {
     pages = await Promise.all(['/', '/broken'].map(async path => {
       const results = []
       for (const scenario of five) {
+        if (stop.code) break
         try { results.push(await audit(browser, flow(path), scenario)) }
         catch (error) { results.push({scenario, passed:false, error:error.message}) }
       }
@@ -160,6 +214,9 @@ async function demo({channel}) {
     server.closeAllConnections()
     server.close()
   }
+  // Stopped by a signal: the runs that were cut short say nothing about the pages, so no table and no verdict.
+  if (stop.code) return stop.code
+  stop.release()
   const [correct, broken] = pages
   const line = (name, how, left, right) => ('  ' + name.padEnd(10) + how.padEnd(33) + left.padEnd(10) + right).trimEnd()
   console.log(line('scenario', 'how the runner answers the save', 'correct', 'double-submit'))
@@ -185,6 +242,7 @@ async function demo({channel}) {
 
 // Returns the exit code. fallback is the flow file used when check names none.
 export async function main(argv, {fallback} = {}) {
+  const stop = interruptible()
   try {
     const parsed = options(argv)
     const [command, ...files] = parsed.files
@@ -196,18 +254,26 @@ export async function main(argv, {fallback} = {}) {
     if (command === 'demo') {
       if (files.length) throw Error('demo takes no file')
       if (parsed.summary) throw Error('--summary belongs to check')
-      return await demo(parsed)
+      return await demo(parsed, stop)
     }
     if (command === 'check') {
       if (!files.length && fallback) files.push(fallback)
       if (files.length !== 1) throw Error('Name one flow file: neuroscience-design check <flow.json>')
-      return await check({file:files[0], summary:parsed.summary, channel:parsed.channel})
+      return await check({file:files[0], summary:parsed.summary, channel:parsed.channel}, stop)
     }
     throw Error('Unknown command ' + command + '. Run neuroscience-design --help.')
   } catch (error) {
+    // After a signal the error is the interrupted step, and the signal has been named already.
+    if (stop.code) return stop.code
     console.error(error.message)
     return 2
-  }
+  } finally { stop.release() }
 }
 
-if (isMain(import.meta.url)) process.exitCode = await main(process.argv.slice(2))
+// Sets the exit code. After a signal the process ends here: nothing that is still open may keep it running.
+export const finish = code => {
+  if (Object.values(signals).includes(code)) process.exit(code)
+  process.exitCode = code
+}
+
+if (isMain(import.meta.url)) finish(await main(process.argv.slice(2)))

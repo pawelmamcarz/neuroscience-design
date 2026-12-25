@@ -167,8 +167,16 @@ export function fixture() {
 }
 
 // Serves the fixture on loopback. The flow files in evals/ expect port 4179. Port 0 asks for a free one.
+// This is the command: a port that is not a number or is taken ends it with one line and exit code 2.
 export function listen(port = process.argv[2] ?? 4179) {
+  const stop = message => {
+    console.error(message)
+    process.exit(2)
+  }
+  if (!/^\d+$/.test(String(port)) || Number(port) > 65535) stop('Port must be a number from 0 to 65535, got ' + port)
   const server = fixture().listen(Number(port),'127.0.0.1',() => console.log('Fixture ready on port ' + server.address().port))
+  server.on('error', error => stop(error.code === 'EADDRINUSE'
+    ? 'Port ' + port + ' is in use. Stop the other process or pass another port.' : 'The fixture did not start: ' + error.message))
   return server
 }
 if (isMain(import.meta.url)) listen()

@@ -1,18 +1,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { execFile } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { createServer } from 'node:http'
+import { connect } from 'node:net'
 import { readFileSync } from 'node:fs'
 import { mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { audit, cases, validate } from '../scripts/audit-flow.mjs'
-import { expectation } from '../scripts/cli.mjs'
+import { expectation, served } from '../scripts/cli.mjs'
 import { fixture } from '../scripts/fixture.mjs'
-import { launch } from '../scripts/launch.mjs'
-import { markdown } from '../scripts/report.mjs'
+import { installLine, launch } from '../scripts/launch.mjs'
+import { axeNote, markdown, render } from '../scripts/report.mjs'
 import config from './flow.json' with {type:'json'}
 import outside from './flow-method.json' with {type:'json'}
 
@@ -21,9 +22,26 @@ const script = name => fileURLToPath(new URL('scripts/' + name, root))
 const pkg = JSON.parse(await readFile(script('package.json'), 'utf8'))
 
 // Runs a script in its own process. Resolves with the exit code and both streams, never rejects.
+// On a hosted runner GITHUB_STEP_SUMMARY is set for the whole job. It is blanked here, so these runs,
+// some of them on pages that are broken on purpose, write nothing into the summary of the job that runs the tests.
 const run = (file, args = [], {cwd, env} = {}) => new Promise(done =>
-  execFile(process.execPath, [file, ...args], {cwd, env: {...process.env, ...env}, encoding: 'utf8'},
+  execFile(process.execPath, [file, ...args], {cwd, env: {...process.env, GITHUB_STEP_SUMMARY: '', ...env}, encoding: 'utf8'},
     (error, stdout, stderr) => done({code: error ? error.code : 0, stdout, stderr})))
+// The same, with a signal sent once the output holds a marker. Resolves when the process has ended,
+// or with code 'alive' when it is still running five seconds after the signal.
+const interrupted = (args, signal, marker, {cwd, env} = {}) => new Promise(done => {
+  const child = spawn(process.execPath, [script('cli.mjs'), ...args], {cwd, env: {...process.env, GITHUB_STEP_SUMMARY: '', ...env}})
+  let stdout = '', stderr = '', sent = false, timer = null
+  child.stderr.on('data', chunk => { stderr += chunk })
+  child.stdout.on('data', chunk => {
+    stdout += chunk
+    if (sent || !stdout.includes(marker)) return
+    sent = true
+    child.kill(signal)
+    timer = setTimeout(() => { child.kill('SIGKILL'); done({code: 'alive', stdout, stderr}) }, 5000)
+  })
+  child.on('close', (code, by) => { clearTimeout(timer); done({code: code ?? by, stdout, stderr}) })
+})
 const scratch = async t => {
   const dir = await mkdtemp(join(tmpdir(), 'nd-cli-'))
   t.after(() => rm(dir, {recursive: true, force: true}))
@@ -82,6 +100,12 @@ test('bad arguments exit 2 with one reason and start no browser', async t => {
     [['check', await file('remote.json', {...config, url: 'https://example.com/'})], /loopback/],
     [['check', await file('method.json', {...config, method: 'GET'})], /method must be POST, PUT, PATCH or DELETE/],
     [['check', await file('ignore.json', {...config, ignore: 'cdn.example.invalid'})], /ignore takes a list/],
+    // Every run exercises normal, reject and lost, so a flow without their texts is an invalid file, not eight failures.
+    [['check', await file('bare.json', {...config, expected: undefined})], /bare\.json: Supply expected terminal text for normal, reject and lost/],
+    [['check', await file('half.json', {...config, expected: {normal: 'Saved'}})], /Supply expected terminal text for normal, reject and lost/],
+    [['check', await file('typed.json', {...config, expected: {...config.expected, pending: 5}})], /expected takes text/],
+    // A summary that cannot be written is found before the run, not after it. Here its path is a folder.
+    [['check', await file('served.json', {...config, url: origin + '/'}), '--summary', '.'], /Cannot write the summary to \. \(EISDIR\)/],
     // A valid flow whose page is not being served: a setup problem, named once, before a browser starts.
     [['check', await file('closed.json', {...config, url: 'http://127.0.0.1:' + closed + '/'})], /No answer from http:\/\/127\.0\.0\.1:\d+\/\nStart the local fixture/],
     // Something answers on the port, but not with this page.
@@ -115,6 +139,62 @@ test('flow validation covers method, ignore and unknown keys', () => {
   assert.throws(() => validate({...flow, colour: 'red', ingore: []}), /Unknown flow key: colour, ingore/)
   assert.throws(() => validate([]), /one JSON object/)
   assert.throws(() => validate({...flow, url: undefined}), /loopback/)
+  // One scenario may run without terminal texts. A full run needs normal, reject and lost. pending is optional.
+  for (const expected of [undefined, {}, {normal: 'Saved', lost: 'x'}, {normal: 'Saved', reject: 'x', lost: ''}]) {
+    assert.doesNotThrow(() => validate({...flow, expected}), JSON.stringify(expected))
+    assert.throws(() => validate({...flow, expected}, {full: true}), /Supply expected terminal text for normal, reject and lost/)
+  }
+  assert.doesNotThrow(() => validate({...flow, expected: {normal: 'Saved', reject: 'x', lost: 'y'}}, {full: true}))
+  for (const expected of ['Saved', null, ['Saved'], {normal: 5}, {normal: 'Saved', pending: null}])
+    assert.throws(() => validate({...flow, expected}), /expected takes text for pending, normal, reject and lost/, JSON.stringify(expected))
+})
+
+test('the install line fits the Playwright version that was found', () => {
+  // The headless shell and its option arrived with Playwright 1.49. Version 1.48 knows neither.
+  assert.equal(installLine('1.48.0'), 'npx playwright@1.48.0 install chromium')
+  assert.equal(installLine('1.48.2'), 'npx playwright@1.48.2 install chromium')
+  assert.equal(installLine('1.49.0'), 'npx playwright@1.49.0 install chromium --only-shell')
+  assert.equal(installLine('1.66.0'), 'npx playwright@1.66.0 install chromium --only-shell')
+  assert.equal(installLine('1.100.0'), 'npx playwright@1.100.0 install chromium --only-shell')
+})
+
+test('the fixture names a bad port in one line and exits 2', async t => {
+  const taken = createServer().listen(0, '127.0.0.1')
+  t.after(() => taken.close())
+  await once(taken, 'listening')
+  const {port} = taken.address()
+  for (const file of [script('fixture.mjs'), fileURLToPath(new URL('evals/fixture.mjs', root))]) {
+    for (const [arg, pattern] of [[String(port), new RegExp('^Port ' + port + ' is in use\\. Stop the other process or pass another port\\.\n$')],
+      ['abc', /^Port must be a number from 0 to 65535, got abc\n$/], ['70000', /^Port must be a number from 0 to 65535, got 70000\n$/],
+      ['-1', /^Port must be a number from 0 to 65535, got -1\n$/]]) {
+      const result = await run(file, [arg])
+      assert.deepEqual([result.code, result.stdout], [2, ''], arg + ': ' + result.stderr)
+      assert.match(result.stderr, pattern)
+    }
+  }
+})
+
+test('the first request waits as long as it is told and words a slow answer apart from none', async t => {
+  let wait = 0
+  const slow = createServer((req, res) => setTimeout(() => res.end('ok'), wait)).listen(0, '127.0.0.1')
+  t.after(() => { slow.closeAllConnections(); slow.close() })
+  await once(slow, 'listening')
+  const url = new URL('http://127.0.0.1:' + slow.address().port + '/page')
+  wait = 400
+  await assert.rejects(served(url, 150), error => {
+    assert.match(error.message, /^No answer within 150 ms from http:\/\/127\.0\.0\.1:\d+\/page\n/)
+    assert.match(error.message, /"timeout"/)
+    assert.doesNotMatch(error.message, /Start the local fixture/)
+    return true
+  })
+  // The same page with a longer wait is a page that answers.
+  await served(url, 2000)
+  const idle = createServer().listen(0, '127.0.0.1')
+  await once(idle, 'listening')
+  const closed = new URL('http://127.0.0.1:' + idle.address().port + '/')
+  idle.close()
+  await once(idle, 'close')
+  await assert.rejects(served(closed, 2000), /^Error: No answer from http:\/\/127\.0\.0\.1:\d+\/\nStart the local fixture/)
 })
 
 test('every bundled flow file passes validation', async () => {
@@ -218,7 +298,8 @@ test('summary is Markdown with verdicts and reasons and no page text', () => {
     {scenario: 'slow', passed: false, error: 'locator.click: Timeout | exceeded\nCall log:\n  - <button>Secret</button>'},
     {scenario: 'reject', passed: true, violations: [{id: 'label', count: 2}, {id: 'color-contrast', count: 1}]}
   ], {source: 'flows/save`draft.json', url: 'http://127.0.0.1:4179/', chromium: '160.0', playwright: '1.66.0', version: '3.0.0'})
-  assert.match(text, /^## Recovery checks: 2 passed, 2 failed, 1 untested\n/)
+  // A scenario that passed on a page with axe violations still fails the run, so the heading says so.
+  assert.match(text, /^## Recovery checks: 2 passed, 2 failed, 1 untested, 1 with axe violations\n\n\*\*axe violations in 1 scenario: color-contrast, label\. They fail the run\.\*\*\n/)
   for (const row of ['| normal | pass | |', '| double | **FAIL** | Expected 1 PUT to the endpoint, counted 2 |',
     '| back | untested | Needs steps and a back declaration |', '| slow | **FAIL** | Error: locator.click: Timeout \\| exceeded |',
     '| reject | pass | axe: label, color-contrast |'])
@@ -230,6 +311,37 @@ test('summary is Markdown with verdicts and reasons and no page text', () => {
   assert.match(text, /answered by the runner/)
   assert.doesNotMatch(text, /Secret|Call log|your app|production|staging/i)
   assert.ok(text.endsWith('\n'))
+  // Without a violation the heading and the text are as before.
+  const clean = [{scenario: 'normal', passed: true, violations: []}, {scenario: 'back', passed: null, untested: 'x', violations: []}]
+  assert.match(markdown(clean), /^## Recovery checks: 1 passed, 0 failed, 1 untested\n\nThe page was loaded/)
+  assert.equal(axeNote(clean), '')
+  const flagged = [...clean, {scenario: 'slow', passed: true, violations: [{id: 'image-alt', count: 1}]},
+    {scenario: 'double', passed: false, failure: 'x', violations: [{id: 'image-alt', count: 1}, {id: 'label', count: 1}]}]
+  assert.equal(axeNote(flagged), 'axe violations in 2 scenarios: image-alt, label. They fail the run.')
+  // The static report says it next to its own counts.
+  assert.match(render(flagged), /2 pass, 1 fail, 1 untested of 4 scenarios\. axe violations in 2 scenarios: image-alt, label\. They fail the run\.<\/p>/)
+  assert.match(render(clean), /1 pass, 0 fail, 1 untested of 2 scenarios\.<\/p>/)
+})
+
+test('a browser that goes away during a scenario leaves no proxy listening', async t => {
+  let browser = null
+  // The browser is closed while the page is being fetched, so the scenario holds an open context at that moment.
+  const server = fixture().on('request', () => setImmediate(() => browser.close())).listen(0, '127.0.0.1')
+  t.after(() => { server.closeAllConnections(); server.close() })
+  await once(server, 'listening')
+  ;({browser} = await launch())
+  t.after(() => browser.close())
+  let proxy = null
+  const open = browser.newContext.bind(browser)
+  browser.newContext = options => {
+    proxy = new URL(options.proxy.server)
+    return open(options)
+  }
+  await assert.rejects(audit(browser, {...config, url: 'http://127.0.0.1:' + server.address().port + '/'}, 'slow'))
+  assert.equal(proxy.hostname, '127.0.0.1')
+  const outcome = await new Promise(done => connect(Number(proxy.port), '127.0.0.1')
+    .once('connect', function () { this.destroy(); done('listening') }).once('error', error => done(error.code)))
+  assert.equal(outcome, 'ECONNREFUSED')
 })
 
 test('method and ignore', async t => {
@@ -291,6 +403,40 @@ test('method and ignore', async t => {
     const early = await audit(browser, {...patch, url: local + '/early'}, 'normal')
     assert.equal(early.failure, 'Page wrote before commit')
     // No write reached the local server in any run.
+    assert.ok(hits.length && hits.every(hit => hit.startsWith('GET ')), hits.join(', '))
+  })
+  await t.test('a write to the endpoint path that is not the declared write is named, not offered to ignore', async () => {
+    const page = `<!doctype html><html lang="en"><title>Near miss</title>
+      <main><h1>Near miss</h1><button id="save">Save</button><p role="status" id="status">Ready</p></main><script>
+      const message = document.querySelector('#status')
+      const how = new URLSearchParams(location.search)
+      document.querySelector('#save').onclick = async () => {
+        try { message.textContent = (await fetch('/save' + (how.get('query') ?? ''), {method: how.get('method')})).ok ? 'Saved' : 'Rejected. Correct input.' }
+        catch { message.textContent = 'Outcome unknown. Check status.' }
+      }</script></html>`
+    const hits = []
+    const server = createServer((req, res) => {
+      hits.push(req.method + ' ' + req.url)
+      res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'}).end(page)
+    }).listen(0, '127.0.0.1')
+    t.after(() => server.close())
+    await once(server, 'listening')
+    const local = 'http://127.0.0.1:' + server.address().port
+    const base = {...plain, url: local + '/?method=POST&query=' + encodeURIComponent('?draft=1')}
+    const query = 'Write to the endpoint path used another query string than the flow declares'
+    const extra = await audit(browser, base, 'normal')
+    // The reason names the cause. The query string itself is not copied, and nothing is listed for ignore.
+    assert.deepEqual([extra.failure, extra.refused, extra.blocked, extra.attempts], [query, undefined, 1, 0])
+    assert.doesNotMatch(JSON.stringify(extra), /draft/)
+    // An ignore entry cannot swallow the write under test. The reason stays.
+    const swallowed = await audit(browser, {...base, ignore: [local + '/save?']}, 'normal')
+    assert.deepEqual([swallowed.failure, swallowed.ignored, swallowed.blocked], [query, 0, 1])
+    // The other way round: the flow declares a query and the page sends none.
+    const missing = await audit(browser, {...base, url: local + '/?method=POST', endpoint: '/save?v=2'}, 'normal')
+    assert.equal(missing.failure, query)
+    // The browser sends a lower-case patch as it is written, and a server reads that as another method.
+    const lower = await audit(browser, {...base, url: local + '/?method=patch', method: 'PATCH'}, 'normal')
+    assert.deepEqual([lower.failure, lower.refused], ['Write to the endpoint used patch, the flow declares PATCH', undefined])
     assert.ok(hits.length && hits.every(hit => hit.startsWith('GET ')), hits.join(', '))
   })
   await t.test('ignored requests are dropped, counted apart and never forwarded', async () => {
@@ -398,12 +544,86 @@ test('command line runs', {concurrency: 3}, async t => {
   }))
 
   runs.push(t.test('check exits 1 on a failed scenario and names the reason', async () => {
-    const failed = await checked([await flowFile('broken.json', {...config, url: origin + '/broken'}), '--summary', 'summary.md'])
+    // The job summary cannot be written here: its path is a folder. That is said after the run and keeps exit code 1.
+    const failed = await checked([await flowFile('broken.json', {...config, url: origin + '/broken'}), '--summary', 'summary.md'],
+      {GITHUB_STEP_SUMMARY: dir})
     assert.equal(failed.code, 1, failed.stdout + failed.stderr)
     assert.ok(failed.rows.includes('  double     FAIL      Expected 1 POST to the endpoint, counted 2'))
     assert.ok(failed.rows.includes('7 passed, 1 failed, 7 untested. Untested is not a pass.'))
+    assert.ok(!failed.rows.some(row => row.startsWith('axe violations')))
     assert.ok((await readFile(join(failed.cwd, 'summary.md'), 'utf8'))
       .includes('| double | **FAIL** | Expected 1 POST to the endpoint, counted 2 |\n'))
+    assert.ok(failed.rows.at(-1).startsWith(join(failed.cwd, 'artifacts')), failed.rows.at(-1))
+    assert.equal(failed.stderr, 'Could not write the summary to ' + dir + ' (EISDIR)\n')
+  }))
+
+  runs.push(t.test('a summary that cannot be written after a clean run is said last and exits 2', async () => {
+    const ok = await checked([await flowFile('unwritten.json', {...config, url: origin + '/'})], {GITHUB_STEP_SUMMARY: dir})
+    assert.equal(ok.code, 2, ok.stdout + ok.stderr)
+    assert.ok(ok.rows.includes('8 passed, 0 failed, 7 untested. Untested is not a pass.'))
+    assert.ok(ok.rows.at(-1).startsWith(join(ok.cwd, 'artifacts')), ok.rows.at(-1))
+    assert.equal(ok.stderr, 'Could not write the summary to ' + dir + ' (EISDIR)\n')
+  }))
+
+  runs.push(t.test('axe violations alone fail the run and every output says so', async () => {
+    // The correct Save page with one picture that has no text alternative.
+    const html = (await (await fetch(origin + '/')).text())
+      .replace('<main>', '<main><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">')
+    const server = createServer((req, res) => res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'}).end(html)).listen(0, '127.0.0.1')
+    t.after(() => { server.closeAllConnections(); server.close() })
+    await once(server, 'listening')
+    const axe = await checked([await flowFile('axe.json', {...config, url: 'http://127.0.0.1:' + server.address().port + '/'}), '--summary', 'axe.md'])
+    assert.equal(axe.code, 1, axe.stdout + axe.stderr)
+    assert.ok(axe.rows.includes('  normal     pass      axe: image-alt'))
+    const counts = axe.rows.indexOf('8 passed, 0 failed, 7 untested. Untested is not a pass.')
+    assert.ok(counts > 0, axe.stdout)
+    assert.equal(axe.rows[counts + 1], 'axe violations in 8 scenarios: image-alt. They fail the run.')
+    const summary = await readFile(join(axe.cwd, 'axe.md'), 'utf8')
+    assert.match(summary, /^## Recovery checks: 8 passed, 0 failed, 7 untested, 8 with axe violations\n\n\*\*axe violations in 8 scenarios: image-alt\. They fail the run\.\*\*\n/)
+    assert.ok(summary.includes('| normal | pass | axe: image-alt |\n'))
+    assert.match(await readFile(join(axe.rows.at(-1), 'report.html'), 'utf8'), /8 pass, 0 fail, 7 untested of 15 scenarios\. axe violations in 8 scenarios: image-alt\. They fail the run\./)
+  }))
+
+  runs.push(t.test('a page that answers its first request late is checked, not reported as missing', async () => {
+    // Slower than five seconds on the first request only, and inside the timeout the flow declares.
+    let first = true
+    const html = await (await fetch(origin + '/')).text()
+    const server = createServer((req, res) => {
+      const send = () => res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'}).end(html)
+      if (first) setTimeout(send, 5300)
+      else send()
+      first = false
+    }).listen(0, '127.0.0.1')
+    t.after(() => { server.closeAllConnections(); server.close() })
+    await once(server, 'listening')
+    const late = await checked([await flowFile('late.json', {...config, url: 'http://127.0.0.1:' + server.address().port + '/', timeout: 8000})])
+    assert.equal(late.code, 0, late.stdout + late.stderr)
+    assert.ok(late.rows.includes('8 passed, 0 failed, 7 untested. Untested is not a pass.'))
+  }))
+
+  // A cancelled job gets SIGINT and then SIGTERM. A closed terminal sends SIGHUP.
+  for (const [signal, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]])
+    runs.push(t.test('check stopped by ' + signal + ' exits ' + code + ' and reports nothing', async () => {
+      const cwd = await mkdtemp(join(dir, 'stop-'))
+      const step = join(cwd, 'step.md')
+      const flow = join(dir, await flowFile('stop-' + signal + '.json', {...config, url: origin + '/'}))
+      // The signal is sent when the first scenario has been listed, so the run is under way.
+      const stopped = await interrupted(['check', flow, '--summary', 'summary.md'], signal, '\n  normal ', {cwd, env: {GITHUB_STEP_SUMMARY: step}})
+      assert.equal(stopped.code, code, stopped.stdout + stopped.stderr)
+      assert.equal(stopped.stderr, 'Interrupted by ' + signal + '. The run did not finish, so there is no result.\n')
+      assert.doesNotMatch(stopped.stdout, /FAIL|passed,|Report and screenshots|answered by the runner/)
+      // No report, no summary and nothing added to the job summary.
+      const written = await readdir(cwd, {recursive: true})
+      assert.deepEqual(written.filter(name => /report\.|\.md$/.test(name)), [], written.join(', '))
+    }))
+
+  runs.push(t.test('demo stopped by SIGTERM exits 143 and prints no verdict', async () => {
+    const cwd = await mkdtemp(join(dir, 'stop-demo-'))
+    const stopped = await interrupted(['demo'], 'SIGTERM', 'synthetic data.\n', {cwd})
+    assert.equal(stopped.code, 143, stopped.stdout + stopped.stderr)
+    assert.equal(stopped.stderr, 'Interrupted by SIGTERM. The run did not finish, so there is no result.\n')
+    assert.doesNotMatch(stopped.stdout, /FAIL|Verdict|did not behave|scenario/)
+    assert.deepEqual(await readdir(cwd), [])
   }))
 
   runs.push(t.test('a PUT page with outside requests: fails as a POST flow, passes with method and ignore', async () => {

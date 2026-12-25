@@ -81,9 +81,15 @@ const flag = value => typeof value === 'boolean'
 // The two ways the load scenario can fail a request.
 const kinds = ['status', 'network']
 
+// The texts of the status element a flow may declare under expected.
+const texts = ['pending', 'normal', 'reject', 'lost']
+const missing = 'Supply expected terminal text for normal, reject and lost'
+
 // Checks a flow file without opening a page and throws the first problem found.
 // Returns the parsed parts the runner uses. ignore comes back as absolute URL prefixes.
-export function validate(config) {
+// full is for a run of every scenario: the eight that always run need the texts for normal, reject and lost.
+// One scenario alone may need fewer, and load and enter need none, so audit asks for them per scenario.
+export function validate(config, {full = false} = {}) {
   if (!plain(config)) throw Error('A flow file must hold one JSON object')
   const extra = Object.keys(config).filter(key => !known.includes(key))
   if (extra.length) throw Error('Unknown flow key: ' + extra.join(', '))
@@ -105,6 +111,9 @@ export function validate(config) {
     throw Error('Each step needs an action selector, expected status text and optional status selector and string fill values')
   const timeout = config.timeout ?? 5000
   if (!Number.isInteger(timeout) || timeout < 100 || timeout > 30000) throw Error('Use a timeout of 100 to 30000 ms')
+  if (!maybe(config.expected, v => plain(v) && texts.every(key => maybe(v[key], value => typeof value === 'string'))))
+    throw Error('expected takes text for ' + texts.slice(0, -1).join(', ') + ' and ' + texts.at(-1))
+  if (full && !['normal', 'reject', 'lost'].every(key => text(config.expected?.[key]))) throw Error(missing)
   const {retry, resend, load, enter, live} = config
   if (!maybe(retry, v => plain(v) && maybe(v.action, text) && maybe(v.values, flag)))
     throw Error('retry takes an optional action selector and values flag')
@@ -294,10 +303,20 @@ export async function audit(browser, config, scenario, output) {
         if (scenario === 'lost') return route.abort('failed')
         return route.fulfill({ json: config.success ?? {ok:true} })
       }
+      // A browser sends patch as it is written, in lower case. It is a write all the same.
+      const write = methods.includes(request.method().toUpperCase())
       // The endpoint was written with a method the flow does not declare. Named here, since the count alone would not say it.
-      if (target.href === endpoint.href && methods.includes(request.method())) {
+      if (target.href === endpoint.href && write) {
         blocked++
         fail('Write to the endpoint used ' + request.method() + ', the flow declares ' + method)
+        return route.abort()
+      }
+      // A write to the endpoint's path with another query string is not the declared write either. It is named
+      // before ignore is read and is not listed as refused: an ignore entry cannot make the write under test pass.
+      // The query string is not copied into the reason.
+      if (target.origin === endpoint.origin && target.pathname === endpoint.pathname && write) {
+        blocked++
+        fail('Write to the endpoint path used another query string than the flow declares')
         return route.abort()
       }
       // Dropped like any other request outside the allowed set, but declared by the flow, so it does not fail the run.
@@ -553,7 +572,7 @@ export async function audit(browser, config, scenario, output) {
     let expected = config.expected?.[first ?? scenario] ?? config.expected?.normal
     const second = scenario === 'resend' ? resend.expected ?? config.expected?.normal : config.expected?.normal
     if (!noCommit && (!expected || (first && !config.expected[first]) || (twice && !second)))
-      throw Error('Supply expected terminal text for normal, reject and lost')
+      throw Error(missing)
     let terminal = null
     if (!failure && twice) {
       const rejected = scenario === 'retry'
@@ -679,9 +698,12 @@ export async function audit(browser, config, scenario, output) {
     if (failure) result.failure = failure
     return {...result, passed, scanned, violations, incomplete}
   } finally {
-    await context?.close()
-    proxy.closeAllConnections()
-    proxy.close()
+    // The proxy is closed whatever the context does. Closing the context throws when the browser is already gone,
+    // and a proxy left listening would keep the process alive.
+    try { await context?.close() } finally {
+      proxy.closeAllConnections()
+      proxy.close()
+    }
   }
 }
 
@@ -689,5 +711,4 @@ export async function audit(browser, config, scenario, output) {
 // with the repository's sample flow when none is named.
 // No await at the top level: cli.mjs imports this module, and each would wait for the other.
 if (isMain(import.meta.url)) import('./cli.mjs')
-  .then(({ main }) => main(['check', ...process.argv.slice(2)], {fallback: 'evals/flow.json'}))
-  .then(code => { process.exitCode = code })
+  .then(({ main, finish }) => main(['check', ...process.argv.slice(2)], {fallback: 'evals/flow.json'}).then(finish))
