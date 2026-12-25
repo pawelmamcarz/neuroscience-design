@@ -183,6 +183,64 @@ test('the first card plays from the keyboard alone, and the result is announced'
   await context.close()
 })
 
+test('a play on the index leaves the page of the first card unplayed', async () => {
+  // Both pages show the first pair, and one tab keeps one session store for the whole site.
+  const {page, context} = await open(browser, origin + '/')
+  await pressPlay(page)
+  assert.equal((await view(page)).broken.writes, 2)
+  await page.locator('.bugs a').first().click()
+  await page.waitForURL(origin + '/' + manifest.cards[0].path)
+  await settled(page)
+  const fresh = await view(page)
+  assert.deepEqual([fresh.broken.status, fresh.broken.writes, fresh.fixed.status, fresh.fixed.writes], ['Ready', 0, 'Ready', 0])
+  for (const slot of ['a', 'b']) assert.ok(await page.frameLocator('iframe[data-slot=' + slot + ']').locator('#save').isEnabled(), 'Save in ' + slot)
+  // The index still holds its own play.
+  await page.goBack()
+  await page.waitForURL(origin + '/')
+  await settled(page)
+  const kept = await view(page)
+  assert.deepEqual([kept.broken.status, kept.broken.writes, kept.fixed.writes], ['Saved', 2, 1])
+  await context.close()
+})
+
+test('after a play the focus is where the visitor left it', async () => {
+  const active = page => page.evaluate(() => document.activeElement.textContent.trim())
+  const onScreen = locator => locator.evaluate(el => {
+    const box = el.getBoundingClientRect()
+    return box.top >= 0 && box.bottom <= innerHeight
+  })
+  for (const id of ['double-submit', 'lost-reply']) {
+    // A short window, so the footer is below the fold and focusing a link there scrolls the page.
+    const {page, context} = await open(browser, origin + '/bug/' + id + '/', {width: 1280, height: 600})
+    await settled(page)
+    const play = page.locator('[data-do=play]'), link = page.locator('.foot a', {hasText: 'Repository'})
+    // Nobody moved: the focus is on the button that was pressed, also when an example took it during the play.
+    await play.focus()
+    await page.keyboard.press('Enter')
+    await settled(page)
+    assert.equal(await active(page), 'Play it for me', id)
+    // The visitor moves on to the footer while the play runs. In the order form each later step takes the focus
+    // into the example. Either way it ends on the link, and the link is in view.
+    await page.keyboard.press('Enter')
+    await page.waitForFunction(() => document.querySelector('.card').dataset.playing === 'true')
+    await link.focus()
+    assert.ok(await page.evaluate(() => scrollY > 0), id + ' scrolled to the footer')
+    await settled(page)
+    assert.equal(await active(page), 'Repository', id)
+    assert.ok(await onScreen(link), id + ' keeps the link in view')
+    await context.close()
+  }
+})
+
+test('the title of the index fits all seven cards', async () => {
+  const [, title] = /<title>([^<]*)<\/title>/.exec(await built('index.html'))
+  assert.equal(title, 'Play the Bug: seven small bugs to play in the browser')
+  // Three of the broken versions never show the word, so the title must not promise it.
+  const shown = manifest.cards.map(card => JSON.stringify(card.versions.broken.facts))
+  assert.ok(shown.filter(facts => !facts.includes('Saved')).length >= 3, shown.join(' '))
+  assert.doesNotMatch(title, /Saved/)
+})
+
 test('the site works under a sub-path, as a project page is served', async t => {
   const parent = await mkdtemp(join(tmpdir(), 'nd-gallery-path-'))
   await symlink(out, join(parent, 'neuroscience-design'))

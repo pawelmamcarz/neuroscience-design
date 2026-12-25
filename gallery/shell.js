@@ -20,7 +20,10 @@
     remove(key) { try { sessionStorage.removeItem(key) } catch { memory.delete(key) } },
     keys() { try { return Object.keys(sessionStorage) } catch { return [...memory.keys()] } }
   }
-  const key = (slot, name) => 'ptb:' + data.id + ':' + slot + ':' + name
+  // One store per page. The index and the page of the first card show the same pair, and a play on one of them
+  // must not open the other one already played.
+  const prefix = 'ptb:' + location.pathname + ':' + data.id + ':'
+  const key = (slot, name) => prefix + slot + ':' + name
   const empty = () => ({writes: 0, records: 0, keys: [], loads: 0, failed: 0, log: []})
   const load = slot => { try { return JSON.parse(session.get(key(slot, '@server'))) || empty() } catch { return empty() } }
   const save = (slot, state) => session.set(key(slot, '@server'), JSON.stringify(state))
@@ -201,7 +204,7 @@
 
   function reset() {
     epoch++
-    for (const name of session.keys()) if (name.startsWith('ptb:' + data.id + ':')) session.remove(name)
+    for (const name of session.keys()) if (name.startsWith(prefix)) session.remove(name)
     for (const slot of slots) armed[slot] = null
     said = {a: [], b: []}
     spoken = ''
@@ -244,6 +247,11 @@
 
   async function play(button) {
     playing = true
+    // Where the visitor went on this page while the play ran, if anywhere. An example that takes the focus
+    // raises no such event here, so this is the visitor's own move.
+    let moved = null
+    const follow = event => { if (event.target !== button) moved = event.target }
+    document.addEventListener('focusin', follow)
     touch()
     try {
       await reset()
@@ -259,8 +267,12 @@
       playing = false
       say('The play stopped: ' + error.message + '. Choose Start over to try again.')
     }
-    // The examples take the focus when they move between steps. Give it back to the button that was pressed.
-    button.focus()
+    document.removeEventListener('focusin', follow)
+    // The examples take the focus when they move between steps. It goes back to the button that was pressed,
+    // or to where the visitor went in the meantime. A visitor who moved on and still has the focus keeps it.
+    const active = document.activeElement
+    const taken = !active || active === document.body || slots.some(slot => active === frame(slot))
+    if (taken || !moved) (moved?.isConnected ? moved : button).focus()
     touch()
   }
 

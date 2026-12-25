@@ -261,7 +261,7 @@ ${manifest.pending.map(row => `    <li><span class="what">${escape(row.what)}</s
     <div><dt>The check</dt><dd>The runner is in the <a href="${repo}">repository</a>. In a clone with its dependencies installed, <code>npm run demo</code> runs five scenarios on the first pair and reports the same failure.</dd></div>
   </dl>
 </section>`
-  return page(site, {index: 0, up: '', main, title: 'Play the Bug: seven bugs behind a screen that says Saved',
+  return page(site, {index: 0, up: '', main, title: 'Play the Bug: seven small bugs to play in the browser',
     description: 'Seven small bugs to play in the browser: a page that looks fine while something else went wrong, next to the fixed version, with the line a browser check prints for each.'})
 }
 
