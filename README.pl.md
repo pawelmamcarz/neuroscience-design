@@ -1,6 +1,6 @@
 # <img src="docs/brand/neuroscience-design-logo.svg" width="510" alt="Neuroscience Design">
 
-Skill dla agentów kodujących, który sprawdza, co użytkownik widzi po kliknięciu: informację zwrotną, oczekiwanie, drugie kliknięcie, odrzucony zapis, utraconą odpowiedź, wyjście z błędu i dostępność. Działa w Claude Code, Codexie, Grok Build i innych agentach, które czytają skille.
+Skill dla agentów kodujących, który sprawdza, co użytkownik widzi po kliknięciu: informację zwrotną, oczekiwanie, drugie kliknięcie, odrzucony zapis, utraconą odpowiedź, wyjście z błędu i dostępność. Dla Claude Code, Codexa, Grok Build i innych agentów, które czytają skille.
 
 <img src="docs/demo/hero.gif" width="830" alt="W dwóch wersjach tego samego formularza kliknięto Save dwa razy, zanim przyszła odpowiedź. Obie pokazują Saved, ale symulowany serwer wadliwej wersji zapisał 2 rekordy, a poprawionej 1. Polecenie npm run demo oblewa stronę, która wysłała 2 zapisy.">
 
@@ -8,7 +8,7 @@ Zrzuty ekranu pierwszej karty galerii, krok po kroku. Między dwoma kliknięciam
 
 **[Wypróbuj w przeglądarce](https://pawelmamcarz.github.io/neuroscience-design/)** · [Instalacja](#instalacja) · [English](README.md)
 
-Galeria ma siedem par stron: wada obok poprawionej wersji. Serwer jest w niej symulowany wewnątrz strony: to, co tam wpisujesz i klikasz, zostaje w Twojej przeglądarce. Galeria, skill i materiały źródłowe są po angielsku. Agent odpowiada w języku użytkownika.
+Galeria ma siedem par stron: wada obok poprawionej wersji. Serwer jest w niej symulowany wewnątrz strony: to, co tam wpisujesz i klikasz, zostaje w Twojej przeglądarce. Jeśli ten adres nie odpowiada, zbuduj tę samą stronę z klonu repozytorium: po poleceniach przygotowujących, które znajdziesz niżej, uruchom `npm run gallery:build`, a potem `node gallery/serve.mjs`. Galeria, skill i materiały źródłowe są po angielsku. Agent odpowiada w języku użytkownika.
 
 **Claude Code**, w sesji:
 
@@ -30,7 +30,9 @@ codex plugin add neuroscience-design@neuroscience-design
 npx skills add pawelmamcarz/neuroscience-design@v3.0.0 --skill neuroscience-design --agent codex
 ```
 
-Polecenia są zgodne z dokumentacją producentów i przypinają tag `v3.0.0`. 25 grudnia 2026 r. te same trzy narzędzia zainstalowały wtyczkę lub skill z lokalnego klonu. W [docs/install.md](docs/install.md) są tamte polecenia z wynikami, pozostali agenci i sposób odinstalowania. [SECURITY.md](SECURITY.md) opisuje, co instalacja kopiuje na Twój komputer. Oba dokumenty są po angielsku.
+To ostatnie narzędzie zada pytanie. Sprawdza skill w swoim rejestrze skills.sh, a ten nadal pokazuje jeden negatywny wynik skanera z 17 grudnia 2026 r. W wersji 1.12.2 narzędzie wypisuje takie zastrzeżenia i pyta, czy kontynuować, a domyślna odpowiedź to „Nie”. Wiadomo to z kodu źródłowego narzędzia. Samego pytania nie zaobserwowano tutaj przy uruchomieniu. [SECURITY.md](SECURITY.md#scanner-results) wymienia trzy zastrzeżenia i opisuje, co zmieniło wydanie 2.2.4.
+
+Polecenia są zgodne z dokumentacją producentów i przypinają tag `v3.0.0`, więc instalacja wykonana w ten sposób ma pozostać przy wersji 3.0.0. Aby przejść na nowsze wydanie, usuń instalację i dodaj ją ponownie z nowym tagiem albo użyj poleceń z sekcji [Instalacja](#instalacja), które podążają za najnowszym commitem. 25 grudnia 2026 r. te same trzy narzędzia zainstalowały wtyczkę lub skill z lokalnego klonu. W [docs/install.md](docs/install.md) są tamte polecenia z wynikami, pozostali agenci i sposób odinstalowania. [SECURITY.md](SECURITY.md) opisuje, co instalacja kopiuje na Twój komputer. Oba dokumenty są po angielsku.
 
 **Uruchom test w przeglądarce samodzielnie**, z klonu repozytorium. Bez modelu i bez klucza.
 

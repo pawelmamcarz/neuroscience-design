@@ -8,7 +8,7 @@ Screenshots of the first card of the gallery, one step at a time. The page clock
 
 **[Play it in your browser](https://pawelmamcarz.github.io/neuroscience-design/)** · [Install](#install) · [Polski](README.pl.md)
 
-The gallery has seven pairs of pages, each a defect next to its fix. Its server is simulated inside the page: what you type and click there stays in your browser.
+The gallery has seven pairs of pages, each a defect next to its fix. Its server is simulated inside the page: what you type and click there stays in your browser. If that address does not answer, build the same site from a clone: after the setup lines further down, run `npm run gallery:build` and then `node gallery/serve.mjs`.
 
 **Claude Code**, in a session:
 
@@ -30,7 +30,9 @@ codex plugin add neuroscience-design@neuroscience-design
 npx skills add pawelmamcarz/neuroscience-design@v3.0.0 --skill neuroscience-design --agent codex
 ```
 
-These lines follow each vendor's documentation and pin the tag `v3.0.0`. On 2026-12-25 the same three tools installed the plugin or the skill from a local clone. [docs/install.md](docs/install.md) has those lines with their results, the other agents and how to remove an install. [SECURITY.md](SECURITY.md) says what an install copies to your machine.
+Expect a question from that last tool. It looks the skill up in its registry, skills.sh, which still lists one failing scanner audit dated 17 December 2026. Version 1.12.2 of the tool prints such findings and asks whether to go on, and the default answer is No. This is read from the tool's source. The question was not seen in a run here. [SECURITY.md](SECURITY.md#scanner-results) lists the three findings and what release 2.2.4 changed.
+
+These lines follow each vendor's documentation and pin the tag `v3.0.0`, so an install made with them is meant to stay on 3.0.0. For a later release, remove the install and add it again with the new tag, or use the forms under [Install](#install), which follow the latest commit. On 2026-12-25 the same three tools installed the plugin or the skill from a local clone. [docs/install.md](docs/install.md) has those lines with their results, the other agents and how to remove an install. [SECURITY.md](SECURITY.md) says what an install copies to your machine.
 
 **Run the browser check yourself**, from a clone. No model and no key.
 

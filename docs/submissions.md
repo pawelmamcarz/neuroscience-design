@@ -32,36 +32,52 @@ These forbid machine-written or machine-submitted entries. Do not paste text fro
 
 ## Release day, in this order
 
-The order matters. A link or a command that goes public before the thing behind it exists fails for the first visitors.
+The order matters. A link or a command that goes public before the thing behind it exists fails for the first visitors. The first screen of the README has three of them: the link to the gallery, the install lines that name the tag `v3.0.0`, and the `npx skills` line.
 
-1. **Turn on Pages.** Settings, Pages, Source: "GitHub Actions". One time. The gallery is built by the Pages workflow. If that workflow runs only from `main`, the gallery appears after the merge in step 3. Either way, open the gallery address and confirm it is live before step 4.
-2. **Publish the runner to npm, then check it from an empty folder.** The name `neuroscience-design` was free on 2026-12-25: the registry answered "404 Not Found". The package is the [scripts/](../scripts/) folder.
+1. **Turn on Pages and limit who can deploy.** Settings, Pages, Source: "GitHub Actions". One time. Then Settings, Environments, `github-pages`: in the "Deployment branches" dropdown choose "Selected branches and tags" and add a rule for the branch `main`. GitHub's documentation recommends this rule. If the environment is not listed yet, GitHub's documentation says it is created automatically: add the rule after step 3. The workflow also skips its deploy job on every ref but `main`.
+2. **Merge to `main` and push the tag in one sitting.** Merge the pull request, then at once:
    ```sh
+   git switch main && git pull
+   git tag v3.0.0
+   git push origin v3.0.0
+   ```
+   Do not wait for the workflows between the merge and the tag. The three install blocks at the top of both READMEs name `v3.0.0` and fail until the tag exists.
+3. **Wait for the test workflow and the Gallery workflow. Then open `https://pawelmamcarz.github.io/neuroscience-design/`.** It is the first link in both READMEs, and the site exists only after the Gallery workflow has run on `main`. The workflow had never run on 2026-12-25, and the repository had Pages switched off that day. If the run fails, the link is dead: start it again under Actions, "Gallery", "Run workflow" on `main`, or fix the cause and push. Until the address answers, the README's own fallback is the local build, `npm run gallery:build` and `node gallery/serve.mjs`. Do not go on to step 10 before the address answers.
+4. **Run the three install blocks from the top of the README once, with the real tools.** Use a fresh home folder or a machine where the plugin is not installed.
+   ```text
+   /plugin marketplace add pawelmamcarz/neuroscience-design#v3.0.0
+   /plugin install neuroscience-design@neuroscience-design
+   ```
+   ```sh
+   codex plugin marketplace add pawelmamcarz/neuroscience-design --ref v3.0.0
+   codex plugin add neuroscience-design@neuroscience-design
+   npx skills add pawelmamcarz/neuroscience-design@v3.0.0 --skill neuroscience-design --agent codex
+   ```
+   Nobody has run them in this form: they need the tag. Then, in [install.md](install.md), replace "From the vendor's documentation, not run" on those three rows with the day and the result, and correct the README if a line differs. Watch what `npx skills` asks. The README says it shows the failing audit and asks with No as the default answer. That was read in the source of `skills` 1.12.2 and not seen in a run. This run is a public install: the tool sends an anonymous install record to its registry unless `DISABLE_TELEMETRY=1` is set, and with that variable set it also skips the audit lookup, so the question does not appear.
+5. **Create the GitHub release `v3.0.0` with three files attached together.** Build them from the tag:
+   ```sh
+   node tools/release-kit.mjs --ref v3.0.0
+   ```
+   This writes `neuroscience-design-plugin-3.0.0.zip`, `neuroscience-design-skill-3.0.0.zip` and `SHA256SUMS` to `artifacts/release/`. The same commit always gives the same checksums.
+   Create the release as a **draft**, attach all three files, then publish. Do not publish with one file attached. Gemini CLI 0.74.1 treats a release with exactly one asset as the extension archive, so a lone file would be installed in place of the repository. With several assets it uses the source of the tag.
+6. **Publish the runner to npm, then check it from an empty folder.** Do it from the tagged commit, after the merge: the README inside the package links to files on `main`. The name `neuroscience-design` was free on 2026-12-25: the registry answered "404 Not Found". The package is the [scripts/](../scripts/) folder.
+   ```sh
+   git switch --detach v3.0.0
    cd scripts
    npm pack --dry-run
    npm publish
    ```
-   On 2026-12-25 `npm pack` listed 9 files and made a tarball of 34,686 bytes. Then, in a new empty folder on a machine with Chrome installed:
+   On 2026-12-25 `npm pack` listed 9 files and made a tarball of 38,100 bytes. Then, in a new empty folder on a machine with Chrome installed:
    ```sh
    npx neuroscience-design demo --channel chrome
    ```
    Expect ten runs, the verdict and exit code 0. Without `--channel`, on a machine that has no Chromium for that Playwright version, expect the message "Nothing was downloaded" with the install line, and exit code 2. Both results were seen on 2026-12-25 with the package installed from the tarball file, not from the registry.
    After the publish, edit the section "After the package is on npm" in [install.md](install.md): remove the "Not available yet" paragraph and record the day you ran the line.
    If you decide not to publish, skip this step. The README and the install guide already show `npm run demo` from a clone.
-3. **Merge to `main`.** Wait for the test workflow and the Pages workflow to finish.
-4. **Create the GitHub release `v3.0.0` with three files attached together.** Build them from the tag:
-   ```sh
-   git switch main && git pull
-   git tag v3.0.0
-   git push origin v3.0.0
-   node tools/release-kit.mjs --ref v3.0.0
-   ```
-   This writes `neuroscience-design-plugin-3.0.0.zip`, `neuroscience-design-skill-3.0.0.zip` and `SHA256SUMS` to `artifacts/release/`. The same commit always gives the same checksums.
-   Create the release as a **draft**, attach all three files, then publish. Do not publish with one file attached. Gemini CLI 0.74.1 treats a release with exactly one asset as the extension archive, so a lone file would be installed in place of the repository. With several assets it uses the source of the tag.
-5. **Run "Sync Claude Directory" by hand the same day.** Actions, "Sync Claude Directory", "Run workflow". Then check that the branch `dist/claude` has a new commit. The release event did not start the job last time.
-6. **Upload the social preview.** Settings, General, Social preview. Use `docs/demo/social-preview.png`, 1280 by 640. GitHub asks for a PNG, JPG or GIF under 1 MB. There is no documented API for this.
-7. **Edit the About text and topics.** A proposal is [below](#about-text-and-topics). Turn off the Wiki and Projects tabs if you do not use them. Both were on, on 2026-12-25.
-8. **Only then post anything.** Hacker News first, at a time when you can answer for six hours, linking to the page where the thing can be tried. Then the other places you chose. Each text written by you.
+7. **Run "Sync Claude Directory" by hand the same day.** Actions, "Sync Claude Directory", "Run workflow". Then check that the branch `dist/claude` has a new commit. The release event did not start the job last time.
+8. **Upload the social preview.** Settings, General, Social preview. Use `docs/demo/social-preview.png`, 1280 by 640. GitHub asks for a PNG, JPG or GIF under 1 MB. There is no documented API for this.
+9. **Edit the About text and topics.** A proposal is [below](#about-text-and-topics). Turn off the Wiki and Projects tabs if you do not use them. Both were on, on 2026-12-25.
+10. **Only then post anything.** Hacker News first, at a time when you can answer for six hours, linking to the page where the thing can be tried. Then the other places you chose. Each text written by you.
 
 ## About text and topics
 
@@ -85,9 +101,9 @@ claude-code-plugin gemini-cli-extension grok-build playwright ux-audit wcag
 
 | Channel | What makes the listing appear | State |
 | --- | --- | --- |
-| Gemini CLI extension gallery | A public repository with the topic `gemini-cli-extension` and a `gemini-extension.json` at the root of the default branch. The gallery crawls daily. No form. | The file is in 3.0.0. `gemini extensions validate` accepted it on 2026-12-25. Add the topic in step 7. The manifest was checked against `https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md` as fetched that day. |
+| Gemini CLI extension gallery | A public repository with the topic `gemini-cli-extension` and a `gemini-extension.json` at the root of the default branch. The gallery crawls daily. No form. | The file is in 3.0.0. `gemini extensions validate` accepted it on 2026-12-25. Add the topic in step 9. The manifest was checked against `https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md` as fetched that day. |
 | skills.sh | Appears by itself from installs with `npx skills`. No form. | Already listed, with the audit described above. |
-| Claude Directory | Follows the branch `dist/claude`. | Already listed. Step 5 updates it. |
+| Claude Directory | Follows the branch `dist/claude`. | Already listed. Step 7 updates it. |
 
 ## Channels that need you
 

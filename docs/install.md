@@ -49,7 +49,7 @@ For `--agent`, `npx skills` 1.12.2 accepts these names among others: `claude-cod
 Two things to know about `npx skills`:
 
 - For a public GitHub source it sends an anonymous install record to the skills.sh registry and looks up that registry's audits. Both stop when `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` is set. This is from the tool's documentation.
-- The registry showed a failing audit for this skill on 2026-12-25. The tool's documentation says that for a flagged skill it prints the findings and asks before it goes on, and that with `-y` or without a terminal it warns and installs. That prompt was not observed here. [SECURITY.md](../SECURITY.md#scanner-results) lists the findings and what changed since.
+- The registry showed a failing audit for this skill on 2026-12-25. For a skill with such an audit, version 1.12.2 prints the findings under "Security Risk Assessments" and asks "Security findings flagged above. Proceed with installation anyway?". The default answer is No, so pressing Enter cancels the install. With `--yes` it prints the findings and installs without asking. This was read in the source of `skills` 1.12.2. The tool's documentation adds that without a terminal it warns and installs. The question was not seen in a run here: the runs below used a local folder and had the lookup switched off. [SECURITY.md](../SECURITY.md#scanner-results) lists the findings and what changed since.
 
 ## What was run
 
