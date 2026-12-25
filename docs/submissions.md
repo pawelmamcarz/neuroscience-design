@@ -26,7 +26,7 @@ These forbid machine-written or machine-submitted entries. Do not paste text fro
    claude plugin validate . --profile directory --strict
    ```
    The second line was run on 2026-12-25 against a local clone, with Claude Code 2.1.358: 1 skill, 9 commands, "Validation passed".
-4. **Check the Directory package size.** A dry run of the packager on a scratch clone, with a local tag `v3.0.0`, gave 397,977 bytes of text against the limit of 512,000. Any later change to the skill or the commands changes that number.
+4. **Check the Directory package size.** A dry run of the packager on a scratch clone, with a local tag `v3.0.0`, gave 398,720 bytes of text against the limit of 512,000. Any later change to the skill or the commands changes that number.
 5. **Click through the gallery** on a phone, in Firefox and in Safari.
 6. **Ask about a new scan, if you want one.** The public listing still shows the audit of 2026-12-17 with one "Fail". The registry's documentation calls its audits routine and names no way to request one. Its footer has a Contact link, and the tool is open source at `vercel-labs/skills`. If you write, the checkable fact is this: all three flagged passages were in release 2.2.3 and were changed in 2.2.4, published the same day. [SECURITY.md](../SECURITY.md#scanner-results) has the commands that show it. Nobody can promise the verdict will change.
 
@@ -41,13 +41,13 @@ The order matters. A link or a command that goes public before the thing behind 
    npm pack --dry-run
    npm publish
    ```
-   On 2026-12-25 `npm pack` listed 9 files and made a tarball of 34,359 bytes. Then, in a new empty folder on a machine with Chrome installed:
+   On 2026-12-25 `npm pack` listed 9 files and made a tarball of 34,686 bytes. Then, in a new empty folder on a machine with Chrome installed:
    ```sh
    npx neuroscience-design demo --channel chrome
    ```
    Expect ten runs, the verdict and exit code 0. Without `--channel`, on a machine that has no Chromium for that Playwright version, expect the message "Nothing was downloaded" with the install line, and exit code 2. Both results were seen on 2026-12-25 with the package installed from the tarball file, not from the registry.
    After the publish, edit the section "After the package is on npm" in [install.md](install.md): remove the "Not available yet" paragraph and record the day you ran the line.
-   If you decide not to publish, skip this step. The README and the install guide already lead with `npm run demo` from a clone.
+   If you decide not to publish, skip this step. The README and the install guide already show `npm run demo` from a clone.
 3. **Merge to `main`.** Wait for the test workflow and the Pages workflow to finish.
 4. **Create the GitHub release `v3.0.0` with three files attached together.** Build them from the tag:
    ```sh
@@ -244,6 +244,6 @@ Do not add: a comparison with other tools, a claim about attention, conversion o
 ## After the release
 
 - Deploy the website only after the GitHub release, so that its facts point to a public release. A new social image there needs a new file name, because the old one is cached for a long time.
-- Decide what happens to the offer of ten free reviews. It had no request by 2026-12-25.
+- Decide what happens to the offer of ten free reviews.
 - Answer every issue and comment within a day during the first two weeks.
 - Update the "Scanner results" section of [SECURITY.md](../SECURITY.md) when the public page changes.
