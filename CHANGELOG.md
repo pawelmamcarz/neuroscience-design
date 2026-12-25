@@ -9,6 +9,7 @@ What changed in each release, newest first. Dates are the day the GitHub release
 - Seven install lines that name GitHub were run on 2026-12-25, after the tag `v3.0.0` was published: Codex CLI, Gemini CLI (the extension and the skill), Grok CLI, GitHub Copilot CLI and `npx skills` as written, and Claude Code in its shell form, `claude plugin ...`. [docs/install.md](docs/install.md) gives the tool version and the result for each of them. The lines for VS Code, Antigravity, Devin, Kiro and `gh skill` are still not run, and so is the `/plugin` form typed in a Claude Code session. No line changed.
 - Both READMEs say what was asked in the `npx skills` 1.12.2 run: npm's question about downloading the tool, then where to install, then whether to go on after the failing audit, with No as the default. Without a terminal the line installed nothing. They also say which of the three install blocks at the top were run from GitHub.
 - [SECURITY.md](SECURITY.md) says what each installer copied when the source was GitHub, and has a row for the Grok CLI.
+- The runner is on the npm registry as `neuroscience-design` 3.0.0 since 2026-12-25, with the files of `scripts/` at the tag. [docs/install.md](docs/install.md) no longer says that it is unpublished. Its section "From npm" gives the lines that were run against the registry that day, with what each printed, and marks one line as not run.
 
 ## 3.0.0
 

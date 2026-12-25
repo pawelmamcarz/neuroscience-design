@@ -106,7 +106,7 @@ Run on 2026-12-25 on the archives built from this repository: both lines ended i
 
 The runner is optional and separate from the skill. It opens a page on loopback only, on an isolated local fixture with synthetic data.
 
-### Today, from a clone
+### From a clone
 
 ```sh
 npm ci --ignore-scripts
@@ -118,20 +118,22 @@ npm run demo
 - `npx playwright install chromium --only-shell`: run on 2026-12-25 with Playwright 1.66.0, in a fresh clone with an empty browser cache. It downloaded Chrome Headless Shell 160.0.8195.19, 131.1 MiB, and FFmpeg, 2.2 MiB. `npm run demo` then passed with that browser.
 - `npm run demo`: run on 2026-12-25. Ten runs in 4.8 s, the verdict printed, exit 0. No model and no key.
 
-### After the package is on npm
+### From npm
 
-**Not available yet.** The runner is not published. On 2026-12-25 the npm registry answered "404 Not Found" for the name `neuroscience-design`. Until the maintainer publishes it, this line fails:
+The runner is on the npm registry as `neuroscience-design`. Version 3.0.0 was published on 2026-12-25 from [scripts/](../scripts/) at the tag `v3.0.0`. Checked that day between 15:55 and 16:02 UTC: the registry listed 3.0.0 as `latest`, with 9 files, 117,116 bytes unpacked and the shasum `a291e3027dd615f543ca77cf4968f29773589e30`, and each of the 9 files in its tarball was identical to the same file in `scripts/` at the tag. The registry also lists a version `0.0.0-stage` with 2 files, which its own description calls a "Temporary package placeholder for staged publishing".
 
 ```sh
 npx neuroscience-design demo
 ```
 
-Not run in that form. What was run on 2026-12-25 is the same package, packed from [scripts/](../scripts/) with `npm pack` and installed from the file into an empty folder:
+That line needs a Chromium that fits the Playwright version npm installs with the package. On a machine without one it prints the command that installs it and stops. The rows below were run on 2026-12-25 against the registry, on Linux with Node 22.23.5 and npm 10.9.9, each from an empty folder with a fresh home folder and an empty npm cache. One row is marked as not run.
 
 | Line | Result |
 | --- | --- |
-| `npx neuroscience-design --version` | `3.0.0` |
-| `npx neuroscience-design demo` | No matching Chromium on the machine. It printed "Nothing was downloaded", the install line `npx playwright@1.66.1 install chromium --only-shell` and the `--channel` option. Exit 2 in under a second. |
-| `npx neuroscience-design demo --channel chrome` | Ten runs in 5.6 s with the installed Chrome, the verdict printed, exit 0. |
+| `npx neuroscience-design --version` | Run without a terminal. npm printed that it would install `neuroscience-design@3.0.0`, then came `3.0.0`. |
+| `npx neuroscience-design demo` | Run on a pseudo-terminal. npm first asked "Need to install the following packages: neuroscience-design@3.0.0 Ok to proceed? (y)". After Enter: "No Chromium for Playwright 1.66.1 on this machine. Nothing was downloaded.", then the install line `npx playwright@1.66.1 install chromium --only-shell` and the `--channel` option. Exit code 2. The home folder had no browser cache afterwards. |
+| `npx playwright@1.66.1 install chromium --only-shell`, then the demo line again | Not run. No browser was downloaded for Playwright 1.66.1, so the one-line form has not been seen to pass with Playwright's own Chromium. |
+| `npx neuroscience-design demo --channel chrome` | Run without a terminal, on a machine with Chrome for Testing 158.0.8127.88 installed. Ten runs in 5.8 s with Playwright 1.66.1, the verdict printed, exit code 0. |
+| `npm install --ignore-scripts neuroscience-design@3.0.0 playwright@1.66.0` then `npx --no-install neuroscience-design demo` | Run without a terminal. The first line added 6 packages. For the second line `PLAYWRIGHT_BROWSERS_PATH` named the folder into which `npx playwright install chromium --only-shell` had downloaded the browser for Playwright 1.66.0 earlier that day. Ten runs in 4.9 s with Chromium 160.0.8195.19 and Playwright 1.66.0, the verdict printed, exit code 0. |
 
-The package needs Node 22.12 or later. Playwright is a peer dependency, and npm installed it with the package. The runner downloads no browser by itself.
+The package needs Node 22.12 or later. Playwright is a peer dependency, and npm installed it with the package: version 1.66.1 on 2026-12-25, the latest that day. The runner downloads no browser by itself.

@@ -33,7 +33,7 @@ The skill is a set of instructions that an agent reads. It cannot enforce anythi
 
 ## What the browser runner can touch
 
-The runner in [scripts/](scripts/) is separate from the skill and optional. Nothing starts it for you. A person runs it from a clone, or from the npm package once that is published.
+The runner in [scripts/](scripts/) is separate from the skill and optional. Nothing starts it for you. A person runs it from a clone, or from the npm package `neuroscience-design`, published as version 3.0.0 on 2026-12-25.
 
 - It opens pages over HTTP on loopback only: `localhost`, `127.0.0.1` or `[::1]`. Any other address stops the run before a browser starts.
 - It answers every write to the declared endpoint itself. The write is not sent on.

@@ -61,7 +61,7 @@ The order matters. A link or a command that goes public before the thing behind 
    ```
    This writes `neuroscience-design-plugin-3.0.0.zip`, `neuroscience-design-skill-3.0.0.zip` and `SHA256SUMS` to `artifacts/release/`. The same commit always gives the same checksums.
    Create the release as a **draft**, attach all three files, then publish. Do not publish with one file attached. Gemini CLI 0.74.1 treats a release with exactly one asset as the extension archive, so a lone file would be installed in place of the repository. With several assets it uses the source of the tag.
-6. **Publish the runner to npm, then check it from an empty folder.** Do it from the tagged commit, after the merge: the README inside the package links to files on `main`. The name `neuroscience-design` was free on 2026-12-25: the registry answered "404 Not Found". The package is the [scripts/](../scripts/) folder.
+6. **Publish the runner to npm, then check it from an empty folder.** Do it from the tagged commit, after the merge: the README inside the package links to files on `main`. The package is the [scripts/](../scripts/) folder.
    ```sh
    git switch --detach v3.0.0
    cd scripts
@@ -72,9 +72,8 @@ The order matters. A link or a command that goes public before the thing behind 
    ```sh
    npx neuroscience-design demo --channel chrome
    ```
-   Expect ten runs, the verdict and exit code 0. Without `--channel`, on a machine that has no Chromium for that Playwright version, expect the message "Nothing was downloaded" with the install line, and exit code 2. Both results were seen on 2026-12-25 with the package installed from the tarball file, not from the registry.
-   After the publish, edit the section "After the package is on npm" in [install.md](install.md): remove the "Not available yet" paragraph and record the day you ran the line.
-   If you decide not to publish, skip this step. The README and the install guide already show `npm run demo` from a clone.
+   Expect ten runs, the verdict and exit code 0. Without `--channel`, on a machine that has no Chromium for that Playwright version, expect the message "Nothing was downloaded" with the install line, and exit code 2. After a publish, record in the section "From npm" of [install.md](install.md) the day you ran each line and what it printed.
+   State on 2026-12-25: done for 3.0.0. Before the publish this file recorded that the registry answered "404 Not Found" for the name. Checked between 15:55 and 16:02 UTC, the registry listed `neuroscience-design` 3.0.0 as `latest`, with 9 files and a tarball of 38,100 bytes, each file identical to the same file in `scripts/` at the tag. It also listed a placeholder version, `0.0.0-stage`. Both results above were then seen with the package from the registry, and the demo also passed with Playwright 1.66.0 and the Chromium that belongs to it. The section "From npm" has the lines and the results. Not seen: the line without `--channel` passing with the Chromium of the Playwright version that npm installs with the package, 1.66.1 that day. No browser was downloaded for that version.
 7. **Run "Sync Claude Directory" by hand the same day.** Actions, "Sync Claude Directory", "Run workflow". Then check that the branch `dist/claude` has a new commit. The release event did not start the job last time.
 8. **Upload the social preview.** Settings, General, Social preview. Use `docs/demo/social-preview.png`, 1280 by 640. GitHub asks for a PNG, JPG or GIF under 1 MB. There is no documented API for this.
 9. **Edit the About text and topics.** A proposal is [below](#about-text-and-topics). Turn off the Wiki and Projects tabs if you do not use them. Both were on, on 2026-12-25.
