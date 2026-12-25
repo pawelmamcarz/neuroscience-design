@@ -41,7 +41,7 @@ This copies the 60 text files of the skill folder and nothing else.
 | Any agent the `skills` tool knows | `npx skills add pawelmamcarz/neuroscience-design@v3.0.0 --skill neuroscience-design --agent codex` | Run on 2026-12-25 with `skills` 1.12.2, in a terminal. After Enter at "Installation scope" and `y` at the security question it copied the 60 files to `.agents/skills/neuroscience-design` in the current folder and wrote `skills-lock.json` there. The three notes below say what it asks. |
 | GitHub CLI 2.90 or later | `gh skill install pawelmamcarz/neuroscience-design neuroscience-design@v3.0.0 --agent codex --scope user` | From the vendor's documentation, not run. The GitHub CLI at hand on 2026-12-25 was 2.89.0, which answers `unknown command "skill"`. |
 | Gemini CLI | `gemini skills install https://github.com/pawelmamcarz/neuroscience-design.git --path skills/neuroscience-design` | Run on 2026-12-25 with Gemini CLI 0.74.1. It asked "Do you want to continue? [y/N]", and after `y` it copied the 60 files to `~/.gemini/skills/neuroscience-design`. With no answer it cancels with exit 1. No pin documented. |
-| Claude apps | Download `neuroscience-design-skill-3.0.0.zip` from the release. In Customize, Skills, choose "Upload a skill". | Not run. The steps were not read first-hand in the vendor's documentation. |
+| Claude apps | Get `neuroscience-design-skill-3.0.0.zip`. The release `v3.0.0` carries no files yet, so build the archive from a clone as [check a download](#check-a-download) says. In Customize, Skills, choose "Upload a skill". | Not run. The steps were not read first-hand in the vendor's documentation. |
 | Anything else | Give the agent [SKILL.md](../skills/neuroscience-design/SKILL.md) and the guides it links, next to your screenshots, code or recording. | No install. Markdown needs no runtime and no key. |
 
 For `--agent`, `npx skills` 1.12.2 accepts these names among others: `claude-code`, `codex`, `cursor`, `gemini-cli`, `github-copilot`, `grok`, `opencode`, `amp`, `goose`, `cline`, `junie`, `zed`, `kiro-cli`, `devin`, `windsurf`, `antigravity`. Several names can follow one `--agent`.
@@ -94,13 +94,26 @@ For a skill installed with `npx skills`, the tool's documentation gives `npx ski
 
 ## Check a download
 
-A release with assets carries `neuroscience-design-skill-<version>.zip`, `neuroscience-design-plugin-<version>.zip` and `SHA256SUMS`. In the folder that holds all three:
+A release with assets carries `neuroscience-design-skill-<version>.zip`, `neuroscience-design-plugin-<version>.zip` and `SHA256SUMS`. The release `v3.0.0` carried none of them when it was checked on 2026-12-25 at 16:14 UTC, so for 3.0.0 there is nothing to download yet. Build the three files instead, in a clone that has the tag `v3.0.0`:
+
+```sh
+node tools/release-kit.mjs --ref v3.0.0
+```
+
+The tool needs Node 22.2 or later and Git. It reads the tracked files of that one commit only and writes the three files to `artifacts/release/`. Run on 2026-12-25 in a clone from GitHub, and once more with `--out` naming another folder: the plugin archive had 78 files and 685,234 bytes, the skill archive 60 files and 634,303 bytes, and both runs gave these checksums.
+
+```text
+5fa968fddcbc8a7260156b1c134e0d3511f0fac24cfb3f65fe7de0f70d5d9a2c  neuroscience-design-plugin-3.0.0.zip
+3bf34fc7143339541e903a97476b4b9370ccf829da12a93c8d1f4ee687b84409  neuroscience-design-skill-3.0.0.zip
+```
+
+Then, in the folder that holds all three files:
 
 ```sh
 sha256sum -c SHA256SUMS
 ```
 
-Run on 2026-12-25 on the archives built from this repository: both lines ended in "OK". To build the same archives from a clone, use `node tools/release-kit.mjs`. It needs Node 22.2 or later and Git, and it reads tracked files of one commit only.
+Run on 2026-12-25 on those archives: both lines ended in "OK". That line shows that the archives match the `SHA256SUMS` file next to them. Compare the checksums with the two above to see that your build matches the one made here.
 
 ## The browser runner
 
@@ -120,7 +133,7 @@ npm run demo
 
 ### From npm
 
-The runner is on the npm registry as `neuroscience-design`. Version 3.0.0 was published on 2026-12-25 from [scripts/](../scripts/) at the tag `v3.0.0`. Checked that day between 15:55 and 16:02 UTC: the registry listed 3.0.0 as `latest`, with 9 files, 117,116 bytes unpacked and the shasum `a291e3027dd615f543ca77cf4968f29773589e30`, and each of the 9 files in its tarball was identical to the same file in `scripts/` at the tag. The registry also lists a version `0.0.0-stage` with 2 files, which its own description calls a "Temporary package placeholder for staged publishing".
+The runner is on the npm registry as `neuroscience-design`. Version 3.0.0 was published on 2026-12-25 and holds the files of [scripts/](../scripts/) at the tag `v3.0.0`. Checked that day between 15:55 and 16:02 UTC: the registry listed 3.0.0 as `latest`, with 9 files, 117,116 bytes unpacked and the shasum `a291e3027dd615f543ca77cf4968f29773589e30`, and each of the 9 files in its tarball was identical to the same file in `scripts/` at the tag. The registry also lists a version `0.0.0-stage` with 2 files, which its own description calls a "Temporary package placeholder for staged publishing".
 
 ```sh
 npx neuroscience-design demo

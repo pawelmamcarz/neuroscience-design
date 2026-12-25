@@ -10,8 +10,10 @@ What changed in each release, newest first. Dates are the day the GitHub release
 - Both READMEs say what was asked in the `npx skills` 1.12.2 run: npm's question about downloading the tool, then where to install, then whether to go on after the failing audit, with No as the default. Without a terminal the line installed nothing. They also say which of the three install blocks at the top were run from GitHub.
 - [SECURITY.md](SECURITY.md) says what each installer copied when the source was GitHub, and has a row for the Grok CLI.
 - The runner is on the npm registry as `neuroscience-design` 3.0.0 since 2026-12-25, with the files of `scripts/` at the tag. [docs/install.md](docs/install.md) no longer says that it is unpublished. Its section "From npm" gives the lines that were run against the registry that day, with what each printed, and marks one line as not run.
+- The 3.0.0 heading below has its date: the GitHub release was published on 2026-12-25 at 15:18 UTC.
+- [docs/submissions.md](docs/submissions.md) has a state line on each release-day step, with the time of the check. The release `v3.0.0` carries no files yet, so [docs/install.md](docs/install.md) and [SECURITY.md](SECURITY.md) say how to build the two archives and `SHA256SUMS` from a clone, and give the checksums of a build from the tag.
 
-## 3.0.0
+## 3.0.0 (2026-12-25)
 
 The browser runner becomes something you can run with one command, the plugin gains manifests for two more hosts, and the repository says what an install puts on a machine. The skill keeps its nine commands and its guides.
 

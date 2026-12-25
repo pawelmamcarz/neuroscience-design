@@ -20,7 +20,7 @@ How much arrives depends on the installer. The rows below were observed on 2026-
 | Copilot CLI 1.0.129 | From a local folder: nothing, it loads the folder in place. From GitHub: a copy of the repository files in its own folder under the home folder, 150 that day, 3.3 MB, no Git history, no npm packages. |
 | Grok CLI 1.0.116 | From GitHub, the only source run: a clone at the tag, 150 files plus a `.git` folder holding the commit of the tag, 5.4 MB. No npm packages. |
 
-To get text only, use `npx skills` or the skill archive attached to a release, which hold the skill alone, or the Claude Directory, which holds the skill, the nine commands and the manifests. See [docs/install.md](docs/install.md).
+To get text only, use `npx skills` or the skill archive, which hold the skill alone, or the Claude Directory, which holds the skill, the nine commands and the manifests. The release `v3.0.0` has no archive attached yet, so build it from a clone as [checking a download](#checking-a-download) says. See [docs/install.md](docs/install.md).
 
 ## What the skill tells an agent to do
 
@@ -52,6 +52,13 @@ Release assets, when a release has them, are two archives and a `SHA256SUMS` fil
 
 ```sh
 sha256sum -c SHA256SUMS
+```
+
+Checked on 2026-12-25 at 16:14 UTC: the releases 2.2.3 and 2.2.4 each have these three files, and the releases from 2.3.0 to 3.0.0 have none. For 3.0.0, build them in a clone that has the tag, with `node tools/release-kit.mjs --ref v3.0.0`. They are written to `artifacts/release/`. Two builds from the tag that day gave these checksums:
+
+```text
+5fa968fddcbc8a7260156b1c134e0d3511f0fac24cfb3f65fe7de0f70d5d9a2c  neuroscience-design-plugin-3.0.0.zip
+3bf34fc7143339541e903a97476b4b9370ccf829da12a93c8d1f4ee687b84409  neuroscience-design-skill-3.0.0.zip
 ```
 
 From release 3.0.0 on, the archives are built by [tools/release-kit.mjs](tools/release-kit.mjs) from the tracked files of the release commit. The plugin archive also gets one generated file, a short README written from the manifest. The files are stored in sorted order with one fixed date, so running the tool again on the same commit gives the same bytes and the same checksums.
