@@ -38,7 +38,7 @@ Stop the fixture with Ctrl+C. Look under `artifacts/<timestamp>/` for screenshot
 - `--summary <file>` (check only) also writes the result as Markdown. When the environment variable `GITHUB_STEP_SUMMARY` is set, the same text is appended to that file.
 - `--channel chrome` or `--channel msedge` runs an installed browser in place of the Chromium that belongs to Playwright.
 
-Exit codes: 0 when nothing failed, 1 when a scenario failed or axe found a violation, 2 for wrong usage, an unreadable or invalid flow file, or no browser. The runner downloads nothing. Without a browser it prints the install command for the Playwright version it found and stops.
+Exit codes: 0 when nothing failed, 1 when a scenario failed or axe found a violation, 2 for wrong usage, an unreadable or invalid flow file, a page that is not served, or no browser. Before a browser starts, `check` sends one GET to the page URL. No answer, or an answer with HTTP status 400 or above, ends the run there. The runner downloads nothing. Without a browser it prints the install command for the Playwright version it found and stops.
 
 This folder is also laid out as the npm package `neuroscience-design`. Its [package.json](package.json) names the files it ships and the command `neuroscience-design`, which is [cli.mjs](cli.mjs) and takes `demo` and `check <flow.json>`. Playwright is a peer dependency, 1.48 or later.
 

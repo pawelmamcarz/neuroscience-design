@@ -58,6 +58,12 @@ test('bad arguments exit 2 with one reason and start no browser', async t => {
     await writeFile(join(dir, name), typeof value === 'string' ? value : JSON.stringify(value))
     return name
   }
+  const idle = createServer().listen(0, '127.0.0.1')
+  await once(idle, 'listening')
+  const closed = idle.address().port
+  idle.close()
+  await once(idle, 'close')
+  const origin = await serveFixture(t)
   const bad = [
     [[], /Usage: neuroscience-design/],
     [['deploy'], /Unknown command deploy/],
@@ -75,7 +81,11 @@ test('bad arguments exit 2 with one reason and start no browser', async t => {
     [['check', await file('typo.json', {...config, ingore: []})], /Unknown flow key: ingore/],
     [['check', await file('remote.json', {...config, url: 'https://example.com/'})], /loopback/],
     [['check', await file('method.json', {...config, method: 'GET'})], /method must be POST, PUT, PATCH or DELETE/],
-    [['check', await file('ignore.json', {...config, ignore: 'cdn.example.invalid'})], /ignore takes a list/]
+    [['check', await file('ignore.json', {...config, ignore: 'cdn.example.invalid'})], /ignore takes a list/],
+    // A valid flow whose page is not being served: a setup problem, named once, before a browser starts.
+    [['check', await file('closed.json', {...config, url: 'http://127.0.0.1:' + closed + '/'})], /No answer from http:\/\/127\.0\.0\.1:\d+\/\nStart the local fixture/],
+    // Something answers on the port, but not with this page.
+    [['check', await file('absent.json', {...config, url: origin + '/absent'})], /\/absent answered HTTP 404\nCheck that the local fixture/]
   ]
   await Promise.all(bad.map(async ([args, pattern]) => {
     const result = await run(script('cli.mjs'), args, {cwd: dir})
@@ -169,14 +179,20 @@ test('the published package holds the runner and nothing else', async () => {
   assert.equal(pkg.dependencies['@axe-core/playwright'], dev['@axe-core/playwright'])
   assert.deepEqual(Object.keys(pkg.peerDependencies), ['playwright'])
   // Every file the package ships imports only files it ships, node built-ins or its declared packages.
+  const found = []
   for (const {path} of packed.files.filter(f => f.path.endsWith('.mjs'))) {
     const source = await readFile(script(path), 'utf8')
-    for (const [, from] of source.matchAll(/(?:from|import\()\s*['"]([^'"]+)['"]/g)) {
+    for (const [, fixed, late] of source.matchAll(/^import [^'\n]* from '([^']+)'$|\bimport\('([^']+)'\)/gm)) {
+      const from = fixed ?? late
+      found.push(path + ' ' + from)
       if (from.startsWith('node:')) continue
       if (from.startsWith('./')) assert.ok(packed.files.some(f => './' + f.path === from), path + ' imports ' + from)
       else assert.ok(['@axe-core/playwright'].includes(from), path + ' imports ' + from)
     }
   }
+  // The scan above saw the imports it is meant to judge.
+  for (const seen of ['cli.mjs ./audit-flow.mjs', 'audit-flow.mjs @axe-core/playwright', 'audit-flow.mjs ./cli.mjs', 'launch.mjs node:module'])
+    assert.ok(found.includes(seen), seen)
 })
 
 test('demo verdict is read from the results, never assumed', () => {
@@ -399,7 +415,9 @@ test('command line runs', {concurrency: 3}, async t => {
     assert.equal(before.code, 1)
     assert.ok(before.rows.includes('  normal     FAIL      Write to the endpoint used PUT, the flow declares POST'))
     assert.ok(before.rows.includes('Blocked: https://cdn.example.invalid, https://stats.example.invalid'))
-    assert.ok(before.rows.some(row => row.includes('under "ignore"')))
+    assert.ok(before.rows.includes('or URL prefix under "ignore" in the flow file.'))
+    assert.ok([...before.rows, ...after.rows].filter(row => !row.startsWith('Recovery checks: ') && !row.startsWith('/'))
+      .every(row => row.length <= 80), 'check output fits 80 columns')
     assert.equal(after.code, 0, after.stdout + after.stderr)
     assert.ok(after.rows.includes('  normal     pass'))
     assert.ok(after.rows.includes('8 passed, 0 failed, 7 untested. Untested is not a pass.'))

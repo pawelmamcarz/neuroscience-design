@@ -35,7 +35,7 @@ fixture that holds no real data. The tool downloads nothing. Without a
 browser it prints the install command and stops.
 
 Exit codes: 0 nothing failed, 1 a scenario failed or axe found a violation,
-2 wrong usage, unreadable flow file or no browser.`
+2 wrong usage, invalid flow file, page not served or no browser.`
 
 function options(argv) {
   const parsed = {files: []}
@@ -66,32 +66,44 @@ async function check({file, summary, channel}) {
   try { config = JSON.parse(source) } catch { throw Error(file + ' is not valid JSON') }
   let url = null
   try { ({url} = validate(config)) } catch (error) { throw Error(file + ': ' + error.message) }
+  // One GET before a browser starts. A page that is not being served is a setup problem, not fifteen failed scenarios.
+  // A redirect is left to the browser, which follows it on the same origin only.
+  let answer = null
+  try {
+    answer = await fetch(url, {redirect:'manual', signal:AbortSignal.timeout(5000)})
+    await answer.body?.cancel()
+  } catch { throw Error('No answer from ' + url.href + '\nStart the local fixture that serves this page, then run the check again.') }
+  if (answer.status >= 400)
+    throw Error(url.href + ' answered HTTP ' + answer.status + '\nCheck that the local fixture on this port is the one that serves this page.')
   const started = Date.now()
   const {browser, ...env} = await launch({channel})
   const dir = resolve('artifacts', String(started))
   const results = []
+  const violated = result => result.violations?.length ? 'axe: ' + result.violations.map(v => v.id).join(', ') : ''
+  console.log('Recovery checks: ' + file + ' on ' + url.href)
   try {
     await mkdir(dir, {recursive:true})
     for (const scenario of cases) {
       try { results.push(await audit(browser, config, scenario, dir)) }
       catch (error) { results.push({scenario, passed:false, error:error.message}) }
+      // One line as each scenario ends, so a long run shows where it is.
+      console.log(row(scenario, word(results.at(-1)), [reason(results.at(-1)), violated(results.at(-1))].filter(Boolean).join('. ')))
     }
   } finally { await browser.close() }
   await writeFile(resolve(dir, 'report.json'), JSON.stringify(results, null, 2))
   await writeFile(resolve(dir, 'report.html'), render(results, {files:await readdir(dir), source:file}))
-  const violated = result => result.violations?.length ? 'axe: ' + result.violations.map(v => v.id).join(', ') : ''
-  console.log('Recovery checks: ' + file + ' on ' + url.href)
-  for (const result of results) console.log(row(result.scenario, word(result), [reason(result), violated(result)].filter(Boolean).join('. ')))
   console.log(counted(tally(results)) + '. Untested is not a pass.')
   const refused = [...new Set(results.flatMap(result => result.refused ?? []))].sort()
   if (refused.length) {
     console.log('Blocked: ' + refused.join(', '))
-    console.log('A request to another origin fails the run. To drop it without failing, list its origin or URL prefix under "ignore".')
+    console.log('A blocked request fails the run. To drop it without failing, list its origin')
+    console.log('or URL prefix under "ignore" in the flow file.')
   }
   const ignored = results.reduce((sum, result) => sum + (result.ignored ?? 0), 0)
   if (ignored) console.log(ignored + ' requests matched ignore. They were dropped and not judged.')
   console.log(tools(env) + ', ' + seconds(started) + '.')
-  console.log('Every write to the endpoint was answered by the runner. Same-origin GET requests reached the local server.')
+  console.log('Every write to the endpoint was answered by the runner.')
+  console.log('Same-origin GET requests reached the local server.')
   const version = JSON.parse(await readFile(new URL('./package.json', import.meta.url), 'utf8')).version
   const text = markdown(results, {source:file, url:url.href, chromium:env.chromium, playwright:env.playwright, version})
   if (summary) {
@@ -125,6 +137,8 @@ export function expectation(correct, broken) {
 async function demo({channel}) {
   const started = Date.now()
   const {browser, ...env} = await launch({channel})
+  console.log('Recovery checks demo. One Save button on two versions of a page, served by')
+  console.log('the bundled fixture on loopback with synthetic data.\n')
   const server = fixture().listen(0, '127.0.0.1')
   let pages = null
   try {
@@ -147,8 +161,6 @@ async function demo({channel}) {
     server.close()
   }
   const [correct, broken] = pages
-  console.log('Recovery checks demo. One Save button on two versions of a page, served by')
-  console.log('the bundled fixture on loopback with synthetic data.\n')
   const line = (name, how, left, right) => ('  ' + name.padEnd(10) + how.padEnd(33) + left.padEnd(10) + right).trimEnd()
   console.log(line('scenario', 'how the runner answers the save', 'correct', 'double-submit'))
   five.forEach((scenario, index) => console.log(line(scenario, answer[scenario], word(correct[index]), word(broken[index]))))
@@ -176,9 +188,10 @@ export async function main(argv, {fallback} = {}) {
   try {
     const parsed = options(argv)
     const [command, ...files] = parsed.files
-    if (parsed.help) return console.log(usage) ?? 0
-    if (parsed.version)
-      return console.log(JSON.parse(await readFile(new URL('./package.json', import.meta.url), 'utf8')).version) ?? 0
+    if (parsed.help || parsed.version) {
+      console.log(parsed.help ? usage : JSON.parse(await readFile(new URL('./package.json', import.meta.url), 'utf8')).version)
+      return 0
+    }
     if (!command) throw Error(usage)
     if (command === 'demo') {
       if (files.length) throw Error('demo takes no file')
