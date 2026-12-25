@@ -2,6 +2,13 @@
 
 What changed in each release, newest first. Dates are the day the GitHub release was published, in UTC. Entries before 3.0.0 are summarised from the Git tags and the release notes.
 
+## Unreleased
+
+### Changed
+
+- The install lines that name GitHub were run on 2026-12-25, after the tag `v3.0.0` was published. [docs/install.md](docs/install.md) gives the tool version and the result for each one in place of "not run". No line changed.
+- Both READMEs say what `npx skills` 1.12.2 asked in that run: where to install, then whether to go on after the failing audit, with No as the default. Without a terminal the line installed nothing.
+
 ## 3.0.0
 
 The browser runner becomes something you can run with one command, the plugin gains manifests for two more hosts, and the repository says what an install puts on a machine. The skill keeps its nine commands and its guides.

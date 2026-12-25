@@ -5,7 +5,7 @@ One line per agent. Each line says how it was checked.
 - **Run on 2026-12-25** means the line was executed in exactly this form, against this repository as it stood that day, and the result is given.
 - **From the vendor's documentation, not run** means the line follows the vendor's published syntax and nobody ran it here. Treat it as unverified until you have run it.
 
-No line that names the repository on GitHub was run. Each of them either counts as a public install or needs the tag `v3.0.0`, which exists only once 3.0.0 is released. What was run is the same install from a local clone. Those lines are in [what was run](#what-was-run).
+The lines that name the repository on GitHub were run on 2026-12-25, after the tag `v3.0.0` was published, wherever the status column gives that date. Each tool had a fresh home folder, an empty project folder, no sign-in, and its documented switch for usage statistics set. Before the release the same installs were run from a local clone. Those lines are in [what was run](#what-was-run).
 
 Lines are pinned to the tag `v3.0.0` where the tool supports a ref. To follow the latest commit, leave the pin out. Choose one method per agent.
 
@@ -20,11 +20,11 @@ The skill loads in every agent listed here. The nine commands are Markdown files
 | Agent | Line | Status |
 | --- | --- | --- |
 | Claude Code, Cowork, Claude apps | [Open in Claude Directory](https://claude.ai/customize/plugins/id/a864a022-c7dd-4f98-9c10-155cc2b6a5b8%40anthropic-plugin-directory?via=directory) | Not run: it needs a signed-in account. The Directory follows the latest stable release. It cannot be pinned. |
-| Claude Code, from GitHub | `/plugin marketplace add pawelmamcarz/neuroscience-design#v3.0.0` then `/plugin install neuroscience-design@neuroscience-design` | From the vendor's documentation, not run |
-| Codex CLI | `codex plugin marketplace add pawelmamcarz/neuroscience-design --ref v3.0.0` then `codex plugin add neuroscience-design@neuroscience-design` | From the vendor's documentation, not run |
-| Gemini CLI | `gemini extensions install https://github.com/pawelmamcarz/neuroscience-design --ref v3.0.0` | From the vendor's documentation, not run |
-| Grok CLI | `grok plugin install pawelmamcarz/neuroscience-design@v3.0.0 --trust` | From the vendor's documentation, not run |
-| GitHub Copilot CLI | `copilot plugin marketplace add pawelmamcarz/neuroscience-design` then `copilot plugin install neuroscience-design@neuroscience-design` | From the command's own help text, not run. The help shows no way to pin a ref. |
+| Claude Code, from GitHub | `/plugin marketplace add pawelmamcarz/neuroscience-design#v3.0.0` then `/plugin install neuroscience-design@neuroscience-design` | Run on 2026-12-25 with Claude Code 2.1.358, typed in a terminal as `claude plugin marketplace add` and `claude plugin install` with the same arguments. It cloned the tag and installed at user scope: `claude plugin list` showed 3.0.0, enabled, and `claude plugin details` listed ten skills, `neuroscience-design` and the nine commands. |
+| Codex CLI | `codex plugin marketplace add pawelmamcarz/neuroscience-design --ref v3.0.0` then `codex plugin add neuroscience-design@neuroscience-design` | Run on 2026-12-25 with Codex CLI 0.180.0, without sign-in. `codex plugin list` showed "installed, enabled", 3.0.0. |
+| Gemini CLI | `gemini extensions install https://github.com/pawelmamcarz/neuroscience-design --ref v3.0.0` | Run on 2026-12-25 with Gemini CLI 0.74.1. It asked whether to trust the folder and whether to continue, and after `y` to both: "installed successfully and enabled", 3.0.0 with the skill in `gemini extensions list`. With no answer it stops with exit 1. In one run GitHub answered its release lookup with status 403, a rate limit on requests without sign-in, and the tool asked a third question: whether to use `git clone` instead. |
+| Grok CLI | `grok plugin install pawelmamcarz/neuroscience-design@v3.0.0 --trust` | Run on 2026-12-25 with Grok CLI 1.0.116, without sign-in: "Installed 1 plugin(s) from pawelmamcarz/neuroscience-design@v3.0.0". `grok plugin details neuroscience-design` showed v3.0.0 with "1 skill dir(s), 1 command dir(s)". |
+| GitHub Copilot CLI | `copilot plugin marketplace add pawelmamcarz/neuroscience-design` then `copilot plugin install neuroscience-design@neuroscience-design` | Run on 2026-12-25 with GitHub Copilot CLI 1.0.129, without sign-in: "installed successfully. Installed 1 skill." `copilot plugin list` showed v3.0.0. The help shows no way to pin a ref, so this followed the default branch. |
 | VS Code with Copilot | Open `vscode://chat-plugin/install?source=pawelmamcarz%2Fneuroscience-design&plugin=neuroscience-design` | From the vendor's documentation, not run. No pin. |
 | Antigravity | `agy plugin install https://github.com/pawelmamcarz/neuroscience-design` | From the vendor's documentation, not run. No pin documented. |
 | Devin | `devin plugins install pawelmamcarz/neuroscience-design` | From the vendor's documentation, not run. No pin documented. |
@@ -38,22 +38,23 @@ This copies the 60 text files of the skill folder and nothing else.
 
 | Agent | Line | Status |
 | --- | --- | --- |
-| Any agent the `skills` tool knows | `npx skills add pawelmamcarz/neuroscience-design@v3.0.0 --skill neuroscience-design --agent codex` | From the vendor's documentation, not run |
-| GitHub CLI 2.90 or later | `gh skill install pawelmamcarz/neuroscience-design neuroscience-design@v3.0.0 --agent codex --scope user` | From the vendor's documentation, not run |
-| Gemini CLI | `gemini skills install https://github.com/pawelmamcarz/neuroscience-design.git --path skills/neuroscience-design` | From the vendor's documentation, not run. No pin documented. |
+| Any agent the `skills` tool knows | `npx skills add pawelmamcarz/neuroscience-design@v3.0.0 --skill neuroscience-design --agent codex` | Run on 2026-12-25 with `skills` 1.12.2, in a terminal. After Enter at "Installation scope" and `y` at the security question it copied the 60 files to `.agents/skills/neuroscience-design` in the current folder and wrote `skills-lock.json` there. The three notes below say what it asks. |
+| GitHub CLI 2.90 or later | `gh skill install pawelmamcarz/neuroscience-design neuroscience-design@v3.0.0 --agent codex --scope user` | From the vendor's documentation, not run. The GitHub CLI at hand on 2026-12-25 was 2.89.0, which answers `unknown command "skill"`. |
+| Gemini CLI | `gemini skills install https://github.com/pawelmamcarz/neuroscience-design.git --path skills/neuroscience-design` | Run on 2026-12-25 with Gemini CLI 0.74.1. It asked "Do you want to continue? [y/N]", and after `y` it copied the 60 files to `~/.gemini/skills/neuroscience-design`. With no answer it cancels with exit 1. No pin documented. |
 | Claude apps | Download `neuroscience-design-skill-3.0.0.zip` from the release. In Customize, Skills, choose "Upload a skill". | Not run. The steps were not read first-hand in the vendor's documentation. |
 | Anything else | Give the agent [SKILL.md](../skills/neuroscience-design/SKILL.md) and the guides it links, next to your screenshots, code or recording. | No install. Markdown needs no runtime and no key. |
 
 For `--agent`, `npx skills` 1.12.2 accepts these names among others: `claude-code`, `codex`, `cursor`, `gemini-cli`, `github-copilot`, `grok`, `opencode`, `amp`, `goose`, `cline`, `junie`, `zed`, `kiro-cli`, `devin`, `windsurf`, `antigravity`. Several names can follow one `--agent`.
 
-Two things to know about `npx skills`:
+Three things to know about `npx skills`. What is given as seen was run on 2026-12-25 with version 1.12.2 against the tag:
 
-- For a public GitHub source it sends an anonymous install record to the skills.sh registry and looks up that registry's audits. Both stop when `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` is set. This is from the tool's documentation.
-- The registry showed a failing audit for this skill on 2026-12-25. For a skill with such an audit, version 1.12.2 prints the findings under "Security Risk Assessments" and asks "Security findings flagged above. Proceed with installation anyway?". The default answer is No, so pressing Enter cancels the install. With `--yes` it prints the findings and installs without asking. This was read in the source of `skills` 1.12.2. The tool's documentation adds that without a terminal it warns and installs. The question was not seen in a run here: the runs below used a local folder and had the lookup switched off. [SECURITY.md](../SECURITY.md#scanner-results) lists the findings and what changed since.
+- For a public GitHub source it sends an anonymous install record to the skills.sh registry and looks up that registry's audits. Both stop when `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` is set, according to the tool's documentation. Seen with both set: no audit was shown, and the question was "Proceed with installation?" with Yes as the default. `telemetry: false` in the tool's global config, or `--no-telemetry`, is documented to stop the record alone. The other runs here used that config, and the lookup stayed on.
+- The registry showed a failing audit for this skill on 2026-12-25. Seen in a terminal: `npx` first asks whether it may download `skills`. The tool then asks "Installation scope", with Project as the default. It prints "Security Risk Assessments" with Gen "Safe", Socket "0 alerts" and Snyk "High", "Risk: HIGH · 3 issues", and asks "Security findings flagged above. Proceed with installation anyway?". The default answer is No: Enter printed "Installation cancelled" and the exit code was 0. After `y` it installed and asked one more question, "Install the find-skills skill?", where the default is Yes. With `--yes` and no terminal it printed the findings and installed without asking. [SECURITY.md](../SECURITY.md#scanner-results) lists the findings and what changed since.
+- Without a terminal and without `--yes` the line installs nothing. Seen with standard input at end of file: it printed the scope question and ended with exit code 0 and an empty project folder.
 
 ## What was run
 
-All of this was run on 2026-12-25 on Linux, from the parent folder of a clone named `neuroscience-design`, with a fresh home folder and no sign-in to any service. The manifests read 2.5.0 that day. The tools were Claude Code 2.1.358, Codex CLI 0.180.0, Gemini CLI 0.74.1, GitHub Copilot CLI 1.0.129 and `skills` 1.12.2. Windows and macOS were not tried. Grok, Antigravity, Devin, Kiro, VS Code and `gh skill` were not installed, so nothing was run for them.
+All of this was run on 2026-12-25 on Linux, from the parent folder of a clone named `neuroscience-design`, with a fresh home folder and no sign-in to any service. The manifests read 2.5.0 that day. The tools were Claude Code 2.1.358, Codex CLI 0.180.0, Gemini CLI 0.74.1, GitHub Copilot CLI 1.0.129 and `skills` 1.12.2. Windows and macOS were not tried. Grok, Antigravity, Devin, Kiro, VS Code and `gh skill` were not installed, so nothing was run for them from the clone.
 
 | Line | Result |
 | --- | --- |
@@ -65,6 +66,8 @@ All of this was run on 2026-12-25 on Linux, from the parent folder of a clone na
 | `copilot plugin marketplace add ./neuroscience-design` then `copilot plugin install neuroscience-design@neuroscience-design` | "installed successfully. Installed 1 skill." `copilot plugin list` showed 2.5.0, enabled. |
 | `npx --yes skills@1.12.2 add ./neuroscience-design --list` | "Found 1 skill". Exit 0. |
 | `npx --yes skills@1.12.2 add ../neuroscience-design --skill neuroscience-design --agent claude-code codex cursor gemini-cli github-copilot opencode --yes`, from an empty project folder beside the clone | "Installed 1 skill". 60 files in `.agents/skills/neuroscience-design`, identical to the source, with a link from `.claude/skills/`. Run with `DISABLE_TELEMETRY=1` and `DO_NOT_TRACK=1`. |
+
+The lines that name GitHub were run later the same day on Linux, after the release, with the same tool versions and Grok CLI 1.0.116. Their results are in the status column of the tables above. Antigravity, Devin, Kiro and VS Code were not installed, so nothing was run for them.
 
 To install the same way, get a clone you trust and run the lines from its parent folder:
 
@@ -112,7 +115,7 @@ npm run demo
 ```
 
 - `npm ci --ignore-scripts`: run on 2026-12-25. It added 4 packages.
-- `npx playwright install chromium --only-shell`: from the vendor's documentation, not run. It downloads the browser. The machine used here already had one.
+- `npx playwright install chromium --only-shell`: run on 2026-12-25 with Playwright 1.66.0, in a fresh clone with an empty browser cache. It downloaded Chrome Headless Shell 160.0.8195.19, 131.1 MiB, and FFmpeg, 2.2 MiB. `npm run demo` then passed with that browser.
 - `npm run demo`: run on 2026-12-25. Ten runs in 4.8 s, the verdict printed, exit 0. No model and no key.
 
 ### After the package is on npm
