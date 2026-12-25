@@ -14,12 +14,12 @@ How much arrives depends on the installer. The rows below were observed on 2026-
 | --- | --- |
 | `npx skills` 1.12.2 | The skill folder only: 60 files, identical to the source. |
 | Claude Directory | A text-only package that the packager builds from four paths: `.claude-plugin`, `LICENSE`, `commands` and `skills`. It has no `package.json`. Seen in a dry run of the packager, not in an install. |
-| Claude Code 2.1.358, from this repository's own marketplace | The tracked files of the repository, 130 on that day, and the four npm packages named in `package-lock.json`: Playwright, its core package, axe and its Playwright adapter. 26 MB in total in the plugin cache. No browser was downloaded. The packages are the runner's test dependencies. Nothing in the plugin starts them. |
+| Claude Code 2.1.358, from this repository's own marketplace | The tracked files of the repository, 150 on that day, and the four npm packages named in `package-lock.json`: Playwright, its core package, axe and its Playwright adapter. 26 MB in total in the plugin cache. No browser was downloaded. Claude Code ran `npm ci` with `--ignore-scripts`, so no package script ran. The packages are the runner's test dependencies. Nothing in the plugin starts them. |
 | Codex CLI 0.180.0 | A copy of the clone, Git history included. No npm packages. |
 | Gemini CLI 0.74.1 | A copy of the repository files. No npm packages. |
 | Copilot CLI 1.0.129 | Nothing. It loads a local folder in place. |
 
-To get the skill and nothing else, use `npx skills`, the Claude Directory, or the skill archive attached to a release. See [docs/install.md](docs/install.md).
+To get text only, use `npx skills` or the skill archive attached to a release, which hold the skill alone, or the Claude Directory, which holds the skill, the nine commands and the manifests. See [docs/install.md](docs/install.md).
 
 ## What the skill tells an agent to do
 
@@ -53,7 +53,9 @@ Release assets, when a release has them, are two archives and a `SHA256SUMS` fil
 sha256sum -c SHA256SUMS
 ```
 
-The archives are built by [tools/release-kit.mjs](tools/release-kit.mjs) from the tracked files of the release commit. The plugin archive also gets one generated file, a short README written from the manifest. The files are stored in sorted order with one fixed date, so running the tool again on the same commit gives the same bytes and the same checksums.
+From release 3.0.0 on, the archives are built by [tools/release-kit.mjs](tools/release-kit.mjs) from the tracked files of the release commit. The plugin archive also gets one generated file, a short README written from the manifest. The files are stored in sorted order with one fixed date, so running the tool again on the same commit gives the same bytes and the same checksums.
+
+The archives of releases 2.2.3 and 2.2.4 were built another way, and the tool cannot rebuild them. Check those against the `SHA256SUMS` file of their own release.
 
 To pin an install to a release, use the tag in the install line. [docs/install.md](docs/install.md) lists the form for each agent.
 

@@ -201,6 +201,10 @@ test('the release kit is deterministic and packs one skill', async t => {
   for (const [, path] of readme.matchAll(/`([^`\s]+\/[^`\s]*|[A-Z]+(?:\.md)?)`/g)) {
     assert.ok(path === 'SHA256SUMS' || [...pluginZip.keys()].some(name => name === path || name.startsWith(path)), 'README names ' + path)
   }
+  // "As text" is no wider than the files: what is not text is one image, and the README names it.
+  const other = [...pluginZip.keys()].filter(n => !/\.(?:md|json|ya?ml)$|(?:^|\/)LICENSE$/.test(n))
+  assert.deepEqual(other, ['.claude-plugin/icon.png'])
+  assert.ok(readme.includes('as text and one logo image, `' + other[0] + '`'), 'README does not name ' + other[0])
   assert.deepEqual([...pluginZip.keys()].filter(n => n.toLowerCase().endsWith('skill.md')), ['skills/neuroscience-design/SKILL.md'])
   assert.equal([...pluginZip.keys()].filter(n => /^commands\/[a-z]+\.md$/.test(n)).length, 9)
   // The manifest sits at the top of the archive, and the runner and its dependencies stay out.

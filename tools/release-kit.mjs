@@ -64,7 +64,7 @@ function readme(manifest, commit, files) {
   return Buffer.from([
     '# Neuroscience Design ' + manifest.version,
     manifest.description,
-    'This archive holds the plugin as text: ' + count(/^skills\/[^/]+\/SKILL\.md$/) + ' skill in `skills/' + NAME + '/`, '
+    'This archive holds the plugin as text and one logo image, `.claude-plugin/icon.png`: ' + count(/^skills\/[^/]+\/SKILL\.md$/) + ' skill in `skills/' + NAME + '/`, '
       + count(/^commands\/[^/]+\.md$/) + ' commands in `commands/`, the licence and the manifests that plugin hosts read. '
       + 'It has no hooks, no MCP server, no install script and no program to run.',
     'Start with `skills/' + NAME + '/SKILL.md`. Each file in `commands/` asks the skill for one mode, such as audit, compare or test.',
