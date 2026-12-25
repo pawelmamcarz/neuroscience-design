@@ -1,0 +1,160 @@
+/* The page around the examples. System fonts, no images, nothing that moves. */
+:root {
+  color-scheme: light;
+  --paper: #f4f3ee;
+  --card: #ffffff;
+  --ink: #17211e;
+  --muted: #56615c;
+  --line: #d7dad3;
+  --soft: #eceee8;
+  --brand: #103934;
+  --brand-ink: #f6faf3;
+  --focus: #1b5fd0;
+  --bad: #9c2610;
+  --bad-soft: #fbece7;
+  --good: #0c633a;
+  --good-soft: #e5f3ea;
+  --term: #17211e;
+  --term-ink: #eaf0ea;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+*, *::before, *::after { box-sizing: border-box }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+body { margin: 0; font: 1.0625rem/1.55 var(--sans); color: var(--ink); background: var(--paper) }
+.wrap { max-width: 71rem; margin: 0 auto; padding: 0 1.5rem }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .18em }
+a:hover { text-decoration-thickness: 2px }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px }
+h1, h2, h3 { line-height: 1.2; margin: 0; text-wrap: balance }
+p { margin: 0 }
+code { font-family: var(--mono); font-size: .875em }
+
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 2; padding: .5rem .75rem; background: var(--card); border: 2px solid var(--ink); border-radius: 6px }
+.skip:focus { top: .75rem }
+
+.top { border-bottom: 1px solid var(--line); background: var(--card) }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; flex-wrap: wrap; min-height: 3.5rem; padding-top: .5rem; padding-bottom: .5rem }
+.brand { display: inline-flex; align-items: center; gap: .625rem; font-weight: 700; text-decoration: none; letter-spacing: -.005em }
+.brand:hover span { text-decoration: underline }
+.mark { flex: none; border-radius: 6px }
+.source { font-size: .9375rem }
+
+main { padding: 2rem 0 3.5rem }
+.intro { max-width: 60rem; margin-bottom: 1.5rem }
+.intro h1 { font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.5rem); letter-spacing: -.02em; line-height: 1.12 }
+.intro .lede { margin-top: .75rem; font-size: 1.125rem; color: var(--muted) }
+.crumbs { margin-bottom: 1.25rem; font-size: .9375rem }
+
+/* One card: what to do, the two versions, what happened. */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.5rem 1.75rem 1.75rem }
+.eyebrow { font-size: .8125rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+.title { margin-top: .375rem; font-size: clamp(1.5rem, 1.15rem + 1.3vw, 2rem); letter-spacing: -.015em }
+.card .lede { margin-top: .5rem; max-width: 52rem; color: var(--muted) }
+.how { display: flex; align-items: center; justify-content: space-between; gap: .875rem 2rem; flex-wrap: wrap; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line) }
+.hand { flex: 1 1 22rem; max-width: 38rem; font-size: 1rem }
+.controls { display: flex; flex-wrap: wrap; gap: .5rem }
+.button { font: 600 1rem/1.2 var(--sans); min-height: 2.75rem; padding: .5rem 1rem; color: var(--ink); background: var(--card); border: 1.5px solid var(--ink); border-radius: 8px; cursor: pointer }
+.button:hover { background: var(--soft) }
+.button.primary { color: var(--brand-ink); background: var(--brand); border-color: var(--brand) }
+.button.primary:hover { background: #0a2a26 }
+/* A fault is a switch: a ring that fills when the fault is set. The button keeps its width in both states. */
+.button[aria-pressed]::before { content: ""; display: inline-block; width: .8125em; height: .8125em; margin-right: .5em; vertical-align: -.06em; border: 1.5px solid currentColor; border-radius: 50% }
+.button[aria-pressed=true] { color: var(--brand-ink); background: var(--ink) }
+.button[aria-pressed=true]::before { background: currentColor; box-shadow: inset 0 0 0 2.5px var(--ink) }
+.button[aria-disabled=true] { color: var(--muted); background: var(--soft); border-color: var(--line); cursor: default }
+
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; margin-top: 1.25rem }
+/* Each version lays its parts on the rows of the pair, so the same row of the two versions sits at the same height:
+   label, example, one row per reading, the server, the line. Without subgrid the versions simply stack their parts. */
+.version { display: grid; grid-template-rows: subgrid; grid-row: span 5; row-gap: 0; min-width: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card) }
+.result { display: grid; grid-template-rows: subgrid; grid-row: span 3; row-gap: 0; margin: 0; padding: .25rem 1rem 1rem }
+.pair[data-rows="2"] .version { grid-row: span 6 }
+.pair[data-rows="2"] .result { grid-row: span 4 }
+.pair[data-rows="3"] .version { grid-row: span 7 }
+.pair[data-rows="3"] .result { grid-row: span 5 }
+.tag { display: flex; align-items: center; gap: .5rem; padding: .5rem 1rem; font-size: .9375rem; font-weight: 700; border-bottom: 1px solid var(--line) }
+.tag::before { flex: none; width: 1.25rem; height: 1.25rem; border-radius: 50%; font-size: .8125rem; line-height: 1.25rem; text-align: center; color: #fff }
+.broken .tag { color: var(--bad); background: var(--bad-soft) }
+.broken .tag::before { content: "\2715" / ""; background: var(--bad) }
+.fixed .tag { color: var(--good); background: var(--good-soft) }
+.fixed .tag::before { content: "\2713" / ""; background: var(--good) }
+.frame { display: block; width: 100%; border: 0; border-bottom: 1px solid var(--line); background: #fff }
+.frame.short { height: 9rem }
+.frame.tall { height: 19rem }
+
+.row { padding: .625rem 0; border-bottom: 1px solid var(--soft) }
+.row:last-child { border-bottom: 0; padding-bottom: 0 }
+.row dt { font-size: .8125rem; color: var(--muted) }
+.row dd { margin: 0; min-width: 0; font-weight: 600; overflow-wrap: anywhere }
+.log { margin: .25rem 0 0; padding-left: 1.5rem; font: 400 .8125rem/1.55 var(--mono); color: var(--muted) }
+.log:empty { display: none }
+.printed dd, .bugs code, .pending code, .block p > code { font-weight: 400 }
+.printed code, .bugs code, .pending code, .block p > code { display: block; padding: .5rem .75rem; font-size: .8125rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--term-ink); background: var(--term); border-radius: 6px }
+.printed code { margin-top: .25rem }
+/* A stripe beside the line. The word FAIL or pass in the line carries the meaning. */
+.broken .printed code { box-shadow: inset 4px 0 0 #ff9d8a }
+.fixed .printed code { box-shadow: inset 4px 0 0 #86dcb1 }
+
+.summary { margin-top: 1.25rem; padding: .75rem 1rem; font-size: 1rem; background: var(--soft); border-radius: 8px }
+.summary span { display: block }
+.summary span + span { margin-top: .25rem }
+.fix { margin-top: .875rem; max-width: 48rem; font-size: 1rem }
+.fix strong, .hand strong { font-weight: 700 }
+
+.block { margin-top: 3rem }
+.block h2 { font-size: 1.5rem; letter-spacing: -.01em }
+.block > p { max-width: 46rem; margin-top: .75rem; color: var(--muted) }
+.block p > code { margin-top: .5rem; max-width: 46rem }
+.bugs, .pending { list-style: none; margin: 1rem 0 0; padding: 0; border-top: 1px solid var(--line) }
+.bugs { counter-reset: bug }
+.bugs li, .pending li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: .375rem 1.5rem; padding: .75rem 0; border-bottom: 1px solid var(--line) }
+.bugs li { grid-template-columns: 2rem minmax(0, 5fr) minmax(0, 7fr); counter-increment: bug }
+.bugs li::before { content: counter(bug); grid-row: 1 / span 2; align-self: start; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums }
+.bugs a { grid-column: 2; font-weight: 700 }
+.bugs .kind { grid-column: 2; grid-row: 2; font-size: .9375rem; color: var(--muted) }
+.bugs code { grid-column: 3; grid-row: 1 / span 2 }
+.pending .what { font-size: 1rem }
+
+.facts { margin: 1rem 0 0; border-top: 1px solid var(--line) }
+.facts > div { display: grid; grid-template-columns: 11rem minmax(0, 46rem); gap: .25rem 1.5rem; padding: .875rem 0; border-bottom: 1px solid var(--line) }
+.facts dt { font-weight: 700 }
+.facts dd { margin: 0; color: var(--muted) }
+.facts code { color: var(--ink) }
+
+.pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.5rem }
+.pager a { display: block; padding: .875rem 1rem; font-weight: 700; text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: 10px }
+.pager a:hover { border-color: var(--ink) }
+.pager a[rel=next] { text-align: right }
+.pager span { display: block; font-size: .8125rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+
+.foot { border-top: 1px solid var(--line); padding: 1.75rem 0 2.5rem; font-size: .9375rem; color: var(--muted) }
+.foot ul { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; list-style: none; margin: .5rem 0 0; padding: 0 }
+.foot a { color: var(--ink) }
+.built { margin-top: .5rem }
+
+@media (max-width: 52rem) {
+  .pair { grid-template-columns: minmax(0, 1fr) }
+  .version + .version { margin-top: 1.25rem }
+  .bugs li { grid-template-columns: 1.25rem minmax(0, 1fr); column-gap: .75rem }
+  .bugs code { grid-column: 2; grid-row: 3 }
+  .pending li { grid-template-columns: minmax(0, 1fr) }
+  .facts > div { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 34rem) {
+  body { font-size: 1rem }
+  .wrap { padding: 0 1rem }
+  main { padding: 1.5rem 0 2.5rem }
+  .card { padding: 1.125rem; border-radius: 12px }
+  .printed code, .bugs code, .pending code, .block p > code { white-space: normal }
+  .controls { width: 100% }
+  .controls .button { flex: 1 1 auto }
+  .pager { grid-template-columns: minmax(0, 1fr) }
+  .pager a[rel=next] { text-align: left }
+}
+@media (forced-colors: active) {
+  .tag::before { display: none }
+  .button[aria-pressed=true] { border-width: 3px }
+  .button[aria-pressed=true]::before { background: ButtonText; box-shadow: none }
+}
+@media print { .controls, .skip { display: none } }

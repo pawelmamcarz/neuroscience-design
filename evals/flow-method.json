@@ -1,0 +1,23 @@
+{
+  "url": "http://127.0.0.1:4179/outside",
+  "endpoint": "/save",
+  "method": "PUT",
+  "ignore": [
+    "https://cdn.example.invalid",
+    "https://stats.example.invalid/collect"
+  ],
+  "recovery": {
+    "endpoint": "/status",
+    "committed": {"ok": true},
+    "empty": {"ok": false},
+    "expected": "Saved"
+  },
+  "action": "#save",
+  "status": "#status",
+  "expected": {
+    "pending": "Saving…",
+    "normal": "Saved",
+    "lost": "Outcome unknown. Check status.",
+    "reject": "Rejected. Correct input."
+  }
+}

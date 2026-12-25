@@ -140,14 +140,18 @@ test('field cases keep their template, count and links', async () => {
 test('Codex and Grok load the same versioned workflow as Claude Code', async () => {
   const read = path => readFile(new URL(path, root), 'utf8')
   const json = async path => JSON.parse(await read(path))
-  const [pkg, lock, plugin, claude, marketplace] = await Promise.all([
-    'package.json', 'package-lock.json', 'plugin.json', '.claude-plugin/plugin.json', '.agents/plugins/marketplace.json'
+  const [pkg, lock, plugin, claude, marketplace, cursor, gemini, runner] = await Promise.all([
+    'package.json', 'package-lock.json', 'plugin.json', '.claude-plugin/plugin.json', '.agents/plugins/marketplace.json',
+    '.cursor-plugin/plugin.json', 'gemini-extension.json', 'scripts/package.json'
   ].map(json))
   assert.equal(plugin.$schema, 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json')
-  for (const manifest of [plugin, claude, lock, lock.packages['']]) {
+  // The runner package in scripts/ is released with the plugin, under the same name and number.
+  for (const manifest of [plugin, claude, lock, lock.packages[''], cursor, gemini, runner]) {
     assert.equal(manifest.name, pkg.name)
     assert.equal(manifest.version, pkg.version)
   }
+  // The notes a directory shows for this release describe this release.
+  assert.ok(plugin.extensions['com.openai'].publication.release_notes.includes(pkg.version))
   assert.equal(marketplace.name, plugin.name)
   const entry = marketplace.plugins.find(p => p.name === plugin.name)
   assert.equal(entry.source.source, 'local')
@@ -181,7 +185,7 @@ test('skills add discovers one portable skill with all of its local guides', asy
 
 test('repository guides link to the current skill and optional runner', async () => {
   const files = ['README.md', 'README.pl.md']
-  for (const dir of ['commands', 'scripts', 'evals', 'reports', 'research_notes']) {
+  for (const dir of ['commands', 'docs', 'scripts', 'evals', 'reports', 'research_notes']) {
     const entries = await readdir(new URL(dir + '/', root), {recursive:true})
     files.push(...entries.map(name => dir + '/' + name))
   }
@@ -202,6 +206,46 @@ async function checkLinks(base, files) {
     }
   }
 }
+
+test('both READMEs name the current release and keep the headings other pages link to', async () => {
+  const pkg = JSON.parse(await readFile(new URL('package.json', root), 'utf8'))
+  // How GitHub turns a heading into an anchor: lower case, punctuation dropped, spaces to hyphens.
+  const anchors = text => [...text.replace(/^```[\s\S]*?^```/gm, '').matchAll(/^#+\s+(.+)$/gm)]
+    .map(([, heading]) => heading.trim().toLowerCase().replace(/[^\p{L}\p{N}_\- ]/gu, '').replaceAll(' ', '-'))
+  // The project website and the plugin manifests link to these. Renaming a heading breaks them.
+  const kept = {
+    'README.md': ['demo', 'start-with-a-task', 'install', 'claude-code', 'codex', 'standalone-skill', 'grok-build-cli', 'try-a-review'],
+    'README.pl.md': ['demo', 'zacznij-od-konkretnego-zadania', 'instalacja', 'claude-code', 'codex', 'samodzielny-skill', 'grok-build-cli', 'wypróbuj-przegląd']
+  }
+  for (const [file, headings] of Object.entries(kept)) {
+    const source = new URL(file, root)
+    const text = await readFile(source, 'utf8')
+    const own = anchors(text)
+    for (const heading of headings) assert.equal(own.filter(a => a === heading).length, 1, file + ' needs exactly one heading for #' + heading)
+    // The release is named, and every install line that pins a tag pins this one.
+    assert.ok(text.includes(pkg.version), file + ' does not name ' + pkg.version)
+    const pins = [...text.matchAll(/[#@ ]v(\d+\.\d+\.\d+)\b/g)].map(m => m[1])
+    assert.ok(pins.length > 0, file + ' pins no tag')
+    for (const pin of pins) assert.equal(pin, pkg.version, file + ' pins v' + pin)
+    // Links with an anchor reach a heading. The link test above does not look past the #.
+    for (const [, path, anchor] of text.matchAll(/\]\(([^)#\s]*)#([^)\s]+)\)/g)) {
+      if (/^https?:\/\//.test(path)) continue
+      const target = path ? await readFile(new URL(path, source), 'utf8') : text
+      assert.ok(anchors(target).includes(decodeURIComponent(anchor)), file + ' links to a missing heading: ' + path + '#' + anchor)
+    }
+    // Images written as HTML are not seen by the link test either.
+    const images = [...text.matchAll(/<img\s[^>]*?src="([^"]+)"[^>]*>/g)]
+    assert.ok(images.length >= 2, file + ' shows the logo and the animation')
+    for (const [tag, src] of images) {
+      assert.ok(!/^[a-z]+:/i.test(src), file + ' loads an image from ' + src)
+      assert.ok((await stat(new URL(src, source))).isFile(), file + ' shows ' + src)
+      assert.match(tag, /\salt="[^"]+"/, file + ' has an image without a text alternative: ' + src)
+    }
+    for (const [, href] of text.matchAll(/<a\s[^>]*?href="([^"#]+)"/g)) {
+      if (!/^[a-z]+:/i.test(href)) assert.ok((await stat(new URL(href, source))).isFile(), file + ' links to ' + href)
+    }
+  }
+})
 
 test('authentication reviews use redacted fixture outcomes only', async () => {
   const skill = await readFile(new URL('SKILL.md', standalone), 'utf8')

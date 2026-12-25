@@ -1,10 +1,64 @@
 # Optional browser checks
 
-Use Node 22.12+ and npm at the root of a full repository clone. Review the [runner](audit-flow.mjs) before using local data.
+Recovery checks for one save action in a web page: what the page shows and how many writes it sends when the answer is slow, rejected or lost, or when the control is activated twice. A browser runs the page. No model and no key. The page is an isolated local fixture with synthetic data, served over HTTP on loopback.
+
+This folder is two things: the runner of the repository, and the npm package `neuroscience-design`, which holds the runner, its fixture and this file. Review the [runner](audit-flow.mjs) before using local data.
+
+## Installed as a package
+
+With the package installed in a project, on Node 22.12 or later:
+
+```sh
+npx neuroscience-design demo
+npx neuroscience-design check flow.json
+```
+
+`demo` needs no file and no server. It runs five scenarios on two pages the package brings along and prints a table and a verdict. `check` needs a flow file and a page that is being served on loopback. To try it on the bundled fixture, start the fixture in a second terminal:
+
+```sh
+node node_modules/neuroscience-design/fixture.mjs
+```
+
+It prints `Fixture ready on port 4179`. Then save this as `flow.json` and run the `check` line above:
+
+```json
+{
+  "url": "http://127.0.0.1:4179/",
+  "endpoint": "/save",
+  "action": "#save",
+  "status": "#status",
+  "expected": {
+    "pending": "Saving…",
+    "normal": "Saved",
+    "lost": "Outcome unknown. Check status.",
+    "reject": "Rejected. Correct input."
+  },
+  "recovery": {
+    "endpoint": "/status",
+    "committed": {"ok": true},
+    "empty": {"ok": false},
+    "expected": "Saved"
+  }
+}
+```
+
+Playwright is a peer dependency, 1.48 or later, and npm 10 installs it with the package. The runner downloads no browser. Without one it prints "Nothing was downloaded" and the install line for the Playwright version it found, and stops with exit code 2. Run that line yourself, or add `--channel chrome` or `--channel msedge` to use a browser that is already installed.
+
+The rest of this page is written for a clone of the repository. Everything it says about `npm run demo` holds for `npx neuroscience-design demo`, and everything about `npm run check` and `npm run audit` holds for `npx neuroscience-design check`. The sample flow files, the tests and the scoring script are in the [repository](https://github.com/pawelmamcarz/neuroscience-design), not in the package. Until the package is on npm, `npm pack` in this folder makes the same tarball to install from.
+
+## In a clone of the repository
+
+Use Node 22.12+ and npm at the root of a full repository clone.
 
 ```sh
 npm ci --ignore-scripts
 npx playwright install chromium --only-shell
+npm run demo
+```
+
+The demo starts the bundled fixture on a free loopback port and runs five scenarios on two versions of one Save page. One version sends the save twice on a double click. It prints one line per scenario and a verdict, and writes no files. It exits 0 when both pages behaved as described and 1 when they did not.
+
+```sh
 node --test evals/browser.test.mjs
 node evals/fixture.mjs
 ```
@@ -17,13 +71,68 @@ npm run audit
 
 Stop the fixture with Ctrl+C. Look under `artifacts/<timestamp>/` for screenshots, report.json and report.html. Output may contain visible data and error details. Use fictional records and redact before sharing.
 
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run demo` | Five scenarios on the two bundled Save pages. No flow file, no files written. |
+| `npm run check -- <flow.json>` | The fifteen scenarios against the page the flow file names. Writes the report under `artifacts/<timestamp>/`. |
+| `npm run audit -- <flow.json>` | The same check under its earlier name. Without a file it uses `evals/flow.json`. `node scripts/audit-flow.mjs` is the same. |
+
+`check` prints one line per scenario with pass, FAIL or untested and the runner's reason, then the counts, and ends with the report folder on the last line. These are the scenario lines and the count for `evals/flow.json`, which declares none of the opt-in checks:
+
+```text
+  normal     pass
+  slow       pass
+  reject     pass
+  lost       pass
+  double     pass
+  keyboard   pass
+  back       untested  Needs steps and a back declaration
+  interrupt  untested  Needs steps and an interrupt declaration
+  mobile     pass
+  nocolor    pass
+  retry      untested  Needs a retry declaration
+  resend     untested  Needs a resend declaration with a key
+  load       untested  Needs a load declaration
+  enter      untested  Needs an enter declaration
+  live       untested  Needs a live declaration
+8 passed, 0 failed, 7 untested. Untested is not a pass.
+```
+
+A failed scenario reads `double     FAIL      Expected 1 POST to the endpoint, counted 2`. A scenario that passed on a page where axe found violations still reads `pass`, with the rule ids after it. Those violations fail the run, so a line after the counts says so: `axe violations in 8 scenarios: image-alt. They fail the run.` The Markdown summary and report.html carry the same sentence, and the heading of the summary counts those scenarios. Both commands take two options.
+
+- `--summary <file>` (check only) also writes the result as Markdown. When the environment variable `GITHUB_STEP_SUMMARY` is set, the same text is appended to that file.
+- `--channel chrome` or `--channel msedge` runs an installed browser in place of the Chromium that belongs to Playwright.
+
+Exit codes: 0 when nothing failed, 1 when a scenario failed or axe found a violation, 2 for wrong usage, an unreadable or invalid flow file, a page that is not served, no browser, or a summary that could not be written. A `--summary` path that cannot be written ends the run before a browser starts. A summary that fails to write after the run is named after the report folder, and a run that failed keeps exit code 1. Before a browser starts, `check` sends one GET to the page URL. No answer, or an answer with HTTP status 400 or above, ends the run there. The wait for that answer is the flow's `timeout` and at least 5000 ms. A page that takes the connection and does not answer in that time is reported as `No answer within <ms> ms`, apart from a port where nothing listens. The runner downloads nothing. Without a browser it prints the install command for the Playwright version it found and stops.
+
+Ctrl+C, a cancelled job (SIGTERM) and a closed terminal (SIGHUP) stop the run. It prints one line, `Interrupted by SIGINT. The run did not finish, so there is no result.`, writes no report and no summary, and exits with 130, 143 or 129. Screenshots taken up to that point stay in the report folder.
+
+The [package.json](package.json) of this folder names the files the package ships and the command `neuroscience-design`, which is [cli.mjs](cli.mjs) and takes `demo` and `check <flow.json>`.
+
 ## Adapt to a single local POST action
 
-Copy [flow.json](../evals/flow.json) and run `npm run audit -- path/to/flow.json`. Use a disposable HTTP loopback page with an immediately available action and a persistent status element. Use unique CSS selectors in the main document. A status selector must match exactly one element. Any other count fails the scenario and the reason names the selector. Configure the exact endpoint including query, expected visible status text and optional success and failure JSON bodies. The rejection response uses HTTP 422. For a status lookup on reload provide recovery with its own GET endpoint, response bodies and expected text. Omit recovery to skip this check. A null reconciled field means untested. Optional `timeout` sets the wait per check in ms. Use an integer from 100 to 30000. The default is 5000. The slow and double scenarios add their 900 ms response delay to the wait for the terminal text, so a timeout below the delay still works. The double click adds its own pauses to the wait for that action.
+Copy [flow.json](https://github.com/pawelmamcarz/neuroscience-design/blob/main/evals/flow.json) and run `npm run audit -- path/to/flow.json`. Use a disposable HTTP loopback page with an immediately available action and a persistent status element. Use unique CSS selectors in the main document. A status selector must match exactly one element. Any other count fails the scenario and the reason names the selector. Configure the exact endpoint including query, expected visible status text and optional success and failure JSON bodies. A write that goes to the endpoint's path with another query string fails the scenario as `Write to the endpoint path used another query string than the flow declares`. The reason does not copy the query string. `expected` needs the texts `normal`, `reject` and `lost`, because every run reads them. Without them `check` stops with exit code 2 before a browser starts. `expected.pending` is the text shown while the slow and double scenarios wait. The rejection response uses HTTP 422. For a status lookup on reload provide recovery with its own GET endpoint, response bodies and expected text. Omit recovery to skip this check. A null reconciled field means untested. Optional `timeout` sets the wait per check in ms. Use an integer from 100 to 30000. The default is 5000. The slow and double scenarios add their 900 ms response delay to the wait for the terminal text, so a timeout below the delay still works. The double click adds its own pauses to the wait for that action.
+
+## Declare another write method and outside requests
+
+Copy [flow-method.json](https://github.com/pawelmamcarz/neuroscience-design/blob/main/evals/flow-method.json) for a page that writes with another method or asks other origins for resources. The fixture serves it at `/outside`: the same Save page, writing with PUT and asking two other origins for a stylesheet, a script and a beacon. Their host names end in `.invalid`, which never resolves.
+
+```sh
+npm run check -- evals/flow-method.json
+```
+
+- `method`: the write method of the endpoint. `POST` when omitted. The other values are `PUT`, `PATCH` and `DELETE`. The runner answers exactly this method on the endpoint. A write to the endpoint with another of the four fails the scenario and the reason names both: `Write to the endpoint used PUT, the flow declares POST`. A browser sends a method written in lower case as `patch` unchanged, and that is named the same way: `Write to the endpoint used patch, the flow declares PATCH`. Where this page says POST, read the declared method. The reasons name it too.
+- `ignore`: a list of absolute `http` or `https` URLs. A request whose URL starts with an entry is dropped and does not fail the run. An origin such as `https://cdn.example.invalid` covers that origin only. A longer entry is a URL prefix. It may lie on the page's own origin, for example the path of a beacon. Nothing is let through: an ignored request never reaches its target. Each result counts these requests in `ignored`. An entry cannot cover the page, the endpoint or a declared load or recovery endpoint. A redirect hop to an ignored URL is dropped the same way. For an HTTPS hop only an origin entry can match, because the hop shows no path.
+
+Without `ignore`, every request outside the allowed set still fails the scenario. The result then lists what was blocked in `refused`: the origin, or the method and path on the page's own origin, without query string or body. A write to the endpoint's own path is never listed there and cannot be covered by `ignore`. It fails with one of the two reasons above. The axe scan asks once more for a stylesheet that comes from another origin. That request is dropped and counted like the page's own.
+
+A flow file may hold these keys only: `url`, `endpoint`, `method`, `ignore`, `action`, `status`, `expected`, `timeout`, `success`, `failure`, `recovery`, `steps`, `back`, `interrupt`, `retry`, `resend`, `load`, `enter` and `live`. Any other key stops the run with `Unknown flow key`, so a mistyped key is never read as an omitted one.
 
 ## Add steps before the commit
 
-Copy [flow-multistep.json](../evals/flow-multistep.json) for a flow that needs input or navigation before the single POST. The fixture serves it at `/wizard`.
+Copy [flow-multistep.json](https://github.com/pawelmamcarz/neuroscience-design/blob/main/evals/flow-multistep.json) for a flow that needs input or navigation before the single POST. The fixture serves it at `/wizard`.
 
 ```sh
 npm run audit -- evals/flow-multistep.json
@@ -38,13 +147,13 @@ Declare what the flow promises. Undeclared checks report untested, never passed.
 
 ## Declare recovery checks
 
-Copy [flow-recovery.json](../evals/flow-recovery.json) for the five opt-in checks below. It is the multi-step flow plus every declaration, and the fixture passes all fifteen scenarios with it.
+Copy [flow-recovery.json](https://github.com/pawelmamcarz/neuroscience-design/blob/main/evals/flow-recovery.json) for the five opt-in checks below. With `back` and `interrupt` from the section above, that makes seven opt-in scenarios. The file is the multi-step flow plus every declaration, and the fixture passes all fifteen scenarios with it.
 
 ```sh
 npm run audit -- evals/flow-recovery.json
 ```
 
-Each check runs only when declared. Omit a key to leave its check untested. A malformed declaration stops every scenario with an error. `null` and `false` are malformed, except `live: false`, which reads as undeclared. Declare only what the flow promises. Every flow file that commits needs `expected.normal`. The load and enter scenarios run without it.
+Each check runs only when declared. Omit a key to leave its check untested. A malformed declaration stops every scenario with an error. `null` and `false` are malformed, except `live: false`, which reads as undeclared. Declare only what the flow promises. The load and enter scenarios read no terminal text.
 
 - `retry`: `{}` is a full declaration. The first POST is rejected with HTTP 422, then the action is activated once more and must reach `expected.normal`. Needs `expected.reject`. Optional `action` is the selector of the second activation, default the top-level action. Set `values` to false when the product clears fields on purpose after a rejection, such as a password or a one-time code. Fields that are no longer in the page at the first activation are not judged, so a wizard that renders only the current step needs no `values: false` for them.
 - `resend`: for a flow that offers to send the same content again after a lost response. `key` is required: `{"header": "<name>"}` or `{"body": "<field>"}`, a top-level field of a JSON or form-urlencoded body. Header names match in any letter case, body fields exactly. Optional `action` is the resend control, default the top-level action. Optional `expected` is the text after the resend, default `expected.normal`. `values` works as above. Needs `expected.lost`. A flow that offers only a status lookup after an unknown outcome is correct and must not declare `resend`.
@@ -55,6 +164,8 @@ Each check runs only when declared. Omit a key to leave its check untested. A ma
 Notes on false results. A rejection screen with a different control needs `retry.action`. The retry is activated with unchanged values, so a flow that keeps its action disabled until the rejected input is edited fails as not usable and does not declare `retry`. An enter field that is in the page but hidden after the last step, and that no step fills, gives a null result, not a fail. One that is missing from the page, such as an unmounted step or a mistyped selector, fails. A page with different texts for HTTP errors and dropped connections declares one kind with `faults` or uses two flow files. A page that retries a failed load by itself meets the fault on every request. It declares its retrying text as `load.failed` and omits `load.retry`. A page that shows cached data with a notice points `load.status` at the notice. A form where Enter is meant to submit, such as login or search, does not declare `enter`. A flow that moves focus to the result, navigates to a result page or announces through a separate element does not declare `live`, or points `status` at that element.
 
 ## Scenarios
+
+There are fifteen scenarios. Eight run for every flow file: normal, slow, reject, lost, double, keyboard, mobile and nocolor. Seven run only when the flow file declares them: back, interrupt, retry, resend, load, enter and live. An undeclared scenario is reported as untested, never as passed, and does not change the exit code.
 
 The first ten scenarios run the steps, activate the action once and check the exact terminal text. A pass needs one intercepted POST, one simulated write (none for reject), no blocked request and a visible status. The recovery checks differ in the count: retry and resend need two POSTs and one simulated write, load and enter need none of either and no terminal text. A failed scenario carries a `failure` reason. The first cause found is kept. The CLI records `error` instead when a scenario throws.
 
@@ -90,7 +201,7 @@ The mobile scenario fails when a tapped action is outside the viewport or covere
 
 The nocolor scenario asserts the terminal status is still exact visible text under forced colors. It cannot judge icons, contrast or whether people perceive the state.
 
-The runner scans the final page in each exercised scenario with axe, after reload when configured. `scanned` is false when the flow ended off the fixture origin. Any failed scenario or axe violation returns a nonzero exit code. Untested scenarios do not. Review incomplete checks, the tab sequence and target measurements manually.
+The runner scans the final page in each exercised scenario with axe, after reload when configured. `scanned` is false when the flow ended off the fixture origin. Any failed scenario or axe violation returns exit code 1. Untested scenarios do not. Review incomplete checks, the tab sequence and target measurements manually.
 
 ## Read the report
 
@@ -100,15 +211,17 @@ Each audit writes report.html beside report.json. It is static and self-containe
 node scripts/report.mjs artifacts/<timestamp>/report.json
 ```
 
+The Markdown from `--summary` holds the scenario names, the results, the runner's reasons and axe rule ids. It copies no status text and no screenshot.
+
 The report copies visible page text. Keep the folder together and redact before sharing.
 
 ## Limits
 
-Use an isolated fixture with no side effects. Only HTTP loopback pages and a same-origin endpoint are accepted. Same-origin GET requests can reach the local server. They pass through a loopback proxy that the runner starts per scenario and that forwards only same-origin GETs. A redirect hop to another origin is dropped there, never reaches its target and counts as blocked. Same-origin redirects are followed. A configured URL that redirects off-origin ends the scenario with an error. Other HTTP requests are blocked unless mocked. WebSockets are closed. The scenario stops with an error if the browser ignores the per-context proxy. This is a test harness, not a network sandbox. It cannot prove backend idempotency, exact screen reader output, physical reach or real perception. Automated checks cannot establish accessibility. For several writes or branching workflows use app-specific setup and assertions in a dedicated test. Verify the record identity in a test ledger.
+Use an isolated fixture with no side effects. Only HTTP loopback pages and a same-origin endpoint are accepted. Same-origin GET requests can reach the local server. They pass through a loopback proxy that the runner starts per scenario and that forwards only same-origin GETs. A redirect hop to another origin is dropped there, never reaches its target and counts as blocked. Same-origin redirects are followed. A configured URL that redirects off-origin ends the scenario with an error. Other HTTP requests are blocked unless mocked. Requests that match `ignore` are dropped as well and do not fail the run. WebSockets are closed. The scenario stops with an error if the browser ignores the per-context proxy. This is a test harness, not a network sandbox. It cannot prove backend idempotency, exact screen reader output, physical reach or real perception. Automated checks cannot establish accessibility. For several writes or branching workflows use app-specific setup and assertions in a dedicated test. Verify the record identity in a test ledger.
 
 ## Score a review
 
-Use [the rubric](../skills/neuroscience-design/assets/scoring-rubric.json) in check order. Supply a critical findings array and two entries per included area. Prefix evidence with `+ ` for a pass or `- ` for a failure. Use null for unknowns or omit an entire untested area.
+This part needs the clone: the scoring script is not in the package. Use [the rubric](https://github.com/pawelmamcarz/neuroscience-design/blob/main/skills/neuroscience-design/assets/scoring-rubric.json) in check order. Supply a critical findings array and two entries per included area. Prefix evidence with `+ ` for a pass or `- ` for a failure. Use null for unknowns or omit an entire untested area.
 
 ```sh
 npm run score -- skills/neuroscience-design/assets/example-score.json
