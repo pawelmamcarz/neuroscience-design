@@ -43,7 +43,7 @@ This copies the 60 text files of the skill folder and nothing else.
 | Kimi Code CLI | `npx skills add pawelmamcarz/neuroscience-design@v3.0.0 --skill neuroscience-design --agent kimi-code-cli` | Run with differences on 2026-12-25 with `skills` 1.12.2 and Kimi Code CLI 2.11.0: typed as printed in a terminal, from an empty folder, against the tag on GitHub, but with `DO_NOT_TRACK=1` and `DISABLE_TELEMETRY=1` set. With them the registry lookup is off, so the security question of the first row did not appear. npm asked whether it may download `skills`. The tool asked "Installation scope", with Project preselected, and "Proceed with installation?", with Yes preselected. After Enter at both: "Installed 1 skill", 60 files in `.agents/skills/neuroscience-design`, identical to the tag. It then asked once "Install the find-skills skill?", with Yes preselected; the terminal was closed there. Choose No to install nothing else. Kimi Code CLI had been started earlier that day, without sign-in, in the folder of another install made with `--yes` added. It asked "Trust this project?" and after that showed `skill:neuroscience-design` in its completion list. Use in a conversation is not verified: it needs a sign-in. More under [Kimi Code CLI](#kimi-code-cli). |
 | GitHub CLI 2.90 or later | `gh skill install pawelmamcarz/neuroscience-design neuroscience-design@v3.0.0 --agent codex --scope user` | From the vendor's documentation, not run. The GitHub CLI at hand on 2026-12-25 was 2.89.0, which answers `unknown command "skill"`. |
 | Gemini CLI | `gemini skills install https://github.com/pawelmamcarz/neuroscience-design.git --path skills/neuroscience-design` | Run on 2026-12-25 with Gemini CLI 0.74.1. It asked "Do you want to continue? [y/N]", and after `y` it copied the 60 files to `~/.gemini/skills/neuroscience-design`. With no answer it cancels with exit 1. No pin documented. |
-| Claude apps | Get `neuroscience-design-skill-3.0.0.zip`. The release `v3.0.0` carries no files yet, so build the archive from a clone as [check a download](#check-a-download) says. In Customize, Skills, choose "Upload a skill". | Not run. The steps were not read first-hand in the vendor's documentation. |
+| Claude apps | Download `neuroscience-design-skill-3.0.0.zip` from the release `v3.0.0`, which carries it since 2026-12-25. [Check a download](#check-a-download) says how to check it. In Customize, Skills, choose "Upload a skill". | Not run. The steps were not read first-hand in the vendor's documentation. |
 | Anything else | Give the agent [SKILL.md](../skills/neuroscience-design/SKILL.md) and the guides it links, next to your screenshots, code or recording. | No install. Markdown needs no runtime and no key. |
 
 For `--agent`, `npx skills` 1.12.2 accepts these names among others: `claude-code`, `codex`, `cursor`, `gemini-cli`, `github-copilot`, `grok`, `kimi-code-cli`, `opencode`, `amp`, `goose`, `cline`, `junie`, `zed`, `kiro-cli`, `devin`, `windsurf`, `antigravity`. Several names can follow one `--agent`.
@@ -80,7 +80,7 @@ How it was run: on Linux, without sign-in, each tool with a fresh home folder. A
 
 | Installed with | Line | Status |
 | --- | --- | --- |
-| Claude Directory, in Claude Code, Cowork or the Claude apps | No line. | Not run: it needs a signed-in account. Verified on 2026-12-25: the package branch `dist/claude` was rebuilt at 3.0.0 at 15:19 UTC. The copy that the Directory had served to one cloud session still read 2.2.4 when it was looked at that day at 16:11 UTC. When that session received its copy is not known. Publishing 3.0.0 in the Directory is the repository owner's step. |
+| Claude Directory, in Claude Code, Cowork or the Claude apps | No line. | Not run: it needs a signed-in account. Verified on 2026-12-25: the package branch `dist/claude` was rebuilt at 3.0.0 at 15:19 UTC. The copy that the Directory had served to one cloud session still read 2.2.4 when it was looked at that day at 16:11 UTC. When that session received its copy is not known. Reported by the repository owner on 2026-12-25 from the Directory's publisher panel, which cannot be read from outside: the automated policy check refused the 3.0.0 package (`60dc628`) with the title "Text changed in a plugin with commands", validation passed with warnings, the security scan passed, the live version stayed 2.2.4 (`2af8014`), and an appeal is open. Until that is decided, expect 2.2.4 from the Directory. |
 | Claude Code, from GitHub | In a terminal: `claude plugin update neuroscience-design@neuroscience-design`. Then restart Claude Code or run `/reload-plugins`. | Run with differences on 2026-12-25 with Claude Code 2.1.358: the first line as printed, against the local mirror, with `DISABLE_AUTOUPDATER=1` set. It printed "Plugin "neuroscience-design" updated from 2.5.0 to 3.0.0 for scope user. Restart to apply changes." and `claude plugin list` showed 3.0.0. `claude plugin marketplace update` alone left 2.5.0 in place. `/plugin update`, typed in a session, was not run: the vendor's reference lists the `/plugin` commands of a session and says "For other subcommands, such as `update`, run `claude plugin` in your shell." |
 | Claude Code, pinned | `claude plugin marketplace remove neuroscience-design` then `claude plugin marketplace add pawelmamcarz/neuroscience-design#v3.0.0` then `claude plugin install neuroscience-design@neuroscience-design` | Run with differences on 2026-12-25 with Claude Code 2.1.358: the lines as printed, against GitHub, by a script without a terminal, with `DISABLE_AUTOUPDATER=1` set. `claude plugin list` showed 3.0.0 afterwards. Before that, `claude plugin update` printed "already at the latest version (2.5.0)" with exit code 0, and adding the marketplace at the new tag without removing it failed with exit code 1. Removing the marketplace also uninstalls the plugin. |
 | Codex CLI | `codex plugin marketplace upgrade neuroscience-design` | Run with differences on 2026-12-25 with Codex CLI 0.180.0: the line as printed, against the local mirror. It printed "Upgraded marketplace `neuroscience-design` to the latest configured revision." and `codex plugin list` showed 3.0.0. |
@@ -144,26 +144,26 @@ For a skill installed with `npx skills`, the tool's documentation gives `npx ski
 
 ## Check a download
 
-A release with assets carries `neuroscience-design-skill-<version>.zip`, `neuroscience-design-plugin-<version>.zip` and `SHA256SUMS`. The release `v3.0.0` carried none of them when it was checked on 2026-12-25 at 16:14 UTC, so for 3.0.0 there is nothing to download yet. Build the three files instead, in a clone that has the tag `v3.0.0`:
+A release with assets carries `neuroscience-design-skill-<version>.zip`, `neuroscience-design-plugin-<version>.zip` and `SHA256SUMS`. The release `v3.0.0` carries all three since 2026-12-25: they were attached at 23:18 UTC, eight hours after the release was published. Download them into one folder, and in that folder:
 
 ```sh
-node tools/release-kit.mjs --ref v3.0.0
+sha256sum -c SHA256SUMS
 ```
 
-The tool needs Node 22.2 or later and Git. It reads the tracked files of that one commit only and writes the three files to `artifacts/release/`. Run on 2026-12-25 in a clone from GitHub, and once more with `--out` naming another folder: the plugin archive had 78 files and 685,234 bytes, the skill archive 60 files and 634,303 bytes, and both runs gave these checksums.
+Run on 2026-12-25 at 23:48 UTC on the three files downloaded from the release: both lines ended in "OK". That line shows that the archives match the `SHA256SUMS` file next to them. The plugin archive had 685,234 bytes, the skill archive 634,303 bytes and `SHA256SUMS` 205 bytes, and the checksums were these.
 
 ```text
 5fa968fddcbc8a7260156b1c134e0d3511f0fac24cfb3f65fe7de0f70d5d9a2c  neuroscience-design-plugin-3.0.0.zip
 3bf34fc7143339541e903a97476b4b9370ccf829da12a93c8d1f4ee687b84409  neuroscience-design-skill-3.0.0.zip
 ```
 
-Then, in the folder that holds all three files:
+To build the three files yourself instead, in a clone that has the tag `v3.0.0`:
 
 ```sh
-sha256sum -c SHA256SUMS
+node tools/release-kit.mjs --ref v3.0.0
 ```
 
-Run on 2026-12-25 on those archives: both lines ended in "OK". That line shows that the archives match the `SHA256SUMS` file next to them. Compare the checksums with the two above to see that your build matches the one made here.
+The tool needs Node 22.2 or later and Git. It reads the tracked files of that one commit only and writes the three files to `artifacts/release/`. Run on 2026-12-25 in a clone from GitHub, and once more with `--out` naming another folder: the plugin archive had 78 files and 685,234 bytes, the skill archive 60 files and 634,303 bytes, and both runs gave the two checksums above, the same as the files on the release.
 
 ## The browser runner
 
