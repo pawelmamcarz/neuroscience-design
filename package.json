@@ -13,7 +13,8 @@
     "report": "node scripts/report.mjs",
     "judge": "node scripts/judge.mjs",
     "gallery:build": "node gallery/build.mjs",
-    "gallery:verify": "node gallery/build.mjs --verify"
+    "gallery:verify": "node gallery/build.mjs --verify",
+    "media": "node gallery/media.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
