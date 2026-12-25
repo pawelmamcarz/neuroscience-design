@@ -169,7 +169,7 @@ W starszej wersji najpierw dodaj marketplace.
 /plugin install neuroscience-design@neuroscience-design
 ```
 
-Skill ładuje się sam, gdy prośba do niego pasuje. Każdy tryb ma też komendę, na przykład `/neuroscience-design:audit przepływ od kliknięcia Zapisz do ponownego otwarcia aplikacji`. Wtyczka ma przypiętą wersję, więc nowe wydanie pobierzesz przez `/plugin update neuroscience-design@neuroscience-design`.
+Skill ładuje się sam, gdy prośba do niego pasuje. Każdy tryb ma też komendę, na przykład `/neuroscience-design:audit przepływ od kliknięcia Zapisz do ponownego otwarcia aplikacji`. Żeby pobrać nowe wydanie, uruchom w terminalu `claude plugin update neuroscience-design@neuroscience-design`, a potem zrestartuj Claude Code albo wpisz `/reload-plugins`. W części [Updating from 2.x](docs/install.md#updating-from-2x) (po angielsku) znajdziesz polecenie dla każdego narzędzia i opis tego, jak je sprawdzono.
 
 ### Codex
 

@@ -168,7 +168,7 @@ On an older version, add the marketplace first.
 /plugin install neuroscience-design@neuroscience-design
 ```
 
-The skill loads on its own when a request fits. Each mode also has a command, for example `/neuroscience-design:audit the flow from tapping Save to reopening the app`. The plugin pins its version, so run `/plugin update neuroscience-design@neuroscience-design` to pick up a new release.
+The skill loads on its own when a request fits. Each mode also has a command, for example `/neuroscience-design:audit the flow from tapping Save to reopening the app`. To pick up a new release, run `claude plugin update neuroscience-design@neuroscience-design` in a terminal, then restart Claude Code or run `/reload-plugins`. [Updating from 2.x](docs/install.md#updating-from-2x) has the line for each tool and says how each was checked.
 
 ### Codex
 
