@@ -33,7 +33,28 @@ Stop the fixture with Ctrl+C. Look under `artifacts/<timestamp>/` for screenshot
 | `npm run check -- <flow.json>` | The fifteen scenarios against the page the flow file names. Writes the report under `artifacts/<timestamp>/`. |
 | `npm run audit -- <flow.json>` | The same check under its earlier name. Without a file it uses `evals/flow.json`. `node scripts/audit-flow.mjs` is the same. |
 
-`check` prints one line per scenario with pass, FAIL or untested and the runner's reason, then the counts, and ends with the report folder on the last line. Both commands take two options.
+`check` prints one line per scenario with pass, FAIL or untested and the runner's reason, then the counts, and ends with the report folder on the last line. These are the scenario lines and the count for `evals/flow.json`, which declares none of the opt-in checks:
+
+```text
+  normal     pass
+  slow       pass
+  reject     pass
+  lost       pass
+  double     pass
+  keyboard   pass
+  back       untested  Needs steps and a back declaration
+  interrupt  untested  Needs steps and an interrupt declaration
+  mobile     pass
+  nocolor    pass
+  retry      untested  Needs a retry declaration
+  resend     untested  Needs a resend declaration with a key
+  load       untested  Needs a load declaration
+  enter      untested  Needs an enter declaration
+  live       untested  Needs a live declaration
+8 passed, 0 failed, 7 untested. Untested is not a pass.
+```
+
+A failed scenario reads `double     FAIL      Expected 1 POST to the endpoint, counted 2`. Both commands take two options.
 
 - `--summary <file>` (check only) also writes the result as Markdown. When the environment variable `GITHUB_STEP_SUMMARY` is set, the same text is appended to that file.
 - `--channel chrome` or `--channel msedge` runs an installed browser in place of the Chromium that belongs to Playwright.
@@ -78,7 +99,7 @@ Declare what the flow promises. Undeclared checks report untested, never passed.
 
 ## Declare recovery checks
 
-Copy [flow-recovery.json](../evals/flow-recovery.json) for the five opt-in checks below. It is the multi-step flow plus every declaration, and the fixture passes all fifteen scenarios with it.
+Copy [flow-recovery.json](../evals/flow-recovery.json) for the five opt-in checks below. With `back` and `interrupt` from the section above, that makes seven opt-in scenarios. The file is the multi-step flow plus every declaration, and the fixture passes all fifteen scenarios with it.
 
 ```sh
 npm run audit -- evals/flow-recovery.json
@@ -95,6 +116,8 @@ Each check runs only when declared. Omit a key to leave its check untested. A ma
 Notes on false results. A rejection screen with a different control needs `retry.action`. The retry is activated with unchanged values, so a flow that keeps its action disabled until the rejected input is edited fails as not usable and does not declare `retry`. An enter field that is in the page but hidden after the last step, and that no step fills, gives a null result, not a fail. One that is missing from the page, such as an unmounted step or a mistyped selector, fails. A page with different texts for HTTP errors and dropped connections declares one kind with `faults` or uses two flow files. A page that retries a failed load by itself meets the fault on every request. It declares its retrying text as `load.failed` and omits `load.retry`. A page that shows cached data with a notice points `load.status` at the notice. A form where Enter is meant to submit, such as login or search, does not declare `enter`. A flow that moves focus to the result, navigates to a result page or announces through a separate element does not declare `live`, or points `status` at that element.
 
 ## Scenarios
+
+There are fifteen scenarios. Eight run for every flow file: normal, slow, reject, lost, double, keyboard, mobile and nocolor. Seven run only when the flow file declares them: back, interrupt, retry, resend, load, enter and live. An undeclared scenario is reported as untested, never as passed, and does not change the exit code.
 
 The first ten scenarios run the steps, activate the action once and check the exact terminal text. A pass needs one intercepted POST, one simulated write (none for reject), no blocked request and a visible status. The recovery checks differ in the count: retry and resend need two POSTs and one simulated write, load and enter need none of either and no terminal text. A failed scenario carries a `failure` reason. The first cause found is kept. The CLI records `error` instead when a scenario throws.
 
