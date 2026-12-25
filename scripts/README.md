@@ -1,10 +1,18 @@
 # Optional browser checks
 
+Recovery checks for one save action in a web page: what the page shows and how many writes it sends when the answer is slow, rejected or lost, or when the control is activated twice. A browser runs the page. No model and no key. The page is an isolated local fixture with synthetic data, served over HTTP on loopback.
+
 Use Node 22.12+ and npm at the root of a full repository clone. Review the [runner](audit-flow.mjs) before using local data.
 
 ```sh
 npm ci --ignore-scripts
 npx playwright install chromium --only-shell
+npm run demo
+```
+
+The demo starts the bundled fixture on a free loopback port and runs five scenarios on two versions of one Save page. One version sends the save twice on a double click. It prints one line per scenario and a verdict, and writes no files. It exits 0 when both pages behaved as described and 1 when they did not.
+
+```sh
 node --test evals/browser.test.mjs
 node evals/fixture.mjs
 ```
@@ -17,9 +25,41 @@ npm run audit
 
 Stop the fixture with Ctrl+C. Look under `artifacts/<timestamp>/` for screenshots, report.json and report.html. Output may contain visible data and error details. Use fictional records and redact before sharing.
 
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run demo` | Five scenarios on the two bundled Save pages. No flow file, no files written. |
+| `npm run check -- <flow.json>` | The fifteen scenarios against the page the flow file names. Writes the report under `artifacts/<timestamp>/`. |
+| `npm run audit -- <flow.json>` | The same check under its earlier name. Without a file it uses `evals/flow.json`. `node scripts/audit-flow.mjs` is the same. |
+
+`check` prints one line per scenario with pass, FAIL or untested and the runner's reason, then the counts, and ends with the report folder on the last line. Both commands take two options.
+
+- `--summary <file>` (check only) also writes the result as Markdown. When the environment variable `GITHUB_STEP_SUMMARY` is set, the same text is appended to that file.
+- `--channel chrome` or `--channel msedge` runs an installed browser in place of the Chromium that belongs to Playwright.
+
+Exit codes: 0 when nothing failed, 1 when a scenario failed or axe found a violation, 2 for wrong usage, an unreadable or invalid flow file, or no browser. The runner downloads nothing. Without a browser it prints the install command for the Playwright version it found and stops.
+
+This folder is also laid out as the npm package `neuroscience-design`. Its [package.json](package.json) names the files it ships and the command `neuroscience-design`, which is [cli.mjs](cli.mjs) and takes `demo` and `check <flow.json>`. Playwright is a peer dependency, 1.48 or later.
+
 ## Adapt to a single local POST action
 
 Copy [flow.json](../evals/flow.json) and run `npm run audit -- path/to/flow.json`. Use a disposable HTTP loopback page with an immediately available action and a persistent status element. Use unique CSS selectors in the main document. A status selector must match exactly one element. Any other count fails the scenario and the reason names the selector. Configure the exact endpoint including query, expected visible status text and optional success and failure JSON bodies. The rejection response uses HTTP 422. For a status lookup on reload provide recovery with its own GET endpoint, response bodies and expected text. Omit recovery to skip this check. A null reconciled field means untested. Optional `timeout` sets the wait per check in ms. Use an integer from 100 to 30000. The default is 5000. The slow and double scenarios add their 900 ms response delay to the wait for the terminal text, so a timeout below the delay still works. The double click adds its own pauses to the wait for that action.
+
+## Declare another write method and outside requests
+
+Copy [flow-method.json](../evals/flow-method.json) for a page that writes with another method or asks other origins for resources. The fixture serves it at `/outside`: the same Save page, writing with PUT and asking two other origins for a stylesheet, a script and a beacon. Their host names end in `.invalid`, which never resolves.
+
+```sh
+npm run check -- evals/flow-method.json
+```
+
+- `method`: the write method of the endpoint. `POST` when omitted. The other values are `PUT`, `PATCH` and `DELETE`. The runner answers exactly this method on the endpoint. A write to the endpoint with another of the four fails the scenario and the reason names both: `Write to the endpoint used PUT, the flow declares POST`. Where this page says POST, read the declared method. The reasons name it too.
+- `ignore`: a list of absolute `http` or `https` URLs. A request whose URL starts with an entry is dropped and does not fail the run. An origin such as `https://cdn.example.invalid` covers that origin only. A longer entry is a URL prefix. It may lie on the page's own origin, for example the path of a beacon. Nothing is let through: an ignored request never reaches its target. Each result counts these requests in `ignored`. An entry cannot cover the page, the endpoint or a declared load or recovery endpoint. A redirect hop to an ignored URL is dropped the same way. For an HTTPS hop only an origin entry can match, because the hop shows no path.
+
+Without `ignore`, every request outside the allowed set still fails the scenario. The result then lists what was blocked in `refused`: the origin, or the method and path on the page's own origin, without query string or body. The axe scan asks once more for a stylesheet that comes from another origin. That request is dropped and counted like the page's own.
+
+A flow file may hold these keys only: `url`, `endpoint`, `method`, `ignore`, `action`, `status`, `expected`, `timeout`, `success`, `failure`, `recovery`, `steps`, `back`, `interrupt`, `retry`, `resend`, `load`, `enter` and `live`. Any other key stops the run with `Unknown flow key`, so a mistyped key is never read as an omitted one.
 
 ## Add steps before the commit
 
@@ -90,7 +130,7 @@ The mobile scenario fails when a tapped action is outside the viewport or covere
 
 The nocolor scenario asserts the terminal status is still exact visible text under forced colors. It cannot judge icons, contrast or whether people perceive the state.
 
-The runner scans the final page in each exercised scenario with axe, after reload when configured. `scanned` is false when the flow ended off the fixture origin. Any failed scenario or axe violation returns a nonzero exit code. Untested scenarios do not. Review incomplete checks, the tab sequence and target measurements manually.
+The runner scans the final page in each exercised scenario with axe, after reload when configured. `scanned` is false when the flow ended off the fixture origin. Any failed scenario or axe violation returns exit code 1. Untested scenarios do not. Review incomplete checks, the tab sequence and target measurements manually.
 
 ## Read the report
 
@@ -100,11 +140,13 @@ Each audit writes report.html beside report.json. It is static and self-containe
 node scripts/report.mjs artifacts/<timestamp>/report.json
 ```
 
+The Markdown from `--summary` holds the scenario names, the results, the runner's reasons and axe rule ids. It copies no status text and no screenshot.
+
 The report copies visible page text. Keep the folder together and redact before sharing.
 
 ## Limits
 
-Use an isolated fixture with no side effects. Only HTTP loopback pages and a same-origin endpoint are accepted. Same-origin GET requests can reach the local server. They pass through a loopback proxy that the runner starts per scenario and that forwards only same-origin GETs. A redirect hop to another origin is dropped there, never reaches its target and counts as blocked. Same-origin redirects are followed. A configured URL that redirects off-origin ends the scenario with an error. Other HTTP requests are blocked unless mocked. WebSockets are closed. The scenario stops with an error if the browser ignores the per-context proxy. This is a test harness, not a network sandbox. It cannot prove backend idempotency, exact screen reader output, physical reach or real perception. Automated checks cannot establish accessibility. For several writes or branching workflows use app-specific setup and assertions in a dedicated test. Verify the record identity in a test ledger.
+Use an isolated fixture with no side effects. Only HTTP loopback pages and a same-origin endpoint are accepted. Same-origin GET requests can reach the local server. They pass through a loopback proxy that the runner starts per scenario and that forwards only same-origin GETs. A redirect hop to another origin is dropped there, never reaches its target and counts as blocked. Same-origin redirects are followed. A configured URL that redirects off-origin ends the scenario with an error. Other HTTP requests are blocked unless mocked. Requests that match `ignore` are dropped as well and do not fail the run. WebSockets are closed. The scenario stops with an error if the browser ignores the per-context proxy. This is a test harness, not a network sandbox. It cannot prove backend idempotency, exact screen reader output, physical reach or real perception. Automated checks cannot establish accessibility. For several writes or branching workflows use app-specific setup and assertions in a dedicated test. Verify the record identity in a test ledger.
 
 ## Score a review
 

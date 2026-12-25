@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "test": "node --test evals/*.test.mjs",
+    "demo": "node scripts/cli.mjs demo",
+    "check": "node scripts/cli.mjs check",
     "audit": "node scripts/audit-flow.mjs",
     "score": "node scripts/score.mjs",
     "evaluate": "node scripts/evaluate.mjs",
