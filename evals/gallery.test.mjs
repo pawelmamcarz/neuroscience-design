@@ -326,6 +326,8 @@ test('the Pages workflow builds with verification on a GitHub runner and deploys
   assert.match(workflow, /npm run gallery:verify/)
   assert.match(workflow, /uses: actions\/upload-pages-artifact@v\d+\n\s+with:\n\s+path: gallery\/dist/)
   assert.match(workflow, /uses: actions\/deploy-pages@v\d+/)
+  // A run started by hand on another branch or tag builds, and deploys nothing.
+  assert.match(workflow, /\n  deploy:\n    needs: build\n    if: github\.ref == 'refs\/heads\/main'\n/)
   // The same majors as the test workflow for the two actions both use.
   const tests = text('.github/workflows/test.yml')
   for (const action of ['actions/checkout', 'actions/setup-node'])
