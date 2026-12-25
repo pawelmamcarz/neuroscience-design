@@ -12,15 +12,19 @@ The browser runner becomes something you can run with one command, the plugin ga
 - **`npm run check -- <flow.json>`.** The fifteen scenarios against the page a flow file names. `--summary <file>` writes the result as Markdown, and the same text goes to the job summary when `GITHUB_STEP_SUMMARY` is set. `--channel chrome` or `--channel msedge` uses an installed browser. Exit codes: 0 nothing failed, 1 a scenario failed or axe found a violation, 2 wrong usage, an invalid flow file, a page that is not served, or no browser.
 - **Flow keys `method` and `ignore`.** `method` declares a write with PUT, PATCH or DELETE in place of POST. `ignore` lists origins or URL prefixes whose requests are dropped without failing the run. Nothing is let through. See [scripts/README.md](scripts/README.md).
 - **The runner as a package.** [scripts/](scripts/) is laid out as the npm package `neuroscience-design` with the command `neuroscience-design`. Playwright is a peer dependency. Without a browser the command prints the install line and stops. It downloads nothing by itself.
+- **A gallery to play.** [gallery/](gallery/README.md) builds a static site of seven pairs of pages, each a defect next to its fix, from copies of the runner's fixture pages. The server is simulated inside the page. The verdict lines are printed by the runner when the site is built. `npm run gallery:verify` plays every card and fails when the simulated server and the runner disagree. A workflow publishes the site with GitHub Pages.
+- **An animation and a social preview.** `npm run media` writes `docs/demo/hero.gif` and `docs/demo/social-preview.png` from screenshots of the first gallery card and from lines that `npm run demo` printed in the same run.
 - **Manifests for two more hosts.** `gemini-extension.json` for the Gemini CLI and `.cursor-plugin/plugin.json` for the Grok Build agents window. A test keeps their name, version and description equal to the plugin manifest.
 - **[docs/install.md](docs/install.md).** One install line per agent. Each line says whether it was run, and on which day, or only taken from the vendor's documentation.
 - **[SECURITY.md](SECURITY.md).** What an install copies, what the skill and the runner can and cannot touch, how to report a problem, and the public scanner results as they stood.
-- **Release archives with checksums.** [tools/release-kit.mjs](tools/release-kit.mjs) builds a skill archive, a plugin archive and `SHA256SUMS` from one commit. The same commit always gives the same bytes.
+- **Release archives with checksums.** [tools/release-kit.mjs](tools/release-kit.mjs) builds a skill archive, a plugin archive and `SHA256SUMS` from one commit. The same commit always gives the same bytes. `npm run release:kit` starts it.
 - **Tests for what an install contains.** The skill folder may hold text files only, and every link in it must go to a host on a reviewed list.
 - [CONTRIBUTING.md](CONTRIBUTING.md) and this file.
 
 ### Changed
 
+- The README opens with what the skill reviews, the animation, a link to the gallery, install lines pinned to the release tag for three tools, and `npm run demo`. The review tool on the project website has its own section lower on the page. Notes about earlier releases moved from the README to this file.
+- A test keeps the version named in both READMEs, in the release notes of the plugin manifest and in the runner package equal to the plugin version. It also checks the headings that other pages link to.
 - A flow file with a key the runner does not know now stops the run and names the key. Earlier versions ignored it.
 - `check` and `npm run audit` print one line per scenario with the runner's reason. Earlier versions printed a table without reasons.
 - Wrong usage or an unreadable flow file exits 2 with one line. Earlier versions ended with an uncaught error and exit code 1.
