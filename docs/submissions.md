@@ -1,0 +1,249 @@
+# Release and submission checklist
+
+For the maintainer. Every step here needs you in person: your accounts, your sign-in, your words. Nothing in this file was submitted, published or posted by anyone. Facts were checked on 2026-12-25 unless a line says otherwise. Where a rule comes from a list's own contribution guide, read that guide again on the day, because the rules change.
+
+The facts are there to be checked and reworded. The wording you send should be yours.
+
+## Three lists you must write for yourself
+
+These forbid machine-written or machine-submitted entries. Do not paste text from this file there, and do not let an agent open the issue, the pull request or the post.
+
+| Where | Rule in its own guide | Gate |
+| --- | --- | --- |
+| `hesreallyhim/awesome-claude-code` | Issue form only, no pull requests. Not through the `gh` command. Written by a person. One resource at a time. | First commit at least 14 days old with ongoing commits, or 100 stars. The first commit here is dated 2026-12-14, so the age gate opens on 2026-12-28. |
+| `travisvn/awesome-claude-skills` | Pull request with one item. Must not be AI-generated or AI-submitted. | 10 stars, or the pull request is closed automatically. The repository had 3 stars on 2026-12-25. No date can be given. |
+| Hacker News, Show HN | The site's rules exclude generated text and requests for votes. New accounts are restricted. | Check that your account may post a Show HN before launch day. |
+
+## Before the release
+
+1. **Close pull requests 9 and 18 without merging.** This is a recommendation. The decision is yours.
+   - Pull request 9 adds `.cursor-plugin/plugin.json` frozen at version 2.2.4, with an older description, an author name that differs from the other manifests, a `skills` key and no logo. Release 3.0.0 adds the same file created fresh from `.claude-plugin/plugin.json`, and a test now keeps its name, version and description equal to the plugin manifest.
+   - Pull request 18 moves the Directory sync job, which holds a token with write access, to the self-hosted runner. GitHub's billing page says standard hosted runners are free for public repositories. Its own description says not to merge without your consent. Nothing in 3.0.0 depends on it.
+2. **Put the release date in [CHANGELOG.md](../CHANGELOG.md).** The `## 3.0.0` heading has no date. Add it in the form `## 3.0.0 (2027-01-05)` before you tag.
+3. **Run the checks.**
+   ```sh
+   npm test
+   claude plugin validate . --profile directory --strict
+   ```
+   The second line was run on 2026-12-25 against a local clone, with Claude Code 2.1.358: 1 skill, 9 commands, "Validation passed".
+4. **Check the Directory package size.** A dry run of the packager on a scratch clone, with a local tag `v3.0.0`, gave 397,977 bytes of text against the limit of 512,000. Any later change to the skill or the commands changes that number.
+5. **Click through the gallery** on a phone, in Firefox and in Safari.
+6. **Ask about a new scan, if you want one.** The public listing still shows the audit of 2026-12-17 with one "Fail". The registry's documentation calls its audits routine and names no way to request one. Its footer has a Contact link, and the tool is open source at `vercel-labs/skills`. If you write, the checkable fact is this: all three flagged passages were in release 2.2.3 and were changed in 2.2.4, published the same day. [SECURITY.md](../SECURITY.md#scanner-results) has the commands that show it. Nobody can promise the verdict will change.
+
+## Release day, in this order
+
+The order matters. A link or a command that goes public before the thing behind it exists fails for the first visitors.
+
+1. **Turn on Pages.** Settings, Pages, Source: "GitHub Actions". One time. The gallery is built by the Pages workflow. If that workflow runs only from `main`, the gallery appears after the merge in step 3. Either way, open the gallery address and confirm it is live before step 4.
+2. **Publish the runner to npm, then check it from an empty folder.** The name `neuroscience-design` was free on 2026-12-25: the registry answered "404 Not Found". The package is the [scripts/](../scripts/) folder.
+   ```sh
+   cd scripts
+   npm pack --dry-run
+   npm publish
+   ```
+   On 2026-12-25 `npm pack` listed 9 files and made a tarball of 34,359 bytes. Then, in a new empty folder on a machine with Chrome installed:
+   ```sh
+   npx neuroscience-design demo --channel chrome
+   ```
+   Expect ten runs, the verdict and exit code 0. Without `--channel`, on a machine that has no Chromium for that Playwright version, expect the message "Nothing was downloaded" with the install line, and exit code 2. Both results were seen on 2026-12-25 with the package installed from the tarball file, not from the registry.
+   After the publish, edit the section "After the package is on npm" in [install.md](install.md): remove the "Not available yet" paragraph and record the day you ran the line.
+   If you decide not to publish, skip this step. The README and the install guide already lead with `npm run demo` from a clone.
+3. **Merge to `main`.** Wait for the test workflow and the Pages workflow to finish.
+4. **Create the GitHub release `v3.0.0` with three files attached together.** Build them from the tag:
+   ```sh
+   git switch main && git pull
+   git tag v3.0.0
+   git push origin v3.0.0
+   node tools/release-kit.mjs --ref v3.0.0
+   ```
+   This writes `neuroscience-design-plugin-3.0.0.zip`, `neuroscience-design-skill-3.0.0.zip` and `SHA256SUMS` to `artifacts/release/`. The same commit always gives the same checksums.
+   Create the release as a **draft**, attach all three files, then publish. Do not publish with one file attached. Gemini CLI 0.74.1 treats a release with exactly one asset as the extension archive, so a lone file would be installed in place of the repository. With several assets it uses the source of the tag.
+5. **Run "Sync Claude Directory" by hand the same day.** Actions, "Sync Claude Directory", "Run workflow". Then check that the branch `dist/claude` has a new commit. The release event did not start the job last time.
+6. **Upload the social preview.** Settings, General, Social preview. Use `docs/demo/social-preview.png`, 1280 by 640. GitHub asks for a PNG, JPG or GIF under 1 MB. There is no documented API for this.
+7. **Edit the About text and topics.** A proposal is [below](#about-text-and-topics). Turn off the Wiki and Projects tabs if you do not use them. Both were on, on 2026-12-25.
+8. **Only then post anything.** Hacker News first, at a time when you can answer for six hours, linking to the page where the thing can be tried. Then the other places you chose. Each text written by you.
+
+## About text and topics
+
+Current About text, on 2026-12-25: "Free UX review for Claude Code and Codex. Compare phone and desktop layouts in your browser, then copy a testable fix prompt into your project." It describes the website tool and does not contain the words "skill", "plugin" or "agent".
+
+A proposal, 257 characters of the 350 GitHub allows:
+
+> Agent skill and plugin for Claude Code, Codex, Gemini CLI and Grok Build. Reviews what happens after the click: feedback, waiting, double submits, lost responses, error recovery and accessibility. Includes an optional browser runner with a one-command demo.
+
+Topics. GitHub allows 20. Keep the 14 set today and add six:
+
+```text
+accessibility agent-skills ai-agents claude-code claude-skills codex cognitive-load
+cursor design-review product-design usability ux-design ux-review vibe-coding
+claude-code-plugin gemini-cli-extension grok-build playwright ux-audit wcag
+```
+
+`gemini-cli-extension` is the one that matters most. See the next section.
+
+## Channels that need only a file and a topic
+
+| Channel | What makes the listing appear | State |
+| --- | --- | --- |
+| Gemini CLI extension gallery | A public repository with the topic `gemini-cli-extension` and a `gemini-extension.json` at the root of the default branch. The gallery crawls daily. No form. | The file is in 3.0.0. `gemini extensions validate` accepted it on 2026-12-25. Add the topic in step 7. The manifest was checked against `https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md` as fetched that day. |
+| skills.sh | Appears by itself from installs with `npx skills`. No form. | Already listed, with the audit described above. |
+| Claude Directory | Follows the branch `dist/claude`. | Already listed. Step 5 updates it. |
+
+## Channels that need you
+
+### GitHub Copilot plugin list (`github/awesome-copilot`)
+
+Open the **external plugin issue form** in that repository. Do not open a pull request against `plugins/external.json`: its guide forbids that. A rejected issue is final, and a new one must be opened, so submit when the release is settled.
+
+| Field | Value |
+| --- | --- |
+| Plugin name | `neuroscience-design` |
+| Short description | Yours. Fact to work from: one skill that reviews what a page shows and sends after a click, for feedback, waiting, repeated submits, lost responses, error recovery and accessibility. |
+| GitHub repository | `pawelmamcarz/neuroscience-design` |
+| Plugin path | Leave empty. The plugin is at the repository root. |
+| Ref | `v3.0.0` |
+| Commit SHA | The 40 characters printed by `git rev-parse 'v3.0.0^{commit}'` |
+| Plugin version | `3.0.0` |
+| License | `MIT` |
+| Author name | As in `plugin.json` |
+| Homepage URL | Optional. `https://github.com/pawelmamcarz/neuroscience-design` |
+| Keywords | `ux`, `design-review`, `accessibility`, `cognitive-load`, `human-ai-interaction` |
+| Confirmations | Public repository, immutable ref and SHA, follows the policies, not a duplicate |
+
+What happens next, from their guide: an automated check of the root `plugin.json` against Agent Plugins 1.0, an install with the Copilot CLI, a `vally lint` run over `skills/`, and then a maintainer's decision.
+
+- Seen here on 2026-12-25: Copilot CLI 1.0.129 installed the plugin from a local clone and reported "Installed 1 skill."
+- Not run here: their manifest check and `vally lint`.
+- Their guide rejects submissions that "Duplicate Existing Model Strengths Without Meaningful Uplift". This repository has no measured comparison with a plain agent. Do not claim one. What exists and can be named: a browser runner that needs no model, 137 field cases, and 100 evaluation scenarios graded by a person.
+
+### OpenAI plugins directory
+
+Portal: `platform.openai.com/plugins`. It needs your OpenAI organisation, identity verification as an individual or a business, and policy attestations.
+
+- Upload `neuroscience-design-plugin-3.0.0.zip`. Their submission guide says to save the manifest as `plugin.json` at the ZIP root, and the archive has it there.
+- The listing text, category, logo, release notes and the Polish translation are read from `extensions["com.openai"]` in `plugin.json`. Check before the release that the release notes there describe 3.0.0.
+- The archive has no hooks and no app references, which their guide does not accept.
+- Every later change to metadata or skills needs a new ZIP and a new review.
+- Not verified: whether the portal accepts an archive that also carries the manifests for other hosts and the `commands/` folder.
+
+### Grok plugin marketplace (`xai-org/plugin-marketplace`)
+
+A pull request from your fork, following the entry you made earlier for another plugin. That earlier pull request was still open on 2026-12-25, and the catalog is almost entirely vendor brands, so acceptance is uncertain. Their guide says a branded plugin from a personal account "will be questioned": say in the pull request that this is a personal project published under your own account.
+
+Steps, in your clone of your fork:
+
+```sh
+# 1. Branch from upstream main, not from the fork's main.
+git remote add upstream https://github.com/xai-org/plugin-marketplace.git
+git fetch upstream main
+git switch -c add-neuroscience-design upstream/main
+
+# 2. The commit to pin: the one the release tag points to. Run this in the plugin repository.
+git rev-parse 'v3.0.0^{commit}'
+
+# 3. Append the entry below to .grok-plugin/marketplace.json as the last element of "plugins".
+
+# 4. Regenerate the index. It fetches every pinned plugin, so it needs network access.
+python3 scripts/generate-plugin-index.py
+
+# 5. Validate as their CI does.
+python3 scripts/validate-catalog.py
+python3 scripts/generate-plugin-index.py --check
+
+# 6. The diff must touch only the two catalog files.
+git diff --stat
+```
+
+The entry. The last existing entry gains a comma before it.
+
+```json
+{
+  "name": "neuroscience-design",
+  "description": "Review a form, checkout or onboarding flow for feedback, waiting, error recovery and accessibility. One skill and nine commands. No MCP server, hooks, account or telemetry.",
+  "category": "development",
+  "source": {
+    "source": "url",
+    "url": "https://github.com/pawelmamcarz/neuroscience-design.git",
+    "sha": "<the 40 characters from step 2>"
+  },
+  "homepage": "https://mamcarz.com/en/neuroscience-design/",
+  "keywords": ["neuroscience design", "neuroscience-design", "neuroscience design ux review"]
+}
+```
+
+Why these values:
+
+- `sha` must be a full 40-character commit. Their validator rejects tags, branches and short hashes.
+- `category`: the catalog has no design category. "development" is the most used value.
+- `keywords` are scoped to the product name. Their guide pushes back on generic keywords, so the five keywords of the plugin manifest must not be copied here.
+- `domains`, `version` and `author` are left out, as in your earlier entry. The index reads the version from the manifest.
+- Do not write the record in `.grok-plugin/plugin-index.json` by hand. Step 4 generates it.
+
+For their pull request template: remote source, the URL and SHA above, the homepage, "I own this plugin", licence MIT, no hooks, no MCP server. Under network endpoints: none for the plugin. Declare that the repository also holds `scripts/judge.mjs`, an optional script that calls a model provider's API when a person runs it with their own key.
+
+After a listing, their daily job follows the default branch and proposes a new pin when the manifest version changes. So `main` must be releasable whenever the version changes.
+
+These steps were not run for this plugin. They repeat the route of your earlier entry.
+
+### Grok Build and Cursor marketplace
+
+Form: `cursor.com/marketplace/publish`. It takes a link to a public, open-source repository with a README and a logo. `.cursor-plugin/plugin.json` in 3.0.0 names the logo by relative path. The vendor's documentation says every plugin is reviewed by hand and that the marketplace works with "a small group of trusted partners" for now. Expect a wait or a refusal. The form's fields could not be read: the page is built in the browser.
+
+### Kiro registry
+
+Form: `kiro.dev/registry/submit`. Fields named in their documentation: resource type, first and last name, organisation, e-mail, use case, public GitHub URL, MCP configuration, logo, description. There is no MCP configuration to give. The logo is `.claude-plugin/icon.png`, 1024 by 1024.
+
+### Lists that take a pull request
+
+Stars on 2026-12-25: 3. First commit: 2026-12-14.
+
+| List | How | Gate | Opens |
+| --- | --- | --- | --- |
+| `heilcheng/awesome-agent-skills` | Pull request that appends one line. Issues are not reviewed. | 20 stars and older than 14 days | Age on 2026-12-28. Stars: not yet. |
+| `VoltAgent/awesome-agent-skills` | Pull request titled `Add skill: pawelmamcarz/neuroscience-design`. Description of at most 10 words. | "Brand new skills that were just created are not accepted." It wants real use by other people. | No date. Wait for use you can point to. |
+| `BehiSecc/awesome-claude-skills` | Simple pull request | None stated | Open |
+| `rohitg00/awesome-claude-code-toolkit` | Pull request | None stated | Open |
+| `ComposioHQ/awesome-claude-plugins` | Pull request | None stated | Open |
+| `ccplugins/awesome-claude-code-plugins` | Pull request | None stated. Last commit August 2026. | Open |
+| `ComposioHQ/awesome-claude-skills` | Pull request that adds a skill folder and a README line | None stated. Last commit July 2026. | Open, upkeep doubtful |
+| `sickn33/antigravity-awesome-skills` | Pull request that copies the skill into the list with evidence sections | A long quality checklist | Open, heavy |
+
+The two lists in the first section of this file belong here too, under their own rules.
+
+One line per list, one list at a time. A maintainer who sees the same text on five lists in one hour will treat it as spam.
+
+### Lower priority
+
+| Where | What it takes |
+| --- | --- |
+| `agentskill.sh` | A web import: paste the repository URL. Signing in with GitHub claims ownership. |
+| ClawHub | `clawhub login` with your GitHub account, then a publish command. It has an account age gate. |
+| `buildwithclaude.com` | A pull request to `davepoon/buildwithclaude`. |
+| `claudemarketplaces.com` | A paid submission. Its crawlers may list the repository anyway. |
+| Antigravity marketplace | Partners only, through an intake form. Installing from GitHub works without a listing. |
+
+## Facts you can check and quote
+
+All of these can be reproduced from the repository.
+
+| Fact | Where it comes from |
+| --- | --- |
+| One skill, nine commands | `claude plugin validate`, and a test |
+| The skill folder is 60 text files: Markdown, JSON, YAML and a licence | `git ls-files skills/neuroscience-design`, and a test |
+| 24 guides for product surfaces | `skills/neuroscience-design/patterns/` |
+| 137 anonymized field cases | A test counts them |
+| 100 evaluation scenarios, graded by a person | `evals/scenarios.json` |
+| The runner checks 15 scenarios for one save action | `scripts/README.md` |
+| The demo runs 10 checks in about 5 seconds and needs no model and no key | `npm run demo`, 4.8 s on 2026-12-25 |
+| The runner opens loopback pages only and forwards no write | `scripts/audit-flow.mjs`, and the browser tests |
+| No hooks, no MCP server, no telemetry, no account | The manifests |
+| Licence MIT | `LICENSE` |
+
+Do not add: a comparison with other tools, a claim about attention, conversion or the brain, a benchmark, or a number of users. None of these was measured here.
+
+## After the release
+
+- Deploy the website only after the GitHub release, so that its facts point to a public release. A new social image there needs a new file name, because the old one is cached for a long time.
+- Decide what happens to the offer of ten free reviews. It had no request by 2026-12-25.
+- Answer every issue and comment within a day during the first two weeks.
+- Update the "Scanner results" section of [SECURITY.md](../SECURITY.md) when the public page changes.
