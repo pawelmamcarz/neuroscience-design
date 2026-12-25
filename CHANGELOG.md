@@ -2,7 +2,20 @@
 
 What changed in each release, newest first. Dates are the day the GitHub release was published, in UTC. Entries before 3.0.0 are summarised from the Git tags and the release notes.
 
-## 3.0.0
+## Unreleased
+
+### Changed
+
+- Seven install lines that name GitHub were run on 2026-12-25, after the tag `v3.0.0` was published: Codex CLI, Gemini CLI (the extension and the skill), Grok CLI, GitHub Copilot CLI and `npx skills` as written, and Claude Code in its shell form, `claude plugin ...`. [docs/install.md](docs/install.md) gives the tool version and the result for each of them. The lines for VS Code, Antigravity, Devin, Kiro and `gh skill` are still not run, and so is the `/plugin` form typed in a Claude Code session. No line changed.
+- Both READMEs say what was asked in the `npx skills` 1.12.2 run: npm's question about downloading the tool, then where to install, then whether to go on after the failing audit, with No as the default. Without a terminal the line installed nothing. They also say which of the three install blocks at the top were run from GitHub.
+- [SECURITY.md](SECURITY.md) says what each installer copied when the source was GitHub, and has a row for the Grok CLI.
+- The runner is on the npm registry as `neuroscience-design` 3.0.0 since 2026-12-25, with nine of the twelve files of `scripts/` at the tag. [docs/install.md](docs/install.md) no longer says that it is unpublished. Its section "From npm" gives the lines that were run against the registry that day, with what each printed, and marks one line as not run.
+- [docs/install.md](docs/install.md) has a section [Updating from 2.x](docs/install.md#updating-from-2x): one row per tool with the update line, and a status that says whether the line ran in that form against GitHub or with differences, such as a local mirror in place of GitHub, `--yes` added or `DO_NOT_TRACK=1` set. Both READMEs now give the terminal line `claude plugin update neuroscience-design@neuroscience-design` and link to that section.
+- [docs/install.md](docs/install.md) has a row and a short section for the Kimi Code CLI: the `npx skills` line with `--agent kimi-code-cli` as run on 2026-12-25, the failure of Kimi's own plugin install at 3.0.0, and a copy by hand. [SECURITY.md](SECURITY.md) has a row for that route and names the open request for a new skills.sh audit, and [scripts/README.md](scripts/README.md) no longer says the package is not on npm.
+- The 3.0.0 heading below has its date: the GitHub release was published on 2026-12-25 at 15:18 UTC.
+- [docs/submissions.md](docs/submissions.md) has a state line on each release-day step, with the time of the check. The release `v3.0.0` carries no files yet, so [docs/install.md](docs/install.md) and [SECURITY.md](SECURITY.md) say how to build the two archives and `SHA256SUMS` from a clone, and give the checksums of a build from the tag.
+
+## 3.0.0 (2026-12-25)
 
 The browser runner becomes something you can run with one command, the plugin gains manifests for two more hosts, and the repository says what an install puts on a machine. The skill keeps its nine commands and its guides.
 

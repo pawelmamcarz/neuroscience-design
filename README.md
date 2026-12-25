@@ -30,9 +30,9 @@ codex plugin add neuroscience-design@neuroscience-design
 npx skills add pawelmamcarz/neuroscience-design@v3.0.0 --skill neuroscience-design --agent codex
 ```
 
-Expect a question from that last tool. It looks the skill up in its registry, skills.sh, which still lists one failing scanner audit dated 17 December 2026. Version 1.12.2 of the tool prints such findings and asks whether to go on, and the default answer is No. This is read from the tool's source. The question was not seen in a run here. [SECURITY.md](SECURITY.md#scanner-results) lists the three findings and what release 2.2.4 changed.
+Expect questions from that last line, so run it in a terminal. On a machine that has not run `skills` before, npm first asks whether it may download it. The tool then asks where to install, and the default is the current project. Then it looks the skill up in its registry, skills.sh, which still lists one failing scanner audit dated 17 December 2026. Version 1.12.2 of the tool prints that audit and asks "Security findings flagged above. Proceed with installation anyway?", and the default answer is No. This was seen in two runs on 2026-12-25: in one, Enter cancelled the install; in the other, after `y`, the tool copied the skill to `.agents/skills/neuroscience-design` in the current folder. Without a terminal the same line stopped at the tool's first question, where to install, and installed nothing. [SECURITY.md](SECURITY.md#scanner-results) lists the three findings and what release 2.2.4 changed.
 
-These lines follow each vendor's documentation and pin the tag `v3.0.0`, so an install made with them is meant to stay on 3.0.0. For a later release, remove the install and add it again with the new tag, or use the forms under [Install](#install), which follow the latest commit. On 2026-12-25 the same three tools installed the plugin or the skill from a local clone. [docs/install.md](docs/install.md) has those lines with their results, the other agents and how to remove an install. [SECURITY.md](SECURITY.md) says what an install copies to your machine.
+These lines follow each vendor's documentation and pin the tag `v3.0.0`, so an install made with them is meant to stay on 3.0.0. For a later release, remove the install and add it again with the new tag, or use the forms under [Install](#install), which follow the latest commit. On 2026-12-25 the same three tools installed the plugin or the skill from a local clone. Later that day, after the release, the Codex lines and the `npx skills` line above were run as written, from GitHub at the tag. The Claude Code lines were run in their shell form, `claude plugin ...`, and not yet typed in a session. All three tools installed the plugin or the skill from the tag. [docs/install.md](docs/install.md) has the lines with their results, the other agents and how to remove an install. [SECURITY.md](SECURITY.md) says what an install copies to your machine.
 
 **Run the browser check yourself**, from a clone. No model and no key.
 
@@ -168,7 +168,7 @@ On an older version, add the marketplace first.
 /plugin install neuroscience-design@neuroscience-design
 ```
 
-The skill loads on its own when a request fits. Each mode also has a command, for example `/neuroscience-design:audit the flow from tapping Save to reopening the app`. The plugin pins its version, so run `/plugin update neuroscience-design@neuroscience-design` to pick up a new release.
+The skill loads on its own when a request fits. Each mode also has a command, for example `/neuroscience-design:audit the flow from tapping Save to reopening the app`. To pick up a new release, run `claude plugin update neuroscience-design@neuroscience-design` in a terminal, then restart Claude Code or run `/reload-plugins`. [Updating from 2.x](docs/install.md#updating-from-2x) has the line for each tool and says how each was checked.
 
 ### Codex
 

@@ -8,18 +8,20 @@ The skill is text. [skills/neuroscience-design/](skills/neuroscience-design/) ho
 
 The plugin adds nine command files in [commands/](commands/), which are also text, and the manifests. It has no hooks, no MCP server, no install script and no binary.
 
-How much arrives depends on the installer. The rows below were observed on 2026-12-25 with a local clone as the source. An install from GitHub was not run.
+How much arrives depends on the installer. The rows below were observed on 2026-12-25, first with a local clone as the source and then, after the release, with GitHub at the tag `v3.0.0`. Where the two sources gave different results, the row says so.
 
 | Installer | What it put on the machine |
 | --- | --- |
-| `npx skills` 1.12.2 | The skill folder only: 60 files, identical to the source. |
+| `npx skills` 1.12.2 | The skill folder only: 60 files, identical to the source. In the install from GitHub the tool also wrote `skills-lock.json` in the project folder and one state file in the home folder. |
+| `npx skills` 1.12.2 with `--agent kimi-code-cli`, for Kimi Code CLI 2.11.0 | From GitHub at the tag: the same 60 files in `.agents/skills/neuroscience-design`, identical to the tag, and `skills-lock.json` in the project folder. Kimi Code CLI reads that folder and copied nothing itself. Its own plugin install from the GitHub address of the tag was tried once and failed, and its plugins folder held no install record afterwards. |
 | Claude Directory | A text-only package that the packager builds from four paths: `.claude-plugin`, `LICENSE`, `commands` and `skills`. It has no `package.json`. Seen in a dry run of the packager, not in an install. |
 | Claude Code 2.1.358, from this repository's own marketplace | The tracked files of the repository, 150 on that day, and the four npm packages named in `package-lock.json`: Playwright, its core package, axe and its Playwright adapter. 26 MB in total in the plugin cache. No browser was downloaded. Claude Code ran `npm ci` with `--ignore-scripts`, so no package script ran. The packages are the runner's test dependencies. Nothing in the plugin starts them. |
-| Codex CLI 0.180.0 | A copy of the clone, Git history included. No npm packages. |
-| Gemini CLI 0.74.1 | A copy of the repository files. No npm packages. |
-| Copilot CLI 1.0.129 | Nothing. It loads a local folder in place. |
+| Codex CLI 0.180.0 | From a local clone: a copy of the clone, Git history included. From GitHub: a clone at the tag, 150 files plus the Git history, 5.8 MB. No npm packages from either source. |
+| Gemini CLI 0.74.1 | From a local clone: a copy of the repository files. From GitHub: 150 files plus one metadata file that the tool writes, 3.4 MB, without Git history. In the run where it fell back to `git clone`, the copy also had a `.git` folder holding the commit of the tag, 5.4 MB in all. No npm packages from either source. |
+| Copilot CLI 1.0.129 | From a local folder: nothing, it loads the folder in place. From GitHub: a copy of the repository files in its own folder under the home folder, 150 that day, 3.3 MB, no Git history, no npm packages. |
+| Grok CLI 1.0.116 | From GitHub, the only source run: a clone at the tag, 150 files plus a `.git` folder holding the commit of the tag, 5.4 MB. No npm packages. |
 
-To get text only, use `npx skills` or the skill archive attached to a release, which hold the skill alone, or the Claude Directory, which holds the skill, the nine commands and the manifests. See [docs/install.md](docs/install.md).
+To get text only, use `npx skills` or the skill archive, which hold the skill alone, or the Claude Directory, which holds the skill, the nine commands and the manifests. The release `v3.0.0` has no archive attached yet, so build it from a clone as [checking a download](#checking-a-download) says. See [docs/install.md](docs/install.md).
 
 ## What the skill tells an agent to do
 
@@ -32,7 +34,7 @@ The skill is a set of instructions that an agent reads. It cannot enforce anythi
 
 ## What the browser runner can touch
 
-The runner in [scripts/](scripts/) is separate from the skill and optional. Nothing starts it for you. A person runs it from a clone, or from the npm package once that is published.
+The runner in [scripts/](scripts/) is separate from the skill and optional. Nothing starts it for you. A person runs it from a clone, or from the npm package `neuroscience-design`, published as version 3.0.0 on 2026-12-25.
 
 - It opens pages over HTTP on loopback only: `localhost`, `127.0.0.1` or `[::1]`. Any other address stops the run before a browser starts.
 - It answers every write to the declared endpoint itself. The write is not sent on.
@@ -51,6 +53,13 @@ Release assets, when a release has them, are two archives and a `SHA256SUMS` fil
 
 ```sh
 sha256sum -c SHA256SUMS
+```
+
+Checked on 2026-12-25 at 16:14 UTC: the releases 2.2.3 and 2.2.4 each have these three files, and the releases from 2.3.0 to 3.0.0 have none. For 3.0.0, build them in a clone that has the tag, with `node tools/release-kit.mjs --ref v3.0.0`. They are written to `artifacts/release/`. Two builds from the tag that day gave these checksums:
+
+```text
+5fa968fddcbc8a7260156b1c134e0d3511f0fac24cfb3f65fe7de0f70d5d9a2c  neuroscience-design-plugin-3.0.0.zip
+3bf34fc7143339541e903a97476b4b9370ccf829da12a93c8d1f4ee687b84409  neuroscience-design-skill-3.0.0.zip
 ```
 
 From release 3.0.0 on, the archives are built by [tools/release-kit.mjs](tools/release-kit.mjs) from the tracked files of the release commit. The plugin archive also gets one generated file, a short README written from the manifest. The files are stored in sorted order with one fixed date, so running the tool again on the same commit gives the same bytes and the same checksums.
@@ -97,4 +106,6 @@ git diff v2.2.3 v2.2.4 -- skills/neuroscience-design/examples/scored-save-flow.m
 
 Release 3.0.0 tightens two more sentences that could still be read as steps for the agent. The test guide now says that the optional browser automation is not part of the skill and that the skill never downloads, installs or starts it. The evidence guide now says that a note about checking current platform guidelines is work for the product team or a request for a supplied copy, not a reason to browse.
 
-The listing still shows the audit of 17 December 2026. The registry's documentation calls its audits routine and names no way to ask for a new one. No new scan has been requested. Whether and when the verdict changes is up to the registry and the scanner. This section is updated when the page changes.
+The listing still shows the audit of 17 December 2026. The registry's public audit endpoint, read on 2026-12-25, gives 17 December 2026, between 11:39 and 11:40 UTC, as the time of all three audits. The registry's documentation calls its audits routine and describes no button or form for a new one. Its contact page sends bugs and feature requests, for the tool and for the directory, to the issues of `vercel-labs/skills`.
+
+A new scan has been requested there. Issue 3177 in `vercel-labs/skills`, opened on 17 December 2026, asks for a new index and a new audit after 2.2.4. On 2026-12-25 at 16:34 UTC the GitHub search API showed it open, with the labels `indexing` and `indexing:audit` and no comment. Whether and when the verdict changes is up to the registry and the scanner. This section is updated when the page changes.
