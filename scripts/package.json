@@ -1,0 +1,39 @@
+{
+  "name": "neuroscience-design",
+  "version": "3.0.0",
+  "description": "Recovery checks for a save action in a web page: what the page shows and how many writes it sends when the answer is slow, rejected or lost, or the control is activated twice. Runs a browser on loopback against an isolated local fixture with synthetic data. No model, no key.",
+  "keywords": ["ux", "forms", "double-submit", "idempotency", "error-recovery", "playwright", "axe", "testing"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pawelmamcarz/neuroscience-design.git",
+    "directory": "scripts"
+  },
+  "homepage": "https://github.com/pawelmamcarz/neuroscience-design#readme",
+  "bugs": "https://github.com/pawelmamcarz/neuroscience-design/issues",
+  "type": "module",
+  "bin": {
+    "neuroscience-design": "cli.mjs"
+  },
+  "exports": {
+    ".": "./audit-flow.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "audit-flow.mjs",
+    "cli.mjs",
+    "fixture.mjs",
+    "launch.mjs",
+    "main.mjs",
+    "report.mjs"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "4.14.1"
+  },
+  "peerDependencies": {
+    "playwright": ">=1.48.0 <2"
+  }
+}

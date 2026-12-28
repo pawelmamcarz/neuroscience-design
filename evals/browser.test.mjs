@@ -12,6 +12,9 @@ import recovery from './flow-recovery.json' with {type:'json'}
 
 const declared = ['back', 'interrupt', 'retry', 'resend', 'load', 'enter', 'live']
 const added = declared.slice(2)
+// Shorter than the runner's default, so checks that wait for something absent end sooner.
+// One second was too short where the browser paused rendering before a click.
+const QUICK = 3000
 
 test('save flow with simulated writes', async t => {
   const server = fixture().listen(0,'127.0.0.1')
@@ -55,7 +58,7 @@ test('multi-step flow with simulated writes', async t => {
   t.after(() => browser.close())
   const origin = 'http://127.0.0.1:' + server.address().port
   const flow = {...multistep, url:origin + '/wizard'}
-  const variant = name => ({...flow, url:flow.url + '/' + name, timeout:1000})
+  const variant = name => ({...flow, url:flow.url + '/' + name, timeout:QUICK})
   for (const scenario of cases) await t.test(scenario, async () => {
     const result = await audit(browser,flow,scenario)
     if (added.includes(scenario)) {
@@ -88,7 +91,7 @@ test('multi-step flow with simulated writes', async t => {
       assert.equal(result[scenario === 'back' ? 'preserved' : 'restored'], true)
       assert.equal(result.writes, 1)
     }
-    const dropped = await audit(browser,{...corrected, url:flow.url + '/valueless', timeout:1000},'interrupt')
+    const dropped = await audit(browser,{...corrected, url:flow.url + '/valueless', timeout:QUICK},'interrupt')
     assert.equal(dropped.restored, false)
   })
   await t.test('back fails when step and values live in memory only', async () => {
@@ -144,7 +147,7 @@ test('multi-step flow with simulated writes', async t => {
   })
   await t.test('wrong step text fails before any write', async () => {
     const steps = [{...flow.steps[0], expected:'Step 9 of 3'}, flow.steps[1]]
-    const result = await audit(browser,{...flow,steps,timeout:1000},'normal')
+    const result = await audit(browser,{...flow,steps,timeout:QUICK},'normal')
     assert.match(result.failure,/Step 1/)
     assert.equal(result.attempts,0)
     assert.equal(result.passed,false)
@@ -306,7 +309,7 @@ test('recovery checks', async t => {
   t.after(() => browser.close())
   const origin = 'http://127.0.0.1:' + server.address().port
   const flow = {...recovery, url:origin + '/wizard'}
-  const variant = name => ({...flow, url:flow.url + '/' + name, timeout:1000})
+  const variant = name => ({...flow, url:flow.url + '/' + name, timeout:QUICK})
   const passes = async (config, ...scenarios) => {
     for (const scenario of scenarios) {
       const result = await audit(browser,config,scenario)
@@ -395,7 +398,7 @@ test('recovery checks', async t => {
     await passes(variant('keyless'),'normal','reject','lost')
   })
   await t.test('resend fails when the declared control is not usable', async () => {
-    const result = await audit(browser,{...flow,timeout:1000,resend:{key:flow.resend.key}},'resend')
+    const result = await audit(browser,{...flow,timeout:QUICK,resend:{key:flow.resend.key}},'resend')
     fails(result,'Resend action not usable after a lost response: #save')
     assert.deepEqual([result.attempts,result.usable],[1,false])
   })
@@ -426,7 +429,7 @@ test('recovery checks', async t => {
     assert.deepEqual([result.retried,result.loads],[null,2])
   })
   await t.test('load is untested when the page never requests the endpoint', async () => {
-    const result = await audit(browser,{...config,url:origin + '/',timeout:1000,
+    const result = await audit(browser,{...config,url:origin + '/',timeout:QUICK,
       load:{endpoint:'/recent', failed:'Could not load recent orders.'}},'load')
     assert.equal(result.passed,null)
     assert.equal(result.untested,'Page did not request the load endpoint')
@@ -489,7 +492,7 @@ test('recovery checks', async t => {
       '/log':page('<div id="box" role="log"><span id="status">Ready</span></div>'),
       '/output':page('<output id="box"><span id="status">Ready</span></output>'),
       '/assertive':page('<div id="box" aria-live="assertive"><span id="status">Ready</span></div>')})
-    const base = {...config, timeout:1000, live:true}
+    const base = {...config, timeout:QUICK, live:true}
     const result = await audit(browser,{...base,url:local.origin + '/'},'live')
     assert.equal(result.passed, true, JSON.stringify(result))
     assert.deepEqual(result.live,{before:true, shown:true, role:null, ariaLive:'polite', on:'ancestor', persisted:true, stillLive:true})
@@ -511,7 +514,7 @@ test('recovery checks', async t => {
       '/multipart':keyed("(() => { const data = new FormData(); data.append('attempt','" + secret + "'); return {method:'POST', body:data} })()"),
       '/multipart-header':keyed("(() => { const data = new FormData(); data.append('attempt','k'); return {method:'POST', headers:{'X-Key':'k'}, body:data} })()"),
       '/empty':keyed("{method:'POST'}")})
-    const base = {...config, timeout:1000, recovery:undefined}
+    const base = {...config, timeout:QUICK, recovery:undefined}
     const body = {key:{body:'attempt'}, action:'#again'}
     const header = await audit(browser,{...base,url:local.origin + '/header',resend:{key:{header:'idempotency-key'},action:'#again'}},'resend')
     assert.equal(header.passed, true, JSON.stringify(header))
@@ -567,7 +570,7 @@ test('recovery checks', async t => {
     one('save').onclick = run
     one('again').onclick = run
     </script></html>`
-  const plainFlow = {...config, recovery:undefined, timeout:1000}
+  const plainFlow = {...config, recovery:undefined, timeout:QUICK}
   const fill = [{fill:{'#n':'Ada'}, action:'#go', status:'#step', expected:'Two'}]
   const keyHeader = "{method:'POST', headers:{'X-Key':'k1'}}"
 
@@ -869,7 +872,7 @@ test('recovery checks', async t => {
     // A write during an earlier step is named by its step.
     fails(await at('#n',{steps:[{action:'#pre', expected:'Two', status:'#step'}]}),'Step 1 wrote before commit')
     // An equivalent selector is not the fill key, so the field is never shown. Untested, not failed.
-    const alias = await audit(browser,{...flow,timeout:1000,enter:{field:'input#qty'}},'enter')
+    const alias = await audit(browser,{...flow,timeout:QUICK,enter:{field:'input#qty'}},'enter')
     assert.equal(alias.passed, null, JSON.stringify(alias))
     assert.equal(alias.untested,'No step fills the enter field and it is not visible after the last step: input#qty')
     assert.deepEqual([alias.failure,alias.entered.step,alias.blocked],[undefined,null,0])

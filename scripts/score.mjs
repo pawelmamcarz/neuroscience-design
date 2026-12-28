@@ -1,6 +1,6 @@
 import rubric from '../skills/neuroscience-design/assets/scoring-rubric.json' with {type:'json'}
 import { readFileSync } from 'node:fs'
-import { pathToFileURL } from 'node:url'
+import { isMain } from './main.mjs'
 
 export function score(input) {
   const {critical,...areas} = input
@@ -24,5 +24,5 @@ export function score(input) {
   }
   return {critical, coverage, tested:tested.sort(), score:coverage ? Math.round(100*earned/coverage) : null}
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+if (isMain(import.meta.url))
   console.log(JSON.stringify(score(JSON.parse(readFileSync(process.argv[2],'utf8'))),null,2))

@@ -2,7 +2,7 @@
 // Sends the scenario prompt, its criteria and the response text to the Claude API. Nothing else.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { randomBytes } from 'node:crypto'
-import { pathToFileURL } from 'node:url'
+import { isMain } from './main.mjs'
 
 export const DEFAULT_MODEL = 'claude-opus-5-5'
 export const API_URL = 'https://api.anthropic.com/v1/messages'
@@ -271,5 +271,5 @@ export async function main(argv, env, { fetchImpl, log = console.error, write } 
   return summary.failed.length ? 1 : 0
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+if (isMain(import.meta.url))
   process.exitCode = await main(process.argv.slice(2), process.env)

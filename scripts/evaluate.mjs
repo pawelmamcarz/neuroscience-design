@@ -1,6 +1,6 @@
 import scenarios from '../evals/scenarios.json' with {type:'json'}
 import { readFileSync } from 'node:fs'
-import { pathToFileURL } from 'node:url'
+import { isMain } from './main.mjs'
 
 export function grade(rows) {
   if (!Array.isArray(rows) || rows.length !== scenarios.length) throw Error('Grade every scenario')
@@ -18,7 +18,7 @@ export function grade(rows) {
   }
   return {checks,passed:checks-failures.length,failures}
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const [file,baseline] = process.argv.slice(2)
   const read = path => grade(JSON.parse(readFileSync(path,'utf8')))
   if (!file) console.log(JSON.stringify(scenarios.map(({id,criteria}) => ({id,pass:criteria.map(()=>null),evidence:''})),null,2))
