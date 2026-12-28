@@ -322,8 +322,7 @@ test('the Pages workflow builds with verification on the repository runner and d
   assert.match(workflow, /^on:\n  push:\n    branches: \[main\]\n  workflow_dispatch:/m)
   assert.equal(workflow.match(/runs-on: \[self-hosted, Linux, X64, bielik\]$/gm)?.length, 2)
   assert.doesNotMatch(workflow, /ubuntu-latest/)
-  assert.match(workflow, /npx playwright install chromium --only-shell
-/)
+  assert.ok(workflow.includes('npx playwright install chromium --only-shell\n'))
   assert.doesNotMatch(workflow, /--with-deps/)
   assert.match(workflow, /npm run gallery:verify/)
   assert.match(workflow, /uses: actions\/upload-pages-artifact@v\d+\n\s+with:\n\s+path: gallery\/dist/)
