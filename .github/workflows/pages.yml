@@ -13,9 +13,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    # Always a GitHub runner, also for the owner's pushes, which the test workflow sends to the owner's machine.
-    # This job installs a browser with its system libraries, which needs sudo, and its result is published.
-    runs-on: ubuntu-latest
+    # Runner repozytorium: szrot-neuroscience-design-1 (Linux x64), etykieta bielik jak w test.yml i PR #18.
+    # Budzet hostowanych runnerow GitHuba jest wyczerpany, wiec bez ubuntu-latest.
+    runs-on: [self-hosted, Linux, X64, bielik]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
@@ -26,7 +26,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npx playwright install chromium --only-shell --with-deps
+      # Bez --with-deps: uzytkownik runnera nie ma sudo, a biblioteki systemowe Chromium sa juz zainstalowane (jak w test.yml).
+      - run: npx playwright install chromium --only-shell
       # Runs the runner on the fixture for every card, writes its lines into the pages, then plays every card
       # of the built site in the browser. A difference between the two ends the job here, before the upload.
       - run: npm run gallery:verify
@@ -37,7 +38,7 @@ jobs:
   deploy:
     needs: build
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, bielik]
     timeout-minutes: 10
     permissions:
       pages: write
