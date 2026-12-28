@@ -14,7 +14,7 @@ concurrency:
 jobs:
   build:
     # Runner repozytorium: szrot-neuroscience-design-1 (Linux x64), etykieta bielik jak w test.yml i PR #18.
-    # Budzet hostowanych runnerow GitHuba jest wyczerpany, wiec bez ubuntu-latest.
+    # Budzet hostowanych runnerow GitHuba jest wyczerpany, wiec tylko runner lokalny.
     runs-on: [self-hosted, Linux, X64, bielik]
     timeout-minutes: 15
     steps:
