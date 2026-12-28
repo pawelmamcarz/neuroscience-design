@@ -316,13 +316,14 @@ test('the site names no address but the repository, and keeps nothing but sessio
     assert.ok((await built('index.html')).includes('href="' + link), link)
 })
 
-test('the Pages workflow builds with verification on a GitHub runner and deploys with the Pages actions', () => {
+test('the Pages workflow builds with verification on the repository runner and deploys with the Pages actions', () => {
   const workflow = text('.github/workflows/pages.yml')
   assert.doesNotMatch(workflow, /\t/)
   assert.match(workflow, /^on:\n  push:\n    branches: \[main\]\n  workflow_dispatch:/m)
-  assert.equal(workflow.match(/runs-on: ubuntu-latest$/gm)?.length, 2)
-  assert.doesNotMatch(workflow, /self-hosted/)
-  assert.match(workflow, /npx playwright install chromium --only-shell --with-deps/)
+  assert.equal(workflow.match(/runs-on: \[self-hosted, Linux, X64, bielik\]$/gm)?.length, 2)
+  assert.doesNotMatch(workflow, /ubuntu-latest/)
+  assert.match(workflow, /npx playwright install chromium --only-shell$/)
+  assert.doesNotMatch(workflow, /--with-deps/)
   assert.match(workflow, /npm run gallery:verify/)
   assert.match(workflow, /uses: actions\/upload-pages-artifact@v\d+\n\s+with:\n\s+path: gallery\/dist/)
   assert.match(workflow, /uses: actions\/deploy-pages@v\d+/)

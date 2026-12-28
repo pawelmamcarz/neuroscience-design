@@ -26,7 +26,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
-      # Bez --with-deps: uzytkownik runnera nie ma sudo, a biblioteki systemowe Chromium sa juz zainstalowane (jak w test.yml).
+      # Bez instalacji bibliotek systemowych: uzytkownik runnera nie ma sudo, a biblioteki Chromium sa juz zainstalowane (jak w test.yml).
       - run: npx playwright install chromium --only-shell
       # Runs the runner on the fixture for every card, writes its lines into the pages, then plays every card
       # of the built site in the browser. A difference between the two ends the job here, before the upload.
