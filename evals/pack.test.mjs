@@ -88,10 +88,10 @@ test('every link in the skill folder goes to a host on the allowlist', async () 
   assert.deepEqual([...seen].sort(), [...LINK_HOSTS].sort())
 })
 
-test('the Gemini and Grok Build manifests match the plugin manifest', async () => {
-  const [claude, gemini, cursor] = await Promise.all(
-    ['.claude-plugin/plugin.json', 'gemini-extension.json', '.cursor-plugin/plugin.json'].map(json))
-  for (const manifest of [gemini, cursor]) {
+test('the Gemini, Grok Build and Kimi manifests match the plugin manifest', async () => {
+  const [claude, gemini, cursor, kimi] = await Promise.all(
+    ['.claude-plugin/plugin.json', 'gemini-extension.json', '.cursor-plugin/plugin.json', '.kimi-plugin/plugin.json'].map(json))
+  for (const manifest of [gemini, cursor, kimi]) {
     assert.equal(manifest.name, claude.name)
     assert.equal(manifest.version, claude.version)
     assert.equal(manifest.description, claude.description)
@@ -116,6 +116,16 @@ test('the Gemini and Grok Build manifests match the plugin manifest', async () =
   assert.ok(!/^[a-z]+:|^\/|\.\./i.test(cursor.logo), 'The logo is a relative path inside the repository')
   assert.ok((await stat(new URL(cursor.logo, root))).isFile())
   assert.equal(new URL(cursor.logo, root).href, new URL(claude.icon, root).href)
+
+  // Kimi Code CLI: the skill and nothing else. The command files use a variable that it does not replace.
+  const kimiKeys = ['name', 'version', 'description', 'author', 'homepage', 'license', 'keywords', 'skills', 'interface']
+  for (const key of Object.keys(kimi)) assert.ok(kimiKeys.includes(key), 'Unknown key in .kimi-plugin/plugin.json: ' + key)
+  assert.equal(kimi.skills, './skills/')
+  for (const key of ['commands', 'hooks', 'mcpServers', 'agents']) assert.ok(!(key in kimi), key)
+  assert.equal(kimi.author.name, claude.author.name)
+  assert.equal(kimi.homepage, claude.homepage)
+  assert.equal(kimi.license, claude.license)
+  assert.deepEqual(kimi.keywords, claude.keywords)
 })
 
 // A small reader, written apart from the writer in tools/release-kit.mjs.
