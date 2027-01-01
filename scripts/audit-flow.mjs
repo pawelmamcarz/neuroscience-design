@@ -154,7 +154,7 @@ export function validate(config, {full = false} = {}) {
 
 export async function audit(browser, config, scenario, output) {
   if (!cases.includes(scenario)) throw Error('Unknown scenario')
-  const {url, endpoint, method, steps, timeout, loadEndpoint, ignore} = validate(config)
+  const {steps} = validate(config)
   const {retry, resend, load, enter, live} = config
   if (scenario === 'back' && !(steps.length && config.back))
     return untested(scenario, 'Needs steps and a back declaration')
@@ -165,6 +165,24 @@ export async function audit(browser, config, scenario, output) {
   if (scenario === 'load' && !load) return untested(scenario, 'Needs a load declaration')
   if (scenario === 'enter' && !enter) return untested(scenario, 'Needs an enter declaration')
   if (scenario === 'live' && !live) return untested(scenario, 'Needs a live declaration')
+  return run(browser, config, scenario, output, false)
+}
+
+// Opens the page the way a scenario does, reads what a flow file has to get right, and activates nothing.
+// status is the count of elements the status selector matches at the moment a scenario first reads it.
+// action is the count for the action selector, waited for as long as a scenario waits, and null when the flow
+// has steps: the action may then belong to a later page. A count of null means the selector could not be used.
+// refused lists what the page asked for outside the allowed set while it loaded. loaded is true, or the first
+// line of the navigation error, and then nothing is counted. redirected says the navigation left the origin.
+export async function probe(browser, config) {
+  return run(browser, config, 'normal', undefined, true)
+}
+
+// One scenario, or with probing the setup check above. The probe is an early return of the same body, so both
+// run behind the same context, proxy and routes.
+async function run(browser, config, scenario, output, probing) {
+  const {url, endpoint, method, steps, timeout, loadEndpoint, ignore} = validate(config)
+  const {retry, resend, load, enter, live} = config
   const keyboard = scenario === 'keyboard', mobile = scenario === 'mobile'
   const delayed = scenario === 'slow' || scenario === 'double'
   let reconciled = null, preserved = null, restored = null, emulated = null
@@ -183,9 +201,17 @@ export async function audit(browser, config, scenario, output) {
   const twice = scenario === 'retry' || scenario === 'resend'
   const noCommit = scenario === 'load' || scenario === 'enter'
   const states = [], focusOrder = [], targets = [], inflight = new Set()
-  let violations = []
+  let violations = [], missed = null
   // The first failure is the root cause. Later ones do not replace it.
   const fail = reason => { failure ??= reason }
+  // A text check that failed. When it is the first failure, the result also says which captured state was read
+  // and which text the flow file expected there, so a report can set the two side by side.
+  const miss = (reason, label, expected) => {
+    if (!failure) missed = {label, expected}
+    fail(reason)
+  }
+  // An error this file worded itself. It names the selector and is passed on as it is.
+  const named = message => Object.assign(Error(message), {named:true})
   const outside = () => 'Blocked ' + blocked + ' request' + (blocked === 1 ? '' : 's') + ' outside the allowed set'
   const plural = method === 'PATCH' ? 'PATCHes' : method + 's'
   const dropped = href => ignore.some(prefix => href.startsWith(prefix))
@@ -338,8 +364,30 @@ export async function audit(browser, config, scenario, output) {
     })
     const page = await context.newPage()
     page.setDefaultTimeout(timeout)
-    await page.goto(url.href)
+    // The flow's timeout is for status texts and actions. A document, a reload or a history step gets at least
+    // five seconds, the wait the check command already gives the first request.
+    page.setDefaultNavigationTimeout(Math.max(timeout, 5000))
+    let loaded = true
+    if (probing) await page.goto(url.href).catch(error => { loaded = String(error.message).split('\n')[0] })
+    else await page.goto(url.href)
     if (!proxied) throw Error('Browser ignored the per-context proxy, so redirects cannot be checked')
+    if (probing) {
+      const matches = selector => page.locator(selector).count().catch(() => null)
+      let status = null, action = null
+      if (loaded === true) {
+        status = await matches(config.status)
+        if (!steps.length) {
+          const end = Date.now() + timeout
+          do {
+            action = await matches(config.action)
+            if (action === 1 || action === null) break
+            await page.waitForTimeout(50).catch(() => {})
+          } while (Date.now() < end)
+        }
+      }
+      await Promise.all(inflight)
+      return {status, action, refused:[...refused].sort(), loaded, redirected:loaded !== true && blocked > 0}
+    }
     // optional: a status that is evidence only. Any count but one reads as missing and sets no failure.
     const read = async (selector, optional) => {
       const element = page.locator(selector)
@@ -391,10 +439,21 @@ export async function audit(browser, config, scenario, output) {
           return {tag:el.tagName.toLowerCase(), id:el.id || null, role:el.getAttribute('role'), name:name.trim().slice(0,80)}
         }))
       }
-      if (!await focused(locator)) throw Error('Unreachable in 30 tabs: ' + selector)
+      if (!await focused(locator)) throw named('Unreachable in 30 tabs: ' + selector)
     }
     // Returns false when the action cannot be used as configured. Sets failure.
+    // An action that could not be activated at all throws, and the error names the selector and how many elements
+    // it matches now. The browser's own message is not passed on: it says nothing about the flow file.
     const activate = async (selector, commit) => {
+      try { return await press(selector, commit) } catch (error) {
+        if (error.named) throw error
+        const matches = await page.locator(selector).count().catch(() => null)
+        throw named('Action ' + JSON.stringify(selector) + (matches === 0 ? ' matches 0 elements'
+          : matches > 1 ? ' matches ' + matches + ' elements, it must match exactly one'
+          : ' could not be activated within ' + timeout + ' ms'))
+      }
+    }
+    const press = async (selector, commit) => {
       const locator = page.locator(selector)
       if (keyboard) {
         await tabTo(locator, selector)
@@ -424,19 +483,24 @@ export async function audit(browser, config, scenario, output) {
       if (failure) break
       phase = 'Step ' + (index + 1)
       for (const [selector, value] of Object.entries(step.fill ?? {})) {
-        if (keyboard) {
-          await tabTo(page.locator(selector), selector)
-          await page.keyboard.press('ControlOrMeta+A')
-          // Typing an empty string types nothing, so delete the selection to match fill('').
-          if (value === '') await page.keyboard.press('Backspace')
-          else await page.keyboard.type(value)
-        } else await page.locator(selector).fill(value)
+        try {
+          if (keyboard) {
+            await tabTo(page.locator(selector), selector)
+            await page.keyboard.press('ControlOrMeta+A')
+            // Typing an empty string types nothing, so delete the selection to match fill('').
+            if (value === '') await page.keyboard.press('Backspace')
+            else await page.keyboard.type(value)
+          } else await page.locator(selector).fill(value)
+        } catch (error) {
+          if (error.named) throw error
+          throw named('Field ' + JSON.stringify(selector) + ' could not be filled within ' + timeout + ' ms')
+        }
       }
       if (index === stop) break
       if (!await activate(step.action, false)) break
       const reached = await reaches(stepStatus(step), step.expected)
       await capture('step-' + (index + 1), stepStatus(step))
-      if (!reached) fail('Step ' + (index + 1) + ' did not reach expected status')
+      if (!reached) miss('Step ' + (index + 1) + ' did not reach expected status', 'step-' + (index + 1), step.expected)
     }
     const last = steps.at(-1)
     if (!failure && scenario === 'back') {
@@ -586,7 +650,7 @@ export async function audit(browser, config, scenario, output) {
         const shown = await reaches(config.status, expected)
         await capture(rejected ? 'rejected' : 'lost')
         const message = rejected ? 'Rejection text' : 'Lost response text'
-        if (!shown) fail(message + ' not shown')
+        if (!shown) miss(message + ' not shown', states.at(-1).label, expected)
         else if (!states.at(-1).visible) fail(message + ' not visible')
         const wiped = rejected ? 'Rejected submit did not keep entered values' : 'Lost response did not keep entered values'
         if (!failure && judged) {
@@ -607,8 +671,8 @@ export async function audit(browser, config, scenario, output) {
             const reached = await reaches(config.status, expected)
             await capture('final')
             terminal = states.at(-1)
-            if (!reached) fail(attempts >= 2 ? 'Terminal status text not shown'
-              : rejected ? 'Retry sent no request' : 'Resend sent no request')
+            if (!reached && attempts >= 2) miss('Terminal status text not shown', 'final', expected)
+            else if (!reached) fail(rejected ? 'Retry sent no request' : 'Resend sent no request')
           }
         }
       }
@@ -624,7 +688,7 @@ export async function audit(browser, config, scenario, output) {
       terminal = states.at(-1)
       // A replaced document leaves a stale handle. That reads as not comparable, not as replaced.
       if (root) await compare()
-      if (!reached) fail('Terminal status text not shown')
+      if (!reached) miss('Terminal status text not shown', 'final', expected)
       else if (scenario === 'lost' && config.recovery) {
         await page.reload()
         reconciled = await reaches(config.status, config.recovery.expected)
@@ -656,9 +720,12 @@ export async function audit(browser, config, scenario, output) {
       fail('Expected ' + posts + ' ' + (posts === 1 ? method : plural) + ' to the endpoint, counted ' + attempts)
     // Without a readable key the mock cannot deduplicate, so its write count is not judged.
     if (writes !== due && !unreadable) fail('Expected ' + due + ' simulated write' + (due === 1 ? '' : 's') + ', counted ' + writes)
-    if (pending && !(pending.visible && pending.text.trim() === config.expected.pending))
-      fail('Pending status text not shown')
-    if (terminal && terminal.text?.trim() !== expected) fail('Terminal status text not shown')
+    // The same reason covers a pending text that is there and not visible. Then the texts do not differ,
+    // and there is nothing to set side by side.
+    if (pending && pending.text.trim() !== config.expected.pending)
+      miss('Pending status text not shown', 'pending', config.expected.pending ?? null)
+    else if (pending && !pending.visible) fail('Pending status text not shown')
+    if (terminal && terminal.text?.trim() !== expected) miss('Terminal status text not shown', 'final', expected)
     if (terminal && !terminal.visible) fail('Terminal status not visible')
     if (region.persisted === false) fail('Result is not inside the live region present before the commit: ' + config.status)
     if (region.stillLive === false)
@@ -696,6 +763,7 @@ export async function audit(browser, config, scenario, output) {
     }
     if (skip && !failure) { passed = null; result.untested = skip }
     if (failure) result.failure = failure
+    if (missed) result.missed = missed
     return {...result, passed, scanned, violations, incomplete}
   } finally {
     // The proxy is closed whatever the context does. Closing the context throws when the browser is already gone,

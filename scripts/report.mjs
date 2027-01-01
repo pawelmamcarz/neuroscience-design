@@ -8,6 +8,22 @@ export const verdict = r => r.passed === true ? 'pass' : r.passed === false ? 'f
 // The runner's own reason for a result that is not a pass. Only the first line of a thrown error:
 // the rest can be a call log that quotes the page.
 export const reason = r => r.error ? 'Error: ' + String(r.error).split('\n')[0] : r.failure ?? r.untested ?? ''
+// What a failed text check compared, for the outputs that may show page text: the console and report.html.
+// Empty unless the result carries missed. Else two strings: the text the flow file expected and the text the
+// status element held when that check read it. Runs of whitespace become one space and each text is cut to
+// limit characters, so one line stays one line. The state is captured right after the wait for the text, so a
+// page that was late by a moment can hold the expected text there: that is said, not printed as a difference.
+export const seen = (r, limit = 40) => {
+  if (!r.missed) return []
+  const flat = value => String(value).replace(/\s+/g, ' ').trim()
+  const cut = value => flat(value).length > limit ? flat(value).slice(0, limit) + '…' : flat(value)
+  const state = (r.states ?? []).findLast(s => s.label === r.missed.label)
+  const {expected} = r.missed
+  return [typeof expected === 'string' ? 'expected "' + cut(expected) + '"' : 'the flow file sets no expected.' + r.missed.label + ' text',
+    typeof state?.text !== 'string' ? 'the status element was missing'
+      : state.text.trim() === expected ? 'the page showed it only after the wait had ended'
+      : 'the page showed "' + cut(state.text) + '"']
+}
 export const tally = results => {
   const counts = {pass:0, fail:0, untested:0}
   for (const r of results) counts[verdict(r)]++
@@ -32,6 +48,8 @@ function detail(r, files) {
   const parts = []
   const note = r.error ? 'Error: ' + r.error : r.failure ?? r.untested
   if (note) parts.push('<p>' + escape(note) + '</p>')
+  const compared = seen(r)
+  if (compared.length) parts.push('<p>' + escape(compared[0][0].toUpperCase() + compared[0].slice(1) + ', ' + compared[1] + '.') + '</p>')
   const facts = [['reconciled after reload', r.reconciled], ['preserved on back and forward', r.preserved],
     ['restored after reload', r.restored], ['forced colors emulated', r.emulated],
     ['entered values kept after failure', r.kept],

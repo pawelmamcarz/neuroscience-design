@@ -4,11 +4,12 @@ import { once } from 'node:events'
 import { chromium } from 'playwright'
 import { fixture } from './fixture.mjs'
 import { createServer } from 'node:http'
-import { cases, audit, delay, settle, faultStatus } from '../scripts/audit-flow.mjs'
+import { cases, audit, probe, delay, settle, faultStatus } from '../scripts/audit-flow.mjs'
 import { render } from '../scripts/report.mjs'
 import config from './flow.json' with {type:'json'}
 import multistep from './flow-multistep.json' with {type:'json'}
 import recovery from './flow-recovery.json' with {type:'json'}
+import outside from './flow-method.json' with {type:'json'}
 
 const declared = ['back', 'interrupt', 'retry', 'resend', 'load', 'enter', 'live']
 const added = declared.slice(2)
@@ -281,6 +282,113 @@ test('runner guards', async t => {
     const extra = await audit(browser,{...base,url:local.origin + '/'},'normal')
     assert.match(extra.failure,/Blocked 1 request /)
     assert.equal(extra.passed,false)
+  })
+  await t.test('a short flow timeout does not cut the page load', async t => {
+    // The document arrives after 400 ms. The flow's 100 ms governs status texts and actions, not the load.
+    const page = html('')
+    const server = createServer((req,res) => setTimeout(() =>
+      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(page), 400)).listen(0,'127.0.0.1')
+    t.after(() => { server.closeAllConnections(); server.close() })
+    await once(server,'listening')
+    const result = await audit(browser,{...base,url:'http://127.0.0.1:' + server.address().port + '/',timeout:100},'normal')
+    assert.equal(result.passed, true, JSON.stringify(result))
+    assert.deepEqual(result.states.map(s => s.text),['Ready','Saved'])
+  })
+  await t.test('probe reads the page once and activates nothing', async t => {
+    const requests = []
+    const server = fixture().on('request', req => requests.push(req.method + ' ' + req.url)).listen(0,'127.0.0.1')
+    t.after(() => server.close())
+    await once(server,'listening')
+    const origin = 'http://127.0.0.1:' + server.address().port
+    assert.deepEqual(await probe(browser,{...config,url:origin + '/'}),
+      {status:1, action:1, refused:[], loaded:true, redirected:false})
+    const {method, ignore, ...plain} = {...outside, url:origin + '/outside'}
+    assert.deepEqual((await probe(browser,{...plain,method})).refused,['https://cdn.example.invalid','https://stats.example.invalid'])
+    assert.deepEqual(await probe(browser,{...plain,method,ignore}),
+      {status:1, action:1, refused:[], loaded:true, redirected:false})
+    // With steps the action belongs to a later step and is not on the first page, so it is not counted.
+    const wizard = await probe(browser,{...multistep,url:origin + '/wizard'})
+    assert.deepEqual([wizard.status,wizard.action,wizard.loaded],[1,null,true])
+    // One GET per probe for the document, and no write. The wizard also asks for its list, which may be cut short.
+    assert.deepEqual(requests.filter(hit => hit !== 'GET /recent'),['GET /','GET /outside','GET /outside','GET /wizard'])
+  })
+  await t.test('probe counts what the scenarios count', async t => {
+    const bare = (body, script = '') => '<!doctype html><html lang="en"><title>Runner test</title><main><h1>Runner test</h1>'
+      + body + '</main><script>' + script + '</script></html>'
+    const button = '<button id="save">Save</button>', status = '<p role="status" id="status">Ready</p>'
+    const other = await serve(t, {'/landing':'<p>Other origin</p>'})
+    const local = await serve(t, {'/nostatus':bare(button), '/twostatus':bare(button + '<p class="s">A</p><p class="s">B</p>'),
+      '/noaction':bare(status), '/twoactions':bare(status + '<button class="go">One</button><button class="go">Two</button>'),
+      '/late':bare(status, "setTimeout(() => document.querySelector('main').insertAdjacentHTML('beforeend','" + button + "'), 300)"),
+      '/moved':to(other.origin + '/landing')})
+    const at = (path, more) => probe(browser,{...base,url:local.origin + path,timeout:QUICK,...more})
+    assert.equal((await at('/nostatus')).status,0)
+    assert.equal((await at('/twostatus',{status:'.s'})).status,2)
+    // The action is waited for as long as a scenario waits, so its absence takes the whole timeout.
+    const started = Date.now()
+    assert.deepEqual(await at('/noaction',{timeout:600}),{status:1, action:0, refused:[], loaded:true, redirected:false})
+    assert.ok(Date.now() - started >= 600)
+    assert.equal((await at('/twoactions',{action:'.go',timeout:600})).action,2)
+    // The status is read once, like the first capture of a scenario. The action may still arrive.
+    assert.deepEqual(await at('/late'),{status:1, action:1, refused:[], loaded:true, redirected:false})
+    assert.equal((await at('/noaction',{status:'p[',timeout:600})).status,null)
+    assert.equal((await at('/nostatus',{action:'#save >'})).action,null)
+    // A page that leaves its origin does not load. Nothing is counted on a document that is not there.
+    const moved = await at('/moved')
+    assert.equal(typeof moved.loaded,'string')
+    assert.ok(!moved.loaded.includes('\n'))
+    assert.deepEqual([moved.redirected,moved.status,moved.action],[true,null,null])
+    assert.deepEqual(moved.refused,[other.origin])
+    assert.deepEqual(other.hits,[])
+    assert.ok(!local.hits.some(hit => !hit.startsWith('GET ')))
+  })
+  await t.test('a failed text check records what was expected', async t => {
+    const server = fixture().listen(0,'127.0.0.1')
+    t.after(() => server.close())
+    await once(server,'listening')
+    const url = 'http://127.0.0.1:' + server.address().port + '/'
+    const flow = {...config,url,timeout:400}
+    const wrong = await audit(browser,{...flow,expected:{...config.expected,normal:'Done'}},'normal')
+    assert.equal(wrong.failure,'Terminal status text not shown')
+    assert.deepEqual(wrong.missed,{label:'final', expected:'Done'})
+    assert.equal(wrong.states.find(s => s.label === 'final').text,'Saved')
+    assert.ok(!Object.hasOwn(await audit(browser,flow,'normal'),'missed'))
+    const pending = await audit(browser,{...flow,expected:{...config.expected,pending:'Sending'}},'slow')
+    assert.equal(pending.failure,'Pending status text not shown')
+    assert.deepEqual(pending.missed,{label:'pending', expected:'Sending'})
+    // A pending text that is right and hidden keeps the reason and has no two texts to compare.
+    const local = await serve(t, {'/':html('', "document.querySelector('#save').addEventListener('click', () => { message.hidden = true;"
+      + " setTimeout(() => message.hidden = false, 500) })")})
+    const hidden = await audit(browser,{...base,url:local.origin + '/',timeout:400},'slow')
+    assert.equal(hidden.failure,'Pending status text not shown')
+    assert.ok(!Object.hasOwn(hidden,'missed'))
+    const rejected = await audit(browser,{...flow,retry:{},expected:{...config.expected,reject:'No'}},'retry')
+    assert.equal(rejected.failure,'Rejection text not shown')
+    assert.deepEqual(rejected.missed,{label:'rejected', expected:'No'})
+    const step = await audit(browser,{...multistep,url:url + 'wizard',timeout:400,
+      steps:[{...multistep.steps[0],expected:'Step 9 of 3'},...multistep.steps.slice(1)]},'normal')
+    assert.equal(step.failure,'Step 1 did not reach expected status')
+    assert.deepEqual(step.missed,{label:'step-1', expected:'Step 9 of 3'})
+    // Another first reason keeps the result as it was: the text was not the cause.
+    const double = await audit(browser,{...config,url:url + 'broken'},'double')
+    assert.equal(double.failure,'Expected 1 POST to the endpoint, counted 2')
+    assert.ok(!Object.hasOwn(double,'missed'))
+  })
+  await t.test('an action that cannot be activated is named', async t => {
+    const server = fixture().listen(0,'127.0.0.1')
+    t.after(() => server.close())
+    await once(server,'listening')
+    const origin = 'http://127.0.0.1:' + server.address().port
+    const flow = {...multistep,url:origin + '/wizard',timeout:400}
+    await assert.rejects(audit(browser,{...flow,action:'#nope'},'normal'),{message:'Action "#nope" matches 0 elements'})
+    await assert.rejects(audit(browser,{...flow,action:'button'},'normal'),
+      {message:/^Action "button" matches \d+ elements, it must match exactly one$/})
+    // One match that stays hidden: the count is right, so the wait is what is named.
+    await assert.rejects(audit(browser,{...flow,action:'#again'},'normal'),
+      {message:'Action "#again" could not be activated within 400 ms'})
+    await assert.rejects(audit(browser,{...flow,steps:[{...flow.steps[0],fill:{'#qty':'2'}},...flow.steps.slice(1)]},'normal'),
+      {message:'Field "#qty" could not be filled within 400 ms'})
+    await assert.rejects(audit(browser,{...flow,action:'#nope'},'keyboard'),{message:'Action "#nope" matches 0 elements'})
   })
 })
 

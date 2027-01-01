@@ -2,11 +2,11 @@
 import { appendFile, mkdir, open, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { once } from 'node:events'
 import { dirname, resolve } from 'node:path'
-import { audit, cases, delay, validate } from './audit-flow.mjs'
+import { audit, cases, delay, probe, validate } from './audit-flow.mjs'
 import { fixture } from './fixture.mjs'
 import { launch } from './launch.mjs'
 import { isMain } from './main.mjs'
-import { axeNote, counted, markdown, reason, render, tally, verdict } from './report.mjs'
+import { axeNote, counted, markdown, reason, render, seen, tally, verdict } from './report.mjs'
 
 const usage = `Usage: neuroscience-design demo
        neuroscience-design check <flow.json> [--summary <file>]
@@ -35,9 +35,10 @@ fixture that holds no real data. The tool downloads nothing. Without a
 browser it prints the install command and stops.
 
 Exit codes: 0 nothing failed, 1 a scenario failed or axe found a violation,
-2 wrong usage, invalid flow file, page not served, no browser or a summary
-that could not be written. A run stopped by a signal reports no result and
-exits with 128 plus the signal number.`
+2 wrong usage, invalid flow file, a flow file that does not describe the page,
+page not served, no browser or a summary that could not be written. A run
+stopped by a signal reports no result and exits with 128 plus the signal
+number.`
 
 function options(argv) {
   const parsed = {files: []}
@@ -109,12 +110,45 @@ async function writable(path) {
   } catch (error) { throw Error('Cannot write the summary to ' + path + ' (' + (error.code ?? error.message) + ')') }
 }
 
+// The write methods, as the runner names a refused write to the page's own origin: the method and the path.
+const wrote = entry => /^(POST|PUT|PATCH|DELETE) /.test(entry)
+// The texts of a failed check go under the reason column and are cut so that a row stays inside 80 columns.
+const under = ' '.repeat(23), shown = 38
+
+// What the probe found that no scenario could get past, one line per fault and the line that says what to do.
+// Empty when the flow file describes the page. The selectors are judged only on a page that loaded.
+export function faults(found, config, timeout) {
+  const lines = []
+  const quoted = JSON.stringify
+  const one = '  It must match exactly one.'
+  if (found.loaded === true) {
+    if (found.status === null) lines.push('  status ' + quoted(config.status) + ' is not a valid selector.')
+    else if (found.status !== 1) lines.push('  status ' + quoted(config.status) + ' matches ' + found.status
+      + ' elements when the page has loaded.', one)
+    // With steps the action is not counted, and null then says nothing about the selector.
+    if (found.action === null && !config.steps?.length) lines.push('  action ' + quoted(config.action) + ' is not a valid selector.')
+    else if (found.action !== null && found.action !== 1) lines.push('  action ' + quoted(config.action) + ' matches ' + found.action
+      + ' elements after ' + timeout + ' ms.', one)
+    const origins = found.refused.filter(entry => !wrote(entry) && /^https?:\/\//.test(entry))
+    for (const origin of origins) lines.push('  The page asked for ' + origin + ', which is outside the allowed set.')
+    // The entries the flow has and the new origins, so the line can be pasted whole.
+    if (origins.length) lines.push('  To drop such requests without failing, put this in the flow file:',
+      '    "ignore": ' + quoted([...(config.ignore ?? []), ...origins]))
+    const sent = found.refused.filter(entry => !origins.includes(entry))
+    for (const entry of sent) lines.push('  The page sent ' + entry + ' while it loaded.')
+    if (sent.length) lines.push("  Only GET requests to the page's own origin are let through.")
+  } else if (found.redirected) lines.push('  The page did not load: it was redirected to another origin.')
+  else if (/^page\.goto: Timeout /.test(found.loaded)) lines.push('  The page did not load within ' + Math.max(timeout, 5000) + ' ms.')
+  else lines.push('  The page did not load: ' + found.loaded.replace(/ at http\S*$/, '').slice(0, 56))
+  return lines
+}
+
 async function check({file, summary, channel}, stop) {
   let source = null, config = null
   try { source = await readFile(file, 'utf8') } catch { throw Error('Cannot read ' + file) }
   try { config = JSON.parse(source) } catch { throw Error(file + ' is not valid JSON') }
-  let url = null, timeout = null
-  try { ({url, timeout} = validate(config, {full:true})) } catch (error) { throw Error(file + ': ' + error.message) }
+  let url = null, timeout = null, endpoint = null, method = null
+  try { ({url, timeout, endpoint, method} = validate(config, {full:true})) } catch (error) { throw Error(file + ': ' + error.message) }
   if (summary) await writable(summary)
   // The wait is the flow's own timeout and never under five seconds.
   await served(url, Math.max(timeout, 5000), stop.signal)
@@ -124,6 +158,11 @@ async function check({file, summary, channel}, stop) {
   const results = []
   const violated = result => result.violations?.length ? 'axe: ' + result.violations.map(v => v.id).join(', ') : ''
   try {
+    // One look at the page before the scenarios. A flow file that does not describe the page would fail every one of
+    // them the same way, so it is said once, as a setup problem, and nothing is run or written.
+    const wrong = stop.code ? [] : faults(await probe(browser, config), config, timeout)
+    if (wrong.length && !stop.code)
+      throw Error([file + ': the flow file does not describe the page at ' + url.href, ...wrong, 'No scenario was run.'].join('\n'))
     if (!stop.code) {
       console.log('Recovery checks: ' + file + ' on ' + url.href)
       await mkdir(dir, {recursive:true})
@@ -136,6 +175,8 @@ async function check({file, summary, channel}, stop) {
       if (stop.code) break
       // One line as each scenario ends, so a long run shows where it is.
       console.log(row(scenario, word(results.at(-1)), [reason(results.at(-1)), violated(results.at(-1))].filter(Boolean).join('. ')))
+      // Under a failed text check: what the flow file expected and what the page showed. Console only.
+      for (const text of seen(results.at(-1), shown)) console.log(under + text)
     }
   } finally { await browser.close() }
   if (stop.code) return stop.code
@@ -145,8 +186,17 @@ async function check({file, summary, channel}, stop) {
   console.log(counted(tally(results)) + '. Untested is not a pass.')
   if (axeNote(results)) console.log(axeNote(results))
   const refused = [...new Set(results.flatMap(result => result.refused ?? []))].sort()
-  if (refused.length) {
-    console.log('Blocked: ' + refused.join(', '))
+  // A write to the page's own origin that missed the endpoint is most often the save itself under another path,
+  // so the declared endpoint is named next to it. Anything else gets the advice on ignore.
+  const written = refused.filter(wrote), other = refused.filter(entry => !wrote(entry))
+  if (written.length) {
+    console.log('The page wrote: ' + written.join(', '))
+    console.log('The flow declares ' + method + ' ' + endpoint.pathname + endpoint.search + ' as the endpoint.')
+    console.log('If the first is the save under test, set "endpoint" to its path.')
+    console.log('If not, list its URL under "ignore".')
+  }
+  if (other.length) {
+    console.log('Blocked: ' + other.join(', '))
     console.log('A blocked request fails the run. To drop it without failing, list its origin')
     console.log('or URL prefix under "ignore" in the flow file.')
   }
