@@ -13,26 +13,26 @@ Galeria ma siedem par stron: wada obok poprawionej wersji. Serwer jest w niej sy
 **Claude Code**, w sesji:
 
 ```text
-/plugin marketplace add pawelmamcarz/neuroscience-design#v3.0.0
+/plugin marketplace add pawelmamcarz/neuroscience-design#v3.1.0
 /plugin install neuroscience-design@neuroscience-design
 ```
 
 **Codex**, w terminalu:
 
 ```sh
-codex plugin marketplace add pawelmamcarz/neuroscience-design --ref v3.0.0
+codex plugin marketplace add pawelmamcarz/neuroscience-design --ref v3.1.0
 codex plugin add neuroscience-design@neuroscience-design
 ```
 
 **Sam skill** przez `npx skills`, tutaj dla Codexa:
 
 ```sh
-npx skills add pawelmamcarz/neuroscience-design@v3.0.0 --skill neuroscience-design --agent codex
+npx skills add pawelmamcarz/neuroscience-design@v3.1.0 --skill neuroscience-design --agent codex
 ```
 
-To ostatnie polecenie zadaje pytania, więc uruchom je w terminalu. Na komputerze, na którym `skills` nie było jeszcze uruchamiane, npm najpierw pyta, czy może je pobrać. Potem narzędzie pyta, gdzie zainstalować skill, a domyślną odpowiedzią jest bieżący projekt. Następnie sprawdza skill w swoim rejestrze skills.sh, a ten nadal pokazuje jeden negatywny wynik skanera z 17 grudnia 2026 r. W wersji 1.12.2 narzędzie wypisuje ten wynik i pyta „Security findings flagged above. Proceed with installation anyway?”, a domyślna odpowiedź to „No”. Tak było w dwóch uruchomieniach 25 grudnia 2026 r.: w jednym Enter anulował instalację, w drugim po odpowiedzi `y` narzędzie skopiowało skill do `.agents/skills/neuroscience-design` w bieżącym folderze. Bez terminala to samo polecenie zatrzymało się na pierwszym pytaniu narzędzia, czyli o miejsce instalacji, i niczego nie zainstalowało. [SECURITY.md](SECURITY.md#scanner-results) wymienia trzy zastrzeżenia i opisuje, co zmieniło wydanie 2.2.4.
+To ostatnie polecenie zadaje pytania, więc uruchom je w terminalu. Na komputerze, na którym `skills` nie było jeszcze uruchamiane, npm najpierw pyta, czy może je pobrać. Potem narzędzie pyta, gdzie zainstalować skill, a domyślną odpowiedzią jest bieżący projekt. Następnie sprawdza skill w swoim rejestrze skills.sh, a ten nadal pokazuje jeden negatywny wynik skanera z 17 grudnia 2026 r. W wersji 1.12.2 narzędzie wypisuje ten wynik i pyta „Security findings flagged above. Proceed with installation anyway?”, a domyślna odpowiedź to „No”. Tak było w dwóch uruchomieniach 25 grudnia 2026 r., z tagiem `v3.0.0` w poleceniu: w jednym Enter anulował instalację, w drugim po odpowiedzi `y` narzędzie skopiowało skill do `.agents/skills/neuroscience-design` w bieżącym folderze. Bez terminala to samo polecenie zatrzymało się na pierwszym pytaniu narzędzia, czyli o miejsce instalacji, i niczego nie zainstalowało. [SECURITY.md](SECURITY.md#scanner-results) wymienia trzy zastrzeżenia i opisuje, co zmieniło wydanie 2.2.4.
 
-Polecenia są zgodne z dokumentacją producentów i przypinają tag `v3.0.0`, więc instalacja wykonana w ten sposób ma pozostać przy wersji 3.0.0. Aby przejść na nowsze wydanie, usuń instalację i dodaj ją ponownie z nowym tagiem albo użyj poleceń z sekcji [Instalacja](#instalacja), które podążają za najnowszym commitem. 25 grudnia 2026 r. te same trzy narzędzia zainstalowały wtyczkę lub skill z lokalnego klonu. Później tego samego dnia, po wydaniu, polecenia dla Codexa i polecenie `npx skills` uruchomiono w postaci podanej wyżej, z GitHuba, z tagu `v3.0.0`. Polecenia dla Claude Code uruchomiono jako polecenia powłoki, `claude plugin ...`, i nie wpisano ich jeszcze w sesji. Wszystkie trzy narzędzia zainstalowały wtyczkę lub skill z tagu. W [docs/install.md](docs/install.md) są te polecenia z wynikami, pozostali agenci i sposób odinstalowania. [SECURITY.md](SECURITY.md) opisuje, co instalacja kopiuje na Twój komputer. Oba dokumenty są po angielsku.
+Polecenia są zgodne z dokumentacją producentów i przypinają tag `v3.1.0`, więc instalacja wykonana w ten sposób ma pozostać przy wersji 3.1.0. Tag da się zainstalować dopiero po opublikowaniu wydania. Jeśli narzędzie odpowie, że nie znajduje tagu, użyj poleceń z sekcji [Instalacja](#instalacja), które podążają za najnowszym commitem. Aby przejść na nowsze wydanie, usuń instalację i dodaj ją ponownie z nowym tagiem. Żadnego z trzech bloków nie uruchomiono z tagiem `v3.1.0`. 25 grudnia 2026 r. uruchomiono te same trzy bloki z tagiem `v3.0.0`, czyli z wydaniem z tamtego dnia. Polecenia dla Codexa i polecenie `npx skills` uruchomiono w tej postaci, z GitHuba. Polecenia dla Claude Code uruchomiono jako polecenia powłoki, `claude plugin ...`, i nie wpisano ich jeszcze w sesji. Wszystkie trzy narzędzia zainstalowały wtyczkę lub skill z tamtego tagu. Wcześniej tego samego dnia te same trzy narzędzia zainstalowały je z lokalnego klonu. W [docs/install.md](docs/install.md) są te polecenia z wynikami, pozostali agenci i sposób odinstalowania. [SECURITY.md](SECURITY.md) opisuje, co instalacja kopiuje na Twój komputer. Oba dokumenty są po angielsku.
 
 **Uruchom test w przeglądarce samodzielnie**, z klonu repozytorium. Bez modelu i bez klucza.
 
@@ -67,13 +67,13 @@ Runner, czyli skrypt testujący stronę w przeglądarce, działa wyłącznie na 
 
 [claude-directory]: https://claude.ai/customize/plugins/id/a864a022-c7dd-4f98-9c10-155cc2b6a5b8%40anthropic-plugin-directory?via=directory
 
-## Co nowego w 3.0
+## Co nowego w 3.1
 
-Opcjonalny runner można wypróbować jednym poleceniem, `npm run demo`, a `npm run check` uruchamia go na lokalnej stronie opisanej w pliku flow. [Galeria](https://pawelmamcarz.github.io/neuroscience-design/) siedmiu wad do samodzielnego wypróbowania powstaje ze stron fixture samego runnera. Wtyczka dostała manifesty dla Gemini CLI i okna agentów Grok Build. [docs/install.md](docs/install.md) podaje jedno polecenie instalacji na agenta i zaznacza, które z nich uruchomiono, a [SECURITY.md](SECURITY.md) opisuje, co instalacja zostawia na komputerze. Skill zachowuje dziewięć komend i wszystkie przewodniki. Pełną listę zmian znajdziesz w [CHANGELOG.md](CHANGELOG.md).
+`npm run check` otwiera teraz stronę raz, zanim uruchomi jakikolwiek scenariusz. Gdy plik flow nie opisuje strony, test kończy się jednym wierszem na każdy problem i kodem wyjścia 2, a w wersji 3.0.0 wypisywał osiem wierszy FAIL i kończył się kodem 1. Nieudane sprawdzenie tekstu wypisuje, czego oczekiwał plik flow i co pokazała strona. Siedem przypadków z galerii jest też listą numerowaną z promptem do skopiowania, a repozytorium ma manifest dla Kimi Code CLI, który wczytuje sam skill. Przewodniki skilla i jego dziewięć komend są takie same jak w 3.0.0. Runner w npm ma te zmiany od swojej wersji 3.1.0: `npx neuroscience-design --version` wypisuje wersję, którą uruchamiasz. Pełną listę zmian znajdziesz w [CHANGELOG.md](CHANGELOG.md).
 
 ## Co zawiera skill
 
-Prześledź zadanie od pierwszego kliknięcia do potwierdzonego wyniku. Neuroscience Design 3.0.0 daje agentom kodującym 30 heurystyk projektowych inspirowanych badaniami, 24 przewodniki produktowe, przykładowe przeglądy, zanonimizowane przypadki z praktyki i opcjonalne testy w przeglądarce.
+Prześledź zadanie od pierwszego kliknięcia do potwierdzonego wyniku. Neuroscience Design 3.1.0 daje agentom kodującym 30 heurystyk projektowych inspirowanych badaniami, 24 przewodniki produktowe, przykładowe przeglądy, zanonimizowane przypadki z praktyki i opcjonalne testy w przeglądarce.
 
 Każda heurystyka ma odnośnik do badania lub wytycznych, z których pochodzi. Odnośnik pokazuje źródło twierdzenia. Nie dowodzi, że twierdzenie przenosi się na Twój produkt. Przegląd może podsunąć hipotezy i testy. Nie mierzy uwagi, nie przewiduje konwersji i nie potwierdza dostępności, a skill zabrania agentowi wnioskować z ekranu o diagnozie, emocjach czy stanie mózgu. [Przewodnik po dowodach](skills/neuroscience-design/references/scientific-sources.md) opisuje, jak daleko sięga każdy rodzaj źródła.
 
@@ -190,7 +190,7 @@ Jeśli chcesz mieć w Codexie sam skill, wykonaj poniższe polecenie lub skopiuj
 npx skills add pawelmamcarz/neuroscience-design --skill neuroscience-design --agent codex
 ```
 
-W nowej sesji wywołaj `$neuroscience-design`. Jeśli korzystasz z pełnego lub częściowego klonu repozytorium w katalogu skilli, przed instalacją 3.0.0 zabezpiecz cały poprzedni katalog wraz z lokalnymi zmianami i przenieś go poza katalog skilli. Opcjonalny runner pozostaje w repozytorium źródłowym.
+W nowej sesji wywołaj `$neuroscience-design`. Jeśli korzystasz z pełnego lub częściowego klonu repozytorium w katalogu skilli, przed instalacją 3.1.0 zabezpiecz cały poprzedni katalog wraz z lokalnymi zmianami i przenieś go poza katalog skilli. Opcjonalny runner pozostaje w repozytorium źródłowym.
 
 ### Grok Build CLI
 

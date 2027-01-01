@@ -13,26 +13,26 @@ The gallery has seven pairs of pages, each a defect next to its fix. Its server 
 **Claude Code**, in a session:
 
 ```text
-/plugin marketplace add pawelmamcarz/neuroscience-design#v3.0.0
+/plugin marketplace add pawelmamcarz/neuroscience-design#v3.1.0
 /plugin install neuroscience-design@neuroscience-design
 ```
 
 **Codex**, in a terminal:
 
 ```sh
-codex plugin marketplace add pawelmamcarz/neuroscience-design --ref v3.0.0
+codex plugin marketplace add pawelmamcarz/neuroscience-design --ref v3.1.0
 codex plugin add neuroscience-design@neuroscience-design
 ```
 
 **The skill alone**, with `npx skills`, here for Codex:
 
 ```sh
-npx skills add pawelmamcarz/neuroscience-design@v3.0.0 --skill neuroscience-design --agent codex
+npx skills add pawelmamcarz/neuroscience-design@v3.1.0 --skill neuroscience-design --agent codex
 ```
 
-Expect questions from that last line, so run it in a terminal. On a machine that has not run `skills` before, npm first asks whether it may download it. The tool then asks where to install, and the default is the current project. Then it looks the skill up in its registry, skills.sh, which still lists one failing scanner audit dated 17 December 2026. Version 1.12.2 of the tool prints that audit and asks "Security findings flagged above. Proceed with installation anyway?", and the default answer is No. This was seen in two runs on 2026-12-25: in one, Enter cancelled the install; in the other, after `y`, the tool copied the skill to `.agents/skills/neuroscience-design` in the current folder. Without a terminal the same line stopped at the tool's first question, where to install, and installed nothing. [SECURITY.md](SECURITY.md#scanner-results) lists the three findings and what release 2.2.4 changed.
+Expect questions from that last line, so run it in a terminal. On a machine that has not run `skills` before, npm first asks whether it may download it. The tool then asks where to install, and the default is the current project. Then it looks the skill up in its registry, skills.sh, which still lists one failing scanner audit dated 17 December 2026. Version 1.12.2 of the tool prints that audit and asks "Security findings flagged above. Proceed with installation anyway?", and the default answer is No. This was seen in two runs on 2026-12-25, made with the tag `v3.0.0` in the line: in one, Enter cancelled the install; in the other, after `y`, the tool copied the skill to `.agents/skills/neuroscience-design` in the current folder. Without a terminal the same line stopped at the tool's first question, where to install, and installed nothing. [SECURITY.md](SECURITY.md#scanner-results) lists the three findings and what release 2.2.4 changed.
 
-These lines follow each vendor's documentation and pin the tag `v3.0.0`, so an install made with them is meant to stay on 3.0.0. For a later release, remove the install and add it again with the new tag, or use the forms under [Install](#install), which follow the latest commit. On 2026-12-25 the same three tools installed the plugin or the skill from a local clone. Later that day, after the release, the Codex lines and the `npx skills` line above were run as written, from GitHub at the tag. The Claude Code lines were run in their shell form, `claude plugin ...`, and not yet typed in a session. All three tools installed the plugin or the skill from the tag. [docs/install.md](docs/install.md) has the lines with their results, the other agents and how to remove an install. [SECURITY.md](SECURITY.md) says what an install copies to your machine.
+These lines follow each vendor's documentation and pin the tag `v3.1.0`, so an install made with them is meant to stay on 3.1.0. A tag can be installed only once its release is published. If a tool answers that it cannot find the tag, use the forms under [Install](#install), which follow the latest commit. For a later release, remove the install and add it again with the new tag. None of the three blocks was run with the tag `v3.1.0`. What was run, on 2026-12-25, is the same three blocks with the tag `v3.0.0`, the release of that day. The Codex lines and the `npx skills` line were run in that form, from GitHub. The Claude Code lines were run in their shell form, `claude plugin ...`, and not yet typed in a session. All three tools installed the plugin or the skill from that tag. Earlier that day the same three tools had installed it from a local clone. [docs/install.md](docs/install.md) has the lines with their results, the other agents and how to remove an install. [SECURITY.md](SECURITY.md) says what an install copies to your machine.
 
 **Run the browser check yourself**, from a clone. No model and no key.
 
@@ -67,13 +67,13 @@ The runner works only on a local fixture with synthetic data, served on loopback
 
 [claude-directory]: https://claude.ai/customize/plugins/id/a864a022-c7dd-4f98-9c10-155cc2b6a5b8%40anthropic-plugin-directory?via=directory
 
-## What is new in 3.0
+## What is new in 3.1
 
-The optional browser runner can be tried with one command, `npm run demo`, and `npm run check` runs it on a local page described in a flow file. A [gallery](https://pawelmamcarz.github.io/neuroscience-design/) of seven playable defects is built from the runner's own fixture pages. The plugin gains manifests for the Gemini CLI and the Grok Build agents window. [docs/install.md](docs/install.md) gives one install line per agent and says which were run, and [SECURITY.md](SECURITY.md) says what an install puts on a machine. The skill keeps its nine commands and its guides. The full list is in [CHANGELOG.md](CHANGELOG.md).
+`npm run check` now opens the page once before any scenario. When the flow file does not describe the page, the run stops with one line per problem and exit code 2, where 3.0.0 printed eight FAIL rows and ended with exit code 1. A failed text check prints what the flow file expected and what the page showed. The seven gallery cases are also a numbered list with a prompt to copy, and the repository has a manifest for the Kimi Code CLI that loads the skill alone. The guides of the skill and its nine commands are the same as in 3.0.0. The runner on npm has these changes from its version 3.1.0 on: `npx neuroscience-design --version` prints the version you run. The full list is in [CHANGELOG.md](CHANGELOG.md).
 
 ## What is in the skill
 
-Follow a task from the first tap to a verified result. Neuroscience Design 3.0.0 gives coding agents 30 research-informed design heuristics, 24 product playbooks, worked example reviews, anonymized field cases and optional browser checks.
+Follow a task from the first tap to a verified result. Neuroscience Design 3.1.0 gives coding agents 30 research-informed design heuristics, 24 product playbooks, worked example reviews, anonymized field cases and optional browser checks.
 
 Each heuristic links to the research or design guidance it comes from. A link shows where a claim comes from. It does not show that the claim transfers to your product. A review can suggest hypotheses and checks. It cannot measure attention, predict conversion or certify accessibility, and the skill tells the agent never to infer a diagnosis, an emotion or a brain state from a screen. The [evidence guide](skills/neuroscience-design/references/scientific-sources.md) says how far each kind of source goes.
 
@@ -189,7 +189,7 @@ For a standalone Codex skill, run the command below or copy only [skills/neurosc
 npx skills add pawelmamcarz/neuroscience-design --skill neuroscience-design --agent codex
 ```
 
-Start a new session and invoke `$neuroscience-design`. Upgrading from a full clone or sparse checkout in the skills directory? Back up the entire old directory including local changes and move it outside the skills directory before installing 3.0.0. The optional test runner stays in the source repository.
+Start a new session and invoke `$neuroscience-design`. Upgrading from a full clone or sparse checkout in the skills directory? Back up the entire old directory including local changes and move it outside the skills directory before installing 3.1.0. The optional test runner stays in the source repository.
 
 ### Grok Build CLI
 

@@ -301,7 +301,7 @@ test('summary is Markdown with verdicts and reasons and no page text', () => {
     {scenario: 'back', passed: null, untested: 'Needs steps and a back declaration', violations: []},
     {scenario: 'slow', passed: false, error: 'locator.click: Timeout | exceeded\nCall log:\n  - <button>Secret</button>'},
     {scenario: 'reject', passed: true, violations: [{id: 'label', count: 2}, {id: 'color-contrast', count: 1}]}
-  ], {source: 'flows/save`draft.json', url: 'http://127.0.0.1:4179/', chromium: '160.0', playwright: '1.66.0', version: '3.0.0'})
+  ], {source: 'flows/save`draft.json', url: 'http://127.0.0.1:4179/', chromium: '160.0', playwright: '1.66.0', version: '3.1.0'})
   // A scenario that passed on a page with axe violations still fails the run, so the heading says so.
   assert.match(text, /^## Recovery checks: 2 passed, 3 failed, 1 untested, 1 with axe violations\n\n\*\*axe violations in 1 scenario: color-contrast, label\. They fail the run\.\*\*\n/)
   for (const row of ['| normal | pass | |', '| double | **FAIL** | Expected 1 PUT to the endpoint, counted 2 |',
@@ -309,7 +309,7 @@ test('summary is Markdown with verdicts and reasons and no page text', () => {
     '| reject | pass | axe: label, color-contrast |', '| lost | **FAIL** | Terminal status text not shown |'])
     assert.ok(text.includes(row + '\n'), row)
   assert.ok(text.includes("Flow `flows/save'draft.json` on `http://127.0.0.1:4179/`. "))
-  assert.ok(text.includes('Chromium 160.0, Playwright 1.66.0, neuroscience-design 3.0.0.'))
+  assert.ok(text.includes('Chromium 160.0, Playwright 1.66.0, neuroscience-design 3.1.0.'))
   assert.ok(text.includes('Untested means not exercised, not passed.'))
   assert.match(text, /loopback/)
   assert.match(text, /answered by the runner/)

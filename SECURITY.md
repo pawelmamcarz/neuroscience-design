@@ -34,7 +34,7 @@ The skill is a set of instructions that an agent reads. It cannot enforce anythi
 
 ## What the browser runner can touch
 
-The runner in [scripts/](scripts/) is separate from the skill and optional. Nothing starts it for you. A person runs it from a clone, or from the npm package `neuroscience-design`, published as version 3.0.0 on 2026-12-25.
+The runner in [scripts/](scripts/) is separate from the skill and optional. Nothing starts it for you. A person runs it from a clone, or from the npm package `neuroscience-design`, first published on 2026-12-25, as version 3.0.0.
 
 - It opens pages over HTTP on loopback only: `localhost`, `127.0.0.1` or `[::1]`. Any other address stops the run before a browser starts.
 - It answers every write to the declared endpoint itself. The write is not sent on.
@@ -55,7 +55,7 @@ Release assets, when a release has them, are two archives and a `SHA256SUMS` fil
 sha256sum -c SHA256SUMS
 ```
 
-Checked on 2026-12-25 at 23:49 UTC: the releases 2.2.3, 2.2.4 and 3.0.0 each have these three files, and the releases from 2.3.0 to 2.5.0 have none. The files of 3.0.0 were attached that day at 23:18 UTC. Downloaded at 23:48 UTC, they passed the line above with "OK" for both archives. To build them yourself instead, use `node tools/release-kit.mjs --ref v3.0.0` in a clone that has the tag. They are written to `artifacts/release/`. Two builds from the tag that day gave the same checksums as the files on the release:
+Checked on 2026-12-25 at 23:49 UTC: the releases 2.2.3, 2.2.4 and 3.0.0 each have these three files, and the releases from 2.3.0 to 2.5.0 have none. The files of 3.0.0 were attached that day at 23:18 UTC. Downloaded at 23:48 UTC, they passed the line above with "OK" for both archives. To build them yourself instead, use `node tools/release-kit.mjs --ref v3.0.0` in a clone that has the tag. They are written to `artifacts/release/`. Two builds from the tag that day gave the same checksums as the files on the release. These are the checksums of the 3.0.0 files:
 
 ```text
 5fa968fddcbc8a7260156b1c134e0d3511f0fac24cfb3f65fe7de0f70d5d9a2c  neuroscience-design-plugin-3.0.0.zip
@@ -63,6 +63,8 @@ Checked on 2026-12-25 at 23:49 UTC: the releases 2.2.3, 2.2.4 and 3.0.0 each hav
 ```
 
 From release 3.0.0 on, the archives are built by [tools/release-kit.mjs](tools/release-kit.mjs) from the tracked files of the release commit. The plugin archive also gets one generated file, a short README written from the manifest. The files are stored in sorted order with one fixed date, so running the tool again on the same commit gives the same bytes and the same checksums.
+
+From release 3.1.0 on, the plugin archive also holds `.kimi-plugin/plugin.json`, a manifest that names the skill folder and no commands. The tool leaves that file out for a tag that does not have it: a build of `v3.0.0` on 2027-01-01, with the tool as it is in 3.1.0, gave the two checksums above. No checksum of a 3.1.0 file is printed here, because the files are built from a tag that did not exist when this page was written. [docs/install.md](docs/install.md#check-a-download) says how to build them and compare.
 
 The archives of releases 2.2.3 and 2.2.4 were built another way, and the tool cannot rebuild them. Check those against the `SHA256SUMS` file of their own release.
 

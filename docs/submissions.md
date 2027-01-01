@@ -1,6 +1,6 @@
 # Release and submission checklist
 
-For the maintainer. The steps that are still open need you in person: your accounts, your sign-in, your words. Release 3.0.0 went out on 2026-12-25. The release-day steps below carry a state line that says what could be seen from outside that day, with the time of the check in UTC. Two things sent from your account are recorded here: the pull request to the Grok plugin marketplace, and an issue that asks the skills registry for a new audit. No other form, list entry or post is recorded as sent. Facts were checked on 2026-12-25 unless a line says otherwise. Where a rule comes from a list's own contribution guide, read that guide again on the day, because the rules change.
+For the maintainer. The steps that are still open need you in person: your accounts, your sign-in, your words. Release 3.0.0 went out on 2026-12-25. Release 3.1.0 follows the same steps, and the command lines below name `v3.1.0`. Every state line is of 3.0.0 and of the day it names: none has been written for 3.1.0. The release-day steps below carry a state line that says what could be seen from outside that day, with the time of the check in UTC. Two things sent from your account are recorded here: the pull request to the Grok plugin marketplace, and an issue that asks the skills registry for a new audit. No other form, list entry or post is recorded as sent. Facts were checked on 2026-12-25 unless a line says otherwise. Where a rule comes from a list's own contribution guide, read that guide again on the day, because the rules change.
 
 The facts are there to be checked and reworded. The wording you send should be yours.
 
@@ -22,20 +22,20 @@ Kept for the next release. Where an item has a state line, it says how 3.0.0 wen
    - Pull request 9 adds `.cursor-plugin/plugin.json` frozen at version 2.2.4, with an older description, an author name that differs from the other manifests, a `skills` key and no logo. Release 3.0.0 adds the same file created fresh from `.claude-plugin/plugin.json`, and a test now keeps its name, version and description equal to the plugin manifest.
    - Pull request 18 moves the Directory sync job, which holds a token with write access, to the self-hosted runner. GitHub's billing page says standard hosted runners are free for public repositories. Its own description says not to merge without your consent. Nothing in 3.0.0 depends on it.
    - State on 2026-12-25 at 16:13 UTC: both pull requests were still open, and 3.0.0 was released without them.
-2. **Put the release date in [CHANGELOG.md](../CHANGELOG.md).** Write the heading with its date before you tag, as in `## 2.5.0 (2026-12-23)`. State for 3.0.0: the file at the tag `v3.0.0` has the heading without a date. The date was added afterwards, as `## 3.0.0 (2026-12-25)`, the day the GitHub release was published.
+2. **Put the release date in [CHANGELOG.md](../CHANGELOG.md).** Write the heading with its date before you tag, as in `## 2.5.0 (2026-12-23)`. State for 3.0.0: the file at the tag `v3.0.0` has the heading without a date. The date was added afterwards, as `## 3.0.0 (2026-12-25)`, the day the GitHub release was published. The release commit of 3.1.0 has the heading `## 3.1.0` without a date, as that of 3.0.0 had.
 3. **Run the checks.**
    ```sh
    npm test
    claude plugin validate . --profile directory --strict
    ```
    The second line was run on 2026-12-25 against a local clone, with Claude Code 2.1.358: 1 skill, 9 commands, "Validation passed". The workflow "UX regression checks", which runs `npm test`, passed on `main` and on the tag `v3.0.0` that day, runs 112 and 114.
-4. **Check the Directory package size.** A dry run of the packager on a scratch clone, with a local tag `v3.0.0`, gave 398,720 bytes of text against the limit of 512,000. Any later change to the skill or the commands changes that number. State on 2026-12-25 at 16:00 UTC: the same dry run, `python3 .github/claude/package.py v3.0.0` without `--publish`, on a clone of the published tag gave 398,720 bytes again, 113,280 under the limit. It built the tree that `dist/claude` already holds and pushed nothing.
+4. **Check the Directory package size.** A dry run of the packager on a scratch clone, with a local tag `v3.0.0`, gave 398,720 bytes of text against the limit of 512,000. Any later change to the skill or the commands changes that number. State on 2026-12-25 at 16:00 UTC: the same dry run, `python3 .github/claude/package.py v3.0.0` without `--publish`, on a clone of the published tag gave 398,720 bytes again, 113,280 under the limit. It built the tree that `dist/claude` already holds and pushed nothing. For 3.1.0, on 2027-01-01: the same dry run on a scratch clone, with a local tag `v3.1.0` on the files of the release commit, gave 398,720 bytes once more. The packed text differs from 3.0.0 in the version number only, which has the same length. Nothing was pushed, and the dry run was not repeated on the published tag.
 5. **Click through the gallery** on a phone, in Firefox and in Safari.
 6. **Follow up on the request for a new scan, if you want to.** The public listing still shows the audit of 2026-12-17 with one "Fail". The registry's documentation calls its audits routine and describes no button or form for a new one. Its contact page, read on 2026-12-25, sends bugs and feature requests to the issues of `vercel-labs/skills`, "both the CLI and this directory", and listing issues that cannot be handled through the repository to `vercel.com/contact`. The request exists already: issue 3177, below. A comment there is yours to write. Do not open a second issue for it. If you write, the checkable fact is this: all three flagged passages were in release 2.2.3 and were changed in 2.2.4, published the same day. [SECURITY.md](../SECURITY.md#scanner-results) has the commands that show it. Nobody can promise the verdict will change. State on 2026-12-25 at 16:14 UTC: issue 3177 in `vercel-labs/skills`, opened from your account on 2026-12-17, asks for a new index and a new audit after 2.2.4. It was still open. The registry returned the same audit to `npx skills` in the runs of 2026-12-25. Checked again at 16:34 UTC through the GitHub search API: open, labels `indexing` and `indexing:audit`, no comment. Checked again at 23:49 UTC the same way: still open, with one comment, and last changed at 23:19 UTC. The search result gives the count only. Who wrote the comment and what it says was not read here: you reported adding it. At 23:49 UTC the registry's audit endpoint for the skill still returned the three scans of 2026-12-17, two with "pass" and one with "fail".
 
 ## Release day, in this order
 
-The order matters. A link or a command that goes public before the thing behind it exists fails for the first visitors. The first screen of the README has three of them: the link to the gallery, the install lines that name the tag `v3.0.0`, and the `npx skills` line.
+The order matters. A link or a command that goes public before the thing behind it exists fails for the first visitors. The first screen of the README has three of them: the link to the gallery, the install lines that name the tag `v3.1.0`, and the `npx skills` line.
 
 For 3.0.0, on 2026-12-25: steps 2, 3, 5, 6 and 7 are done. Steps 1 and 4 are done in part, and each says what is open. In step 7, "done" covers the sync run only: you reported that the Directory refused the package, and the step says so. Steps 8 and 10 could not be checked from outside. Step 9 is open.
 
@@ -44,46 +44,46 @@ For 3.0.0, on 2026-12-25: steps 2, 3, 5, 6 and 7 are done. Steps 1 and 4 are don
 2. **Merge to `main` and push the tag in one sitting.** Merge the pull request, then at once:
    ```sh
    git switch main && git pull
-   git tag v3.0.0
-   git push origin v3.0.0
+   git tag v3.1.0
+   git push origin v3.1.0
    ```
-   Do not wait for the workflows between the merge and the tag. The three install blocks at the top of both READMEs name `v3.0.0` and fail until the tag exists.
+   Do not wait for the workflows between the merge and the tag. The three install blocks at the top of both READMEs name `v3.1.0` and fail until the tag exists. GitHub also makes the tag when you create the release of step 5 on `main` with a tag name that does not exist yet. If you go that way, leave the two tag lines out and publish the release at once after the merge.
    State on 2026-12-25 at 16:13 UTC: done. `main` and the tag `v3.0.0` point to the same commit, `fdb97b09234c5a69aba29819a2a9b2f48feb834f`.
 3. **Wait for the test workflow and the Gallery workflow. Then open `https://pawelmamcarz.github.io/neuroscience-design/`.** It is the first link in both READMEs, and the site exists only after the Gallery workflow has run on `main`. Before the merge to `main` on 2026-12-25 the workflow had never run, and Pages was switched off. If the run fails, the link is dead: start it again under Actions, "Gallery", "Run workflow" on `main`, or fix the cause and push. Until the address answers, the README's own fallback is the local build, `npm run gallery:build` and `node gallery/serve.mjs`. Do not go on to step 10 before the address answers.
    State on 2026-12-25 at 16:13 UTC: done. The Gallery workflow ran once on `main`, from 14:50 to 14:51 UTC, and succeeded. The test workflow succeeded on `main` and on the tag. The address answered with status 200 and the page title "Play the Bug: seven small bugs to play in the browser". Only that one page was fetched. The games were not played.
 4. **Run the three install blocks from the top of the README once, with the real tools.** Use a fresh home folder or a machine where the plugin is not installed.
    ```text
-   /plugin marketplace add pawelmamcarz/neuroscience-design#v3.0.0
+   /plugin marketplace add pawelmamcarz/neuroscience-design#v3.1.0
    /plugin install neuroscience-design@neuroscience-design
    ```
    ```sh
-   codex plugin marketplace add pawelmamcarz/neuroscience-design --ref v3.0.0
+   codex plugin marketplace add pawelmamcarz/neuroscience-design --ref v3.1.0
    codex plugin add neuroscience-design@neuroscience-design
-   npx skills add pawelmamcarz/neuroscience-design@v3.0.0 --skill neuroscience-design --agent codex
+   npx skills add pawelmamcarz/neuroscience-design@v3.1.0 --skill neuroscience-design --agent codex
    ```
-   State on 2026-12-25, after the tag was published: two of the three blocks were run as written. The Codex block and the `npx skills` line were run in that form, each with a fresh home folder and without sign-in, and both installed from the tag. The Claude Code block was run in its shell form only, `claude plugin marketplace add` and `claude plugin install` with the same arguments, by a script without a terminal. No line had to be corrected. [install.md](install.md) has the day and the result on those rows. Still open: type the two `/plugin` lines in a session once and record the result there.
+   State for 3.0.0, on 2026-12-25, after the tag `v3.0.0` was published: two of the three blocks were run as they were written then, with `v3.0.0`. None was run with `v3.1.0`. The Codex block and the `npx skills` line were run in that form, each with a fresh home folder and without sign-in, and both installed from the tag. The Claude Code block was run in its shell form only, `claude plugin marketplace add` and `claude plugin install` with the same arguments, by a script without a terminal. No line had to be corrected. [install.md](install.md) has the day and the result on those rows. Still open: type the two `/plugin` lines in a session once and record the result there.
    What `npx skills` asks was seen in that run and is in both READMEs: npm's question about downloading the tool, where to install, the failing audit, and the question with No as the default answer. A run like this is a public install: the tool's documentation says it sends an anonymous install record to its registry unless `DISABLE_TELEMETRY=1` is set. With that variable and `DO_NOT_TRACK=1` set, a run here showed no audit and no security question. The other runs here set `telemetry: false` in the tool's global config, which left the audit lookup on.
-5. **Create the GitHub release `v3.0.0` with three files attached together.** Build them from the tag:
+5. **Create the GitHub release `v3.1.0` with three files attached together.** Build them from the tag:
    ```sh
-   node tools/release-kit.mjs --ref v3.0.0
+   node tools/release-kit.mjs --ref v3.1.0
    ```
-   This writes `neuroscience-design-plugin-3.0.0.zip`, `neuroscience-design-skill-3.0.0.zip` and `SHA256SUMS` to `artifacts/release/`. The same commit always gives the same checksums.
+   This writes `neuroscience-design-plugin-3.1.0.zip`, `neuroscience-design-skill-3.1.0.zip` and `SHA256SUMS` to `artifacts/release/`. The same commit always gives the same checksums.
    Create the release as a **draft**, attach all three files, then publish. Do not publish with one file attached. Gemini CLI 0.74.1 treats a release with exactly one asset as the extension archive, so a lone file would be installed in place of the repository. With several assets it uses the source of the tag.
    State on 2026-12-25 at 16:14 UTC: the release `v3.0.0` was published at 15:18 UTC and carried no files then. With none attached, a run of Gemini CLI 0.74.1 that day recorded the install type `github-release` for the tag `v3.0.0` and put the 150 files of the repository on the machine. State on 2026-12-25 at 23:49 UTC: done. The three files were attached between 23:18:11 and 23:18:14 UTC, and the release lists exactly these three: the plugin archive with 685,234 bytes, the skill archive with 634,303 bytes and `SHA256SUMS` with 205 bytes. Downloaded from the release at 23:48 UTC, both archives passed `sha256sum -c SHA256SUMS`, and their checksums are the two below. Not run again with the files attached: the Gemini CLI install. The warning about a lone file holds whenever a release shows exactly one, so remove or replace the three together.
-   Two builds from a clone at the tag, at 16:04 and 16:14 UTC, gave the same files: the plugin archive with 78 files and 685,234 bytes, the skill archive with 60 files and 634,303 bytes, and these checksums.
+   Two builds from a clone at the tag `v3.0.0`, at 16:04 and 16:14 UTC that day, gave the same files: the plugin archive with 78 files and 685,234 bytes, the skill archive with 60 files and 634,303 bytes, and these checksums.
    ```text
    5fa968fddcbc8a7260156b1c134e0d3511f0fac24cfb3f65fe7de0f70d5d9a2c  neuroscience-design-plugin-3.0.0.zip
    3bf34fc7143339541e903a97476b4b9370ccf829da12a93c8d1f4ee687b84409  neuroscience-design-skill-3.0.0.zip
    ```
-   If your build gives other checksums, do not attach it.
+   These are the checksums of the 3.0.0 files. A build of `v3.0.0` on 2027-01-01, with the tool as it is in 3.1.0, gave them again. The files of 3.1.0 have other checksums, and none is recorded here: the tag did not exist when this was written. For 3.1.0, build twice with `--out` naming two folders, and attach the files only if the two `SHA256SUMS` files are equal. Expect 79 files in the plugin archive, one more than in 3.0.0: `.kimi-plugin/plugin.json`.
 6. **Publish the runner to npm, then check it from an empty folder.** Do it from the tagged commit, after the merge: the README inside the package links to files on `main`. The package is the [scripts/](../scripts/) folder.
    ```sh
-   git switch --detach v3.0.0
+   git switch --detach v3.1.0
    cd scripts
    npm pack --dry-run
    npm publish
    ```
-   On 2026-12-25 `npm pack` listed 9 files and made a tarball of 38,100 bytes. Then, in a new empty folder on a machine with Chrome installed:
+   On 2026-12-25, for 3.0.0, `npm pack` listed 9 files and made a tarball of 38,100 bytes. Then, in a new empty folder on a machine with Chrome installed:
    ```sh
    npx neuroscience-design demo --channel chrome
    ```
@@ -137,9 +137,9 @@ Open the **external plugin issue form** in that repository. Do not open a pull r
 | Short description | Yours. Fact to work from: one skill that reviews what a page shows and sends after a click, for feedback, waiting, repeated submits, lost responses, error recovery and accessibility. |
 | GitHub repository | `pawelmamcarz/neuroscience-design` |
 | Plugin path | Leave empty. The plugin is at the repository root. |
-| Ref | `v3.0.0` |
-| Commit SHA | The 40 characters printed by `git rev-parse 'v3.0.0^{commit}'`. On 2026-12-25 the tag on GitHub pointed to `fdb97b09234c5a69aba29819a2a9b2f48feb834f`. |
-| Plugin version | `3.0.0` |
+| Ref | `v3.1.0` |
+| Commit SHA | The 40 characters printed by `git rev-parse 'v3.1.0^{commit}'`. On 2026-12-25 the tag `v3.0.0` on GitHub pointed to `fdb97b09234c5a69aba29819a2a9b2f48feb834f`. |
+| Plugin version | `3.1.0` |
 | License | `MIT` |
 | Author name | As in `plugin.json` |
 | Homepage URL | Optional. `https://github.com/pawelmamcarz/neuroscience-design` |
@@ -157,11 +157,11 @@ What happens next, from their guide: an automated check of the root `plugin.json
 
 Portal: `platform.openai.com/plugins`. It needs your OpenAI organisation, identity verification as an individual or a business, and policy attestations.
 
-- Upload `neuroscience-design-plugin-3.0.0.zip`. Their submission guide says to save the manifest as `plugin.json` at the ZIP root, and the archive has it there. The release `v3.0.0` carries the archive since 2026-12-25 at 23:18 UTC. Download it from there with `SHA256SUMS` and check it, or build it from a clone with the line in step 5 of the release day. Either way, compare the checksum given there. In the build from the tag, `plugin.json` was at the ZIP root with version 3.0.0.
-- The listing text, category, logo, release notes and the Polish translation are read from `extensions["com.openai"]` in `plugin.json`. Check before the release that the release notes there describe 3.0.0. At the tag `v3.0.0` they do: the text begins "Version 3.0.0 states more plainly".
+- Upload the plugin archive of the release you submit: `neuroscience-design-plugin-3.1.0.zip` for 3.1.0. Their submission guide says to save the manifest as `plugin.json` at the ZIP root, and the archive has it there. The release `v3.0.0` carries its archive since 2026-12-25 at 23:18 UTC. Whether the release `v3.1.0` carries one was not checked here. Download the archive from its release with `SHA256SUMS` and check it, or build it from a clone with the line in step 5 of the release day. For 3.0.0, compare the checksum given there. In the build from the tag `v3.0.0`, `plugin.json` was at the ZIP root with version 3.0.0.
+- The listing text, category, logo, release notes and the Polish translation are read from `extensions["com.openai"]` in `plugin.json`. Check before the release that the release notes there describe the release. At the tag `v3.0.0` they do: the text begins "Version 3.0.0 states more plainly". In the release commit of 3.1.0 it begins "Version 3.1.0 changes no guide and no command".
 - The archive has no hooks and no app references, which their guide does not accept.
 - Every later change to metadata or skills needs a new ZIP and a new review.
-- Not verified: whether the portal accepts an archive that also carries the manifests for other hosts and the `commands/` folder.
+- Not verified: whether the portal accepts an archive that also carries the manifests for other hosts and the `commands/` folder. From 3.1.0 on the archive carries one more of them, `.kimi-plugin/plugin.json`.
 
 ### Grok plugin marketplace (`xai-org/plugin-marketplace`)
 
@@ -180,7 +180,7 @@ git fetch upstream main
 git switch -c add-neuroscience-design upstream/main
 
 # 2. The commit to pin: the one the release tag points to. Run this in the plugin repository.
-git rev-parse 'v3.0.0^{commit}'
+git rev-parse 'v3.1.0^{commit}'
 
 # 3. Append the entry below to .grok-plugin/marketplace.json as the last element of "plugins".
 
@@ -228,7 +228,7 @@ These steps were not run in the work recorded here. They repeat the route of you
 
 ### Grok Build and Cursor marketplace
 
-Form: `cursor.com/marketplace/publish`. It takes a link to a public, open-source repository with a README and a logo. `.cursor-plugin/plugin.json` in 3.0.0 names the logo by relative path. The vendor's documentation says every plugin is reviewed by hand and that the marketplace works with "a small group of trusted partners" for now. Expect a wait or a refusal. The form's fields could not be read: the page is built in the browser.
+Form: `cursor.com/marketplace/publish`. It takes a link to a public, open-source repository with a README and a logo. `.cursor-plugin/plugin.json`, in the repository since 3.0.0, names the logo by relative path. The vendor's documentation says every plugin is reviewed by hand and that the marketplace works with "a small group of trusted partners" for now. Expect a wait or a refusal. The form's fields could not be read: the page is built in the browser.
 
 ### Kiro registry
 

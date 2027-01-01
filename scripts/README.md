@@ -44,7 +44,7 @@ It prints `Fixture ready on port 4179`. Then save this as `flow.json` and run th
 
 Playwright is a peer dependency, 1.48 or later, and npm 10 installs it with the package. The runner downloads no browser. Without one it prints "Nothing was downloaded" and the install line for the Playwright version it found, and stops with exit code 2. Run that line yourself, or add `--channel chrome` or `--channel msedge` to use a browser that is already installed.
 
-The rest of this page is written for a clone of the repository. Everything it says about `npm run demo` holds for `npx neuroscience-design demo`, and everything about `npm run check` and `npm run audit` holds for `npx neuroscience-design check`. The sample flow files, the tests and the scoring script are in the [repository](https://github.com/pawelmamcarz/neuroscience-design), not in the package. The package is on the npm registry as `neuroscience-design` since 2026-12-25, version 3.0.0, with 9 of the 12 files of this folder. `npm pack` in this folder builds a tarball from the same file list.
+The rest of this page is written for a clone of the repository. Everything it says about `npm run demo` holds for `npx neuroscience-design demo`, and everything about `npm run check` and `npm run audit` holds for `npx neuroscience-design check`. The sample flow files, the tests and the scoring script are in the [repository](https://github.com/pawelmamcarz/neuroscience-design), not in the package. The package is on the npm registry as `neuroscience-design` since 2026-12-25, first as version 3.0.0, with 9 of the 12 files of this folder. `npx neuroscience-design --version` prints the version you run. `npm pack` in this folder builds a tarball from the same file list.
 
 ## In a clone of the repository
 
@@ -149,7 +149,7 @@ What a first run can print, in the order a run can meet it. Words in angle brack
 | `Write to the endpoint used <METHOD>, the flow declares <METHOD>` | The page saves with another method than the flow file says. POST is the default. | Set `method` to PUT, PATCH or DELETE. |
 | `Expected <N> <METHOD> to the endpoint, counted <N>` | The page sent another number of writes than the scenario allows. `Expected 1 POST to the endpoint, counted 2` in the double row means a double click saved twice. | This is a finding about the page, not about the flow file. |
 
-The run that stops before any scenario and the lines with the expected and the shown text are in the repository. Both arrive with the release after 3.0.0. In version 3.0.0 a flow file that does not describe the page gives a FAIL row for each of the eight scenarios that run, and a failed text check prints no expected and no shown text.
+The run that stops before any scenario and the lines with the expected and the shown text are part of version 3.1.0. That run ends with exit code 2. In version 3.0.0 a flow file that does not describe the page gives a FAIL row for each of the eight scenarios that run and exit code 1, and a failed text check prints no expected and no shown text.
 
 ## Commands
 
