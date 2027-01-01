@@ -5,11 +5,11 @@ One line per agent. Each line says how it was checked.
 - **Run on 2026-12-25** means the line was executed in exactly this form, against this repository as it stood that day, and the result is given. One difference is named in the status and not counted as one: the tag, as the last point says.
 - **Run with differences on 2026-12-25** means the line was executed that day, but not in exactly this form or not against this repository on GitHub. The status names each difference: a local mirror in place of GitHub, `--yes` or another flag added, `DO_NOT_TRACK=1` set, or a value set by hand.
 - **From the vendor's documentation, not run** means the line follows the vendor's published syntax and nobody ran it here. Treat it as unverified until you have run it.
-- **With `v3.0.0` in place of `v3.1.0`**, or **with the tag `v3.0.0`**: every install and update run on this page was made on 2026-12-25, with release 3.0.0 or, from a clone before the release, with 2.5.0. Where a line on this page names the tag `v3.1.0`, the line that ran named `v3.0.0`, and the result shows 3.0.0. No line was run with the tag `v3.1.0`.
+- **With `v3.0.0` in place of `v3.1.0`**, or **with the tag `v3.0.0`**: every install and update run on this page was made on 2026-12-25, with release 3.0.0 or with 2.5.0: the local clone before the release, and the starting point of the update runs. Where a line on this page names the tag `v3.1.0`, the line that ran named `v3.0.0`, and the result shows 3.0.0. No line was run with the tag `v3.1.0`.
 
 Lines that name the repository on GitHub were run on 2026-12-25, after the tag `v3.0.0` was published, wherever the status column gives that date. For Claude Code the status says which form was run. Each tool had a fresh home folder, an empty project folder and its documented switch for usage statistics set, and no tool was signed in. Before the release the same installs were run from a local clone. Those lines are in [what was run](#what-was-run).
 
-Lines are pinned to the tag `v3.1.0` where the tool supports a ref. A tag can be installed only once its release is published, and a pinned line fails before that. To follow the latest commit, leave the pin out. A pinned install stays on its tag: see [updating from 2.x](#updating-from-2x). Choose one method per agent.
+Lines are pinned to the tag `v3.1.0` where the tool supports a ref. A pinned line works only once the tag `v3.1.0` is on GitHub, and fails before that. To follow the latest commit, leave the pin out. A pinned install stays on its tag: see [updating from 2.x](#updating-from-2x). Choose one method per agent.
 
 [SECURITY.md](../SECURITY.md) says what each installer copies to your machine.
 
