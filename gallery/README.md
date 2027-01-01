@@ -6,18 +6,19 @@ Published by `.github/workflows/pages.yml` at `https://pawelmamcarz.github.io/ne
 
 ## Commands
 
-Run from the repository root. The first two and the last need the Chromium that belongs to Playwright.
+Run from the repository root. All but `serve.mjs` need the Chromium that belongs to Playwright.
 
 ```
 npm run gallery:build     # writes gallery/dist/
 npm run gallery:verify    # builds, then plays every card and compares it with the runner
 node gallery/serve.mjs    # serves gallery/dist/ on http://127.0.0.1:4180/ for a look
+npm run gallery:cases     # writes docs/cases.md; with -- --check it writes nothing and exits 1 when the file is out of date
 npm run media             # writes docs/demo/hero.gif and docs/demo/social-preview.png; also needs ffmpeg
 ```
 
 `gallery:build` exits 1 when the runner does not fail a broken page or does not pass a fixed one. `gallery:verify` also exits 1 when a played card differs from the runner, when a page asks for an address outside the site, or when it asks for a file the site does not have. Without a browser both print the install command and exit 2.
 
-`gallery/dist/` is not committed.
+`gallery/dist/` is not committed. `docs/cases.md` is: run `npm run gallery:cases` after a change to a card's title or lede or to a reason the runner prints, and commit the file. `evals/cases.test.mjs` fails while it is out of date.
 
 ## What is real and what is simulated
 
@@ -38,6 +39,7 @@ A second implementation of the mock can drift from the first. `verify` is the gu
 | `frame.js`, `frame.css` | The script tag added to each copied page, and the look it gives an example inside the gallery. |
 | `play.mjs` | Drives a built page with Playwright: `open`, `settled`, `hand`, `pressPlay`, `view`. Used by `verify`, by the tests, and meant for the script that makes the media. |
 | `serve.mjs` | A file server for the built site: GET only, no backend. |
+| `cases.mjs` | `render()` and the command line that write `docs/cases.md`: the cards as a numbered list, each with the line the runner printed for the page with the defect in a build made by that run, and a prompt to copy. The sentences around the list are written in this file. |
 | `media.mjs` | Makes the README animation and the social preview from screenshots of the first card and from lines the demo printed in the same run. It builds the site into a temporary folder and writes nothing when a check fails. |
 
 ## Hooks for scripts
