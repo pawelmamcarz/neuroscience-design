@@ -4,8 +4,17 @@ What changed in each release, newest first. Dates are the day the GitHub release
 
 ## Unreleased
 
+### Added
+
+- `.kimi-plugin/plugin.json` for the Kimi Code CLI: the skill, no commands. Seen to install from a local folder; not run against GitHub. A test keeps its name, version and description equal to the plugin manifest.
+- [docs/cases.md](docs/cases.md): the seven gallery cases as a numbered list with the line the runner prints for each, and a prompt to copy that asks a coding agent to review a form for the same cases without editing. `npm run gallery:cases` writes the file from the cards and a fresh build, and a test fails when it is out of date.
+- A section Check your own page in [scripts/README.md](scripts/README.md) with the steps for a local page and a table of the messages a first run can print. A test fails when the table quotes a message the runner cannot print.
+
 ### Changed
 
+- `check` opens the page once before the scenarios. When the status or action selector does not match exactly one element, the page asks for an origin outside the allowed set while it loads, or the document does not load, the run stops with one line per problem and exit code 2 and runs no scenario. Such a flow file used to give eight FAIL rows and exit code 1. For an outside origin the message holds the `ignore` line to paste.
+- A failed text check prints what the flow file expected and what the page showed, on the console and in report.html. The Markdown summary still copies no page text. Console output can now hold status text of the page: use a fixture with synthetic data.
+- An action or field that cannot be used is named by its selector in place of a browser timeout message. A write to a same-origin path other than the endpoint is reported as such, with the declared endpoint, and no longer only with advice to use `ignore`.
 - Seven install lines that name GitHub were run on 2026-12-25, after the tag `v3.0.0` was published: Codex CLI, Gemini CLI (the extension and the skill), Grok CLI, GitHub Copilot CLI and `npx skills` as written, and Claude Code in its shell form, `claude plugin ...`. [docs/install.md](docs/install.md) gives the tool version and the result for each of them. The lines for VS Code, Antigravity, Devin, Kiro and `gh skill` are still not run, and so is the `/plugin` form typed in a Claude Code session. No line changed.
 - Both READMEs say what was asked in the `npx skills` 1.12.2 run: npm's question about downloading the tool, then where to install, then whether to go on after the failing audit, with No as the default. Without a terminal the line installed nothing. They also say which of the three install blocks at the top were run from GitHub.
 - [SECURITY.md](SECURITY.md) says what each installer copied when the source was GitHub, and has a row for the Grok CLI.
@@ -15,6 +24,10 @@ What changed in each release, newest first. Dates are the day the GitHub release
 - The 3.0.0 heading below has its date: the GitHub release was published on 2026-12-25 at 15:18 UTC.
 - [docs/submissions.md](docs/submissions.md) has a state line on each release-day step, with the time of the check. [docs/install.md](docs/install.md) and [SECURITY.md](SECURITY.md) say how to build the two archives and `SHA256SUMS` from a clone, and give the checksums of a build from the tag.
 - The release `v3.0.0` carries the two archives and `SHA256SUMS` since 2026-12-25 at 23:18 UTC. [docs/install.md](docs/install.md), [SECURITY.md](SECURITY.md) and [docs/submissions.md](docs/submissions.md) no longer say that it has no files: they give the download and the check first, and keep the build from a clone as a second way to the same checksums. [docs/submissions.md](docs/submissions.md) also records one comment on the scan request and, as reported by the repository owner, that the Claude Directory still serves 2.2.4 while an appeal against a refused 3.0.0 package is open.
+
+### Fixed
+
+- Page loads, reloads and history steps wait for the flow's `timeout` and at least 5000 ms. A flow with a short `timeout` no longer fails because the document was slow.
 
 ## 3.0.0 (2026-12-25)
 
