@@ -81,7 +81,7 @@ test('every message in the first-run table is one the runner can print', () => {
   for (const message of ['does not describe the page', 'matches <N> elements when the page has loaded.',
     'elements after <timeout> ms.', 'which is outside the allowed set.', 'while it loaded.',
     'it was redirected to another origin.', 'The page did not load within', 'is not a valid selector.',
-    'No scenario was run.', 'the page showed', 'Status selector must match exactly one element', 'the status element was missing', 'The page wrote:',
+    'No scenario was run.', 'the page showed', 'Status selector must match exactly one element', 'The page wrote:',
     'The flow declares', 'could not be activated within', 'could not be filled within', 'No answer from', 'answered HTTP',
     'Unknown flow key:', 'Provide same-origin endpoint, action and status selectors',
     'Supply expected terminal text for normal, reject and lost', 'Blocked:', 'Write to the endpoint used',
@@ -167,7 +167,7 @@ test('both READMEs carry the same new links', () => {
 test('the install guide names the Kimi manifest and the new section', () => {
   const install = read('docs/install.md')
   const kimi = install.slice(install.indexOf('\n### Kimi Code CLI\n'), install.indexOf('\n## Updating from 2.x\n'))
-  assert.match(kimi, /The repository holds `\.kimi-plugin\/plugin\.json` since the commit after 3\.0\.0\./)
+  assert.match(kimi, /The branch `main` holds `\.kimi-plugin\/plugin\.json` since a commit made after the tag `v3\.0\.0`\./)
   assert.match(kimi, /An install from GitHub has not been run\./)
   const manifest = JSON.parse(read('.kimi-plugin/plugin.json'))
   assert.equal(manifest.commands, undefined)

@@ -83,7 +83,7 @@ Do oceny logowania i odzyskiwania konta wystarczą zanonimizowane wyniki testów
 
 ## Demo
 
-Animacja u góry to pierwsza z siedmiu kart [galerii](https://pawelmamcarz.github.io/neuroscience-design/). Każda karta zestawia stronę z jedną wadą ze stroną bez tej wady: podwójny zapis, szkic, który znika po odświeżeniu, formularz wyczyszczony po odrzuceniu, zdublowane zamówienie po utraconej odpowiedzi, błąd wczytywania pokazany jako pusta lista, Enter, który wysyła formularz za wcześnie, i status bez regionu live. Te same siedem przypadków jako lista numerowana, z linią, którą runner wypisuje dla każdego, i promptem do wklejenia agentowi kodującemu: [docs/cases.md](docs/cases.md) (po angielsku).
+Animacja u góry to pierwsza z siedmiu kart [galerii](https://pawelmamcarz.github.io/neuroscience-design/). Każda karta zestawia stronę z jedną wadą ze stroną bez tej wady: podwójny zapis, szkic, który znika po odświeżeniu, formularz wyczyszczony po odrzuceniu, zdublowane zamówienie po utraconej odpowiedzi, błąd wczytywania pokazany jako pusta lista, Enter, który wysyła formularz za wcześnie, i status bez regionu live. Te same siedem przypadków jako lista numerowana, z wierszem, który runner wypisuje dla każdego z nich, i promptem do wklejenia agentowi kodującemu: [docs/cases.md](docs/cases.md) (po angielsku).
 
 Co jest tam prawdziwe, a co nie:
 

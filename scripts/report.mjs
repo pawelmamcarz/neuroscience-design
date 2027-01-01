@@ -9,20 +9,36 @@ export const verdict = r => r.passed === true ? 'pass' : r.passed === false ? 'f
 // the rest can be a call log that quotes the page.
 export const reason = r => r.error ? 'Error: ' + String(r.error).split('\n')[0] : r.failure ?? r.untested ?? ''
 // What a failed text check compared, for the outputs that may show page text: the console and report.html.
-// Empty unless the result carries missed. Else two strings: the text the flow file expected and the text the
-// status element held when that check read it. Runs of whitespace become one space and each text is cut to
-// limit characters, so one line stays one line. The state is captured right after the wait for the text, so a
-// page that was late by a moment can hold the expected text there: that is said, not printed as a difference.
+// Empty unless the result carries missed and the status element held a text when that check read it. Else two
+// strings: the text the flow file expected and the text the element held. Runs of whitespace become one space.
+// Control characters and the characters that turn the writing direction become U+FFFD, so a status text cannot
+// move the cursor, recolour or reorder a terminal line. Each text is cut to limit characters, counted as code
+// points, so one line stays one line. Two long texts that are equal up to the cut are shown from a little before
+// their first difference instead. The state is captured right after the wait for the text, so a page that was
+// late by a moment can hold the expected text there: that is said, not printed as a difference.
+const unsafe = /[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g
 export const seen = (r, limit = 40) => {
   if (!r.missed) return []
-  const flat = value => String(value).replace(/\s+/g, ' ').trim()
-  const cut = value => flat(value).length > limit ? flat(value).slice(0, limit) + '…' : flat(value)
   const state = (r.states ?? []).findLast(s => s.label === r.missed.label)
+  if (typeof state?.text !== 'string') return []
+  const flat = value => [...String(value).replace(/\s+/g, ' ').trim().replace(unsafe, '\uFFFD')]
+  const cut = (points, from = 0) => {
+    const size = from ? limit - 1 : limit
+    return (from ? '…' : '') + points.slice(from, from + size).join('') + (points.length > from + size ? '…' : '')
+  }
   const {expected} = r.missed
-  return [typeof expected === 'string' ? 'expected "' + cut(expected) + '"' : 'the flow file sets no expected.' + r.missed.label + ' text',
-    typeof state?.text !== 'string' ? 'the status element was missing'
-      : state.text.trim() === expected ? 'the page showed it only after the wait had ended'
-      : 'the page showed "' + cut(state.text) + '"']
+  const shown = flat(state.text)
+  if (typeof expected !== 'string') return ['the flow file sets no expected.' + r.missed.label + ' text', 'the page showed "' + cut(shown) + '"']
+  if (state.text.trim() === expected) return ['expected "' + cut(flat(expected)) + '"', 'the page showed it only after the wait had ended']
+  const wanted = flat(expected)
+  const differ = wanted.findIndex((point, index) => point !== shown[index])
+  const first = differ < 0 ? wanted.length : differ
+  // Equal after flattening: the difference is in white space inside the text or in a replaced character.
+  if (first === shown.length && wanted.length === shown.length)
+    return ['expected "' + cut(wanted) + '"', 'the page showed it with other invisible characters']
+  // The first difference lies behind the cut: start both windows at the same place, so they line up.
+  const from = first >= limit ? first - Math.floor((limit - 1) / 2) : 0
+  return ['expected "' + cut(wanted, from) + '"', 'the page showed "' + cut(shown, from) + '"']
 }
 export const tally = results => {
   const counts = {pass:0, fail:0, untested:0}

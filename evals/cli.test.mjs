@@ -333,11 +333,12 @@ test('a failed text check is worded from the result, cut short and kept on one l
   assert.deepEqual(seen({scenario: 'normal', passed: true, states: [{label: 'final', text: 'Saved'}]}), [])
   assert.deepEqual(seen({scenario: 'normal', passed: false, error: 'boom'}), [])
   assert.deepEqual(seen(result('Saved', 'Profile saved')), ['expected "Saved"', 'the page showed "Profile saved"'])
-  assert.deepEqual(seen(result('Saved', null)), ['expected "Saved"', 'the status element was missing'])
+  // No text was read: the runner's reason names the selector then, and there is nothing to set side by side.
+  assert.deepEqual(seen(result('Saved', null)), [])
   // The state that was read is the one the check names, and the last one under that label.
   assert.deepEqual(seen({...result('Saved', 'Later'), states: [{label: 'final', text: 'Sooner'}, {label: 'final', text: 'Later'}]})[1],
     'the page showed "Later"')
-  assert.deepEqual(seen({...result('Saved', 'x'), states: []})[1], 'the status element was missing')
+  assert.deepEqual(seen({...result('Saved', 'x'), states: []}), [])
   const long = 'abcdefghij'.repeat(10), other = 'klmnopqrst'.repeat(10)
   assert.deepEqual(seen(result(long, other)), ['expected "' + long.slice(0, 40) + '…"', 'the page showed "' + other.slice(0, 40) + '…"'])
   assert.equal(seen(result('a'.repeat(40), 'b'))[0], 'expected "' + 'a'.repeat(40) + '"')
@@ -346,6 +347,31 @@ test('a failed text check is worded from the result, cut short and kept on one l
   assert.deepEqual(seen(result('Saved', ' Saved\n')), ['expected "Saved"', 'the page showed it only after the wait had ended'])
   // The console asks for a shorter cut, so the longest line under the reason column ends at column 80.
   assert.equal(Math.max(...seen(result(long, other), 38).map(line => line.length)) + 23, 80)
+  // Control characters and direction overrides from the page never reach the terminal as they are.
+  const raw = seen(result('Saved', 'Saved\u001b[2J\u001b[31mRED\u0007\u202Etxet\u0000x\u009b\u2066y\u007f'))[1]
+  assert.equal(raw, 'the page showed "Saved\uFFFD[2J\uFFFD[31mRED\uFFFD\uFFFDtxet\uFFFDx\uFFFD\uFFFDy\uFFFD"')
+  assert.doesNotMatch(seen(result('Sa\u001bved', 'x')).join(''), /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/)
+  // The cut counts code points, so it never leaves half of a character.
+  assert.equal(seen(result('Saved', 'a'.repeat(37) + '\u{1F600}\u{1F600}'), 38)[1], 'the page showed "' + 'a'.repeat(37) + '\u{1F600}…"')
+  assert.equal(seen(result('Saved', '\u{1F600}'.repeat(38)), 38)[1], 'the page showed "' + '\u{1F600}'.repeat(38) + '"')
+  // Two long texts that are equal up to the cut are shown around their first difference, from the same place.
+  const desk = 'Saved the profile of the sample person at the desk yesterday'
+  const counter = 'Saved the profile of the sample person at the counter today'
+  for (const size of [38, 40]) {
+    const [wanted, got] = seen(result(desk, counter), size)
+    assert.notEqual(wanted.slice('expected '.length), got.slice('the page showed '.length))
+    assert.match(wanted, /^expected "….*the desk yesterday"$/)
+    assert.match(got, /^the page showed "….*the counter today"$/)
+    assert.ok(Math.max(wanted.length, got.length) <= 17 + size + 2, 'no longer than a plain cut')
+    assert.equal(wanted.indexOf('at the') - 'expected '.length, got.indexOf('at the') - 'the page showed '.length)
+  }
+  assert.deepEqual(seen(result(long + 'x', long + 'y' + long), 38), ['expected "…' + (long + 'x').slice(82) + '"',
+    'the page showed "…' + (long + 'y' + long).slice(82, 119) + '…"'])
+  // One text ends where the other goes on.
+  assert.deepEqual(seen(result(long, long + ' and more'), 38), ['expected "…' + long.slice(82) + '"',
+    'the page showed "…' + (long + ' and more').slice(82) + '"'])
+  // Texts that differ only in white space inside them, which the flattening removes, are not printed as two equal quotes.
+  assert.deepEqual(seen(result('Saved the file', 'Saved  the file')), ['expected "Saved the file"', 'the page showed it with other invisible characters'])
   // A flow that declares no pending text has nothing to quote.
   assert.deepEqual(seen({scenario: 'slow', passed: false, failure: 'Pending status text not shown', missed: {label: 'pending', expected: null},
     states: [{label: 'pending', text: 'Saving…'}]}), ['the flow file sets no expected.pending text', 'the page showed "Saving…"'])

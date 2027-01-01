@@ -111,7 +111,7 @@ A failed text check prints what the flow file expected and what the page showed.
                        the page showed "Saved"
 ```
 
-Each of the two texts is cut after 38 characters. When the flow file does not describe the page, `check` says so once, on the error stream, and runs nothing. Here the action selector was typed as `#sav`:
+Each of the two texts is cut after 38 characters, and after 40 in report.html. Characters are counted, not columns, so a text in double-width characters, such as emoji, can pass column 80. Control characters in a text are printed as `�`. Two long texts that are equal up to the cut are printed from a little before their first difference, with `…` in front. When the flow file does not describe the page, `check` says so once, on the error stream, and runs nothing. Here the action selector was typed as `#sav`:
 
 ```text
 flow.json: the flow file does not describe the page at http://localhost:4311/
@@ -137,10 +137,9 @@ What a first run can print, in the order a run can meet it. Words in angle brack
 | `<which> "<selector>" is not a valid selector.` | The browser could not read the status or action selector as CSS. | Correct the selector. |
 | `The page asked for <origin>, which is outside the allowed set.` | While it loaded, the page asked another origin for a resource, such as a font, a script or a beacon. The runner drops such requests, and a dropped request fails every scenario. | Paste the `"ignore"` line printed under the message into the flow file, or remove the request from the fixture. |
 | `The page sent <VERB /path> while it loaded.` | The page wrote to its own origin during the load. Only GET requests to the page's own origin are let through. | Remove the write from the load, or list its URL under `ignore` if it is not the save under test. |
-| `The page did not load: it was redirected to another origin.` or `The page did not load within <ms> ms.` | The page address sent the browser to another origin, or the document did not arrive in the flow's `timeout` and at least 5000 ms. | Name the loopback address the page ends on. For a slow page set `timeout`. |
+| `The page did not load: it was redirected to another origin.` or `The page did not load within <ms> ms.` | The page address sent the browser to another origin, or the page did not finish loading in the flow's `timeout` and at least 5000 ms, for example because a script or stylesheet on the page's own origin did not answer. | Name the loopback address the page ends on. For a slow page set `timeout`. |
 | `Terminal status text not shown`, then `expected "<text>"` and `the page showed "<text>"` | The status element did not hold the expected text at the end of the wait. The two lines set the texts side by side. | If the page is right, copy its text into `expected`. If the flow file is right, this is a finding about the page. |
 | `the page showed it only after the wait had ended` | The text came, but later than the flow's `timeout`. | Set a longer `timeout` if the page is meant to take that long. |
-| `the status element was missing` | No element matched `status` when the text was read, for example because the page replaced it. | Keep the status element in the page, or point `status` at the one that stays. |
 | `Status selector must match exactly one element, matched <N>: <selector>` | The status element was in the page at the load and not when a scenario read it. With `matched 0` in every row, the save is most often a form that posts and loads a new page: the JSON answer of the runner took the place of the page. | Test a page that saves with `fetch` or XMLHttpRequest and keeps its status element. |
 | `Pending status text not shown` | While the answer was held back, the status did not hold `expected.pending`. Without that key the line under the row reads `the flow file sets no expected.pending text`. | Set `expected.pending` to the text the page shows while it waits. A page that shows none fails the slow and double scenarios. |
 | `Action "<selector>" matches 0 elements` or `Action "<selector>" could not be activated within <timeout> ms` | A scenario could not use a control at that moment: it was not in the page, or it was hidden, disabled or covered. The row starts with `Error:` and names the selector. | Check the selector, and that the control can be used when the page has loaded and again after an answer. |
@@ -150,7 +149,7 @@ What a first run can print, in the order a run can meet it. Words in angle brack
 | `Write to the endpoint used <METHOD>, the flow declares <METHOD>` | The page saves with another method than the flow file says. POST is the default. | Set `method` to PUT, PATCH or DELETE. |
 | `Expected <N> <METHOD> to the endpoint, counted <N>` | The page sent another number of writes than the scenario allows. `Expected 1 POST to the endpoint, counted 2` in the double row means a double click saved twice. | This is a finding about the page, not about the flow file. |
 
-The run that stops before any scenario and the lines with the expected and the shown text are in the repository. The npm package 3.0.0 does not have them yet: there the same flow file gives one FAIL row per scenario.
+The run that stops before any scenario and the lines with the expected and the shown text are in the repository. Both arrive with the release after 3.0.0. In version 3.0.0 a flow file that does not describe the page gives a FAIL row for each of the eight scenarios that run, and a failed text check prints no expected and no shown text.
 
 ## Commands
 

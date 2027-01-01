@@ -374,6 +374,21 @@ test('runner guards', async t => {
     assert.equal(double.failure,'Expected 1 POST to the endpoint, counted 2')
     assert.ok(!Object.hasOwn(double,'missed'))
   })
+  await t.test('a status element that is gone at the pending read keeps the reason that names the selector', async t => {
+    // A form that posts and loads a new page: the answer of the runner takes the place of the page.
+    const posting = `<!doctype html><html lang="en"><title>Runner test</title><main><h1>Runner test</h1>
+      <form method="post" action="/save"><button id="save">Save</button></form><p role="status" id="status">Ready</p></main></html>`
+    // A page that takes its status element away at the click, before the pending text is read.
+    const local = await serve(t, {'/form':posting, '/gone':html('', "document.querySelector('#save').addEventListener('click', () => message.remove())")})
+    // The wait is longer than the held answer, so the click on the posting form returns before the pending read.
+    for (const [path, scenario] of [['/form','slow'], ['/form','normal'], ['/gone','slow'], ['/gone','double'], ['/gone','normal']]) {
+      const result = await audit(browser,{...base,url:local.origin + path},scenario)
+      assert.equal(result.passed, false, path + ' ' + scenario)
+      assert.ok(!Object.hasOwn(result,'error'), path + ' ' + scenario)
+      assert.equal(result.failure, 'Status selector must match exactly one element, matched 0: #status', path + ' ' + scenario)
+      assert.ok(!Object.hasOwn(result,'missed'), path + ' ' + scenario)
+    }
+  })
   await t.test('an action that cannot be activated is named', async t => {
     const server = fixture().listen(0,'127.0.0.1')
     t.after(() => server.close())

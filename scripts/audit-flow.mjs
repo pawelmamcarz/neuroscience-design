@@ -721,8 +721,9 @@ async function run(browser, config, scenario, output, probing) {
     // Without a readable key the mock cannot deduplicate, so its write count is not judged.
     if (writes !== due && !unreadable) fail('Expected ' + due + ' simulated write' + (due === 1 ? '' : 's') + ', counted ' + writes)
     // The same reason covers a pending text that is there and not visible. Then the texts do not differ,
-    // and there is nothing to set side by side.
-    if (pending && pending.text.trim() !== config.expected.pending)
+    // and there is nothing to set side by side. A status element that was gone at that read has no text,
+    // and read has already named the selector as the reason.
+    if (pending && typeof pending.text === 'string' && pending.text.trim() !== config.expected.pending)
       miss('Pending status text not shown', 'pending', config.expected.pending ?? null)
     else if (pending && !pending.visible) fail('Pending status text not shown')
     if (terminal && terminal.text?.trim() !== expected) miss('Terminal status text not shown', 'final', expected)
