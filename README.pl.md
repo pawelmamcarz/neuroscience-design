@@ -83,7 +83,7 @@ Do oceny logowania i odzyskiwania konta wystarczą zanonimizowane wyniki testów
 
 ## Demo
 
-Animacja u góry to pierwsza z siedmiu kart [galerii](https://pawelmamcarz.github.io/neuroscience-design/). Każda karta zestawia stronę z jedną wadą ze stroną bez tej wady: podwójny zapis, szkic, który znika po odświeżeniu, formularz wyczyszczony po odrzuceniu, zdublowane zamówienie po utraconej odpowiedzi, błąd wczytywania pokazany jako pusta lista, Enter, który wysyła formularz za wcześnie, i status bez regionu live.
+Animacja u góry to pierwsza z siedmiu kart [galerii](https://pawelmamcarz.github.io/neuroscience-design/). Każda karta zestawia stronę z jedną wadą ze stroną bez tej wady: podwójny zapis, szkic, który znika po odświeżeniu, formularz wyczyszczony po odrzuceniu, zdublowane zamówienie po utraconej odpowiedzi, błąd wczytywania pokazany jako pusta lista, Enter, który wysyła formularz za wcześnie, i status bez regionu live. Te same siedem przypadków jako lista numerowana, z wierszem, który runner wypisuje dla każdego z nich, i promptem do wklejenia agentowi kodującemu: [docs/cases.md](docs/cases.md) (po angielsku).
 
 Co jest tam prawdziwe, a co nie:
 
@@ -254,7 +254,7 @@ To heurystyki projektowe. Pomagają stawiać hipotezy. Weryfikuj je z ludźmi wy
 ## Zweryfikuj zmianę
 
 - Użyj [szablonu przeglądu](skills/neuroscience-design/assets/audit-template.md), żeby zapisać obserwacje i testy akceptacyjne.
-- Uruchom [opcjonalne testy Playwright i axe](scripts/README.md) na danych syntetycznych. `npm run demo` pokazuje je na dwóch dołączonych stronach. `npm run check -- <flow.json>` uruchamia piętnaście scenariuszy na lokalnej stronie opisanej w pliku flow: osiem zawsze, a siedem kolejnych (back, interrupt, retry, resend, load, enter i live) tylko wtedy, gdy plik je deklaruje. Scenariusz, który się nie wykonał, ma wynik „untested”, nigdy „pass”. Test zapisuje statyczny report.html. Ten sam przewodnik wyjaśnia ważony wynik i pokrycie.
+- Uruchom [opcjonalne testy Playwright i axe](scripts/README.md) na danych syntetycznych. `npm run demo` pokazuje je na dwóch dołączonych stronach. `npm run check -- <flow.json>` uruchamia piętnaście scenariuszy na lokalnej stronie opisanej w pliku flow: osiem zawsze, a siedem kolejnych (back, interrupt, retry, resend, load, enter i live) tylko wtedy, gdy plik je deklaruje. Scenariusz, który się nie wykonał, ma wynik „untested”, nigdy „pass”. Test zapisuje statyczny report.html. Kroki i komunikaty pierwszego uruchomienia: [Check your own page](scripts/README.md#check-your-own-page) (po angielsku). Ten sam przewodnik wyjaśnia ważony wynik i pokrycie.
 - Runner przyjmuje tylko stronę serwowaną przez HTTP pod adresem loopback, czyli odizolowany lokalny fixture z danymi syntetycznymi. Sam odpowiada na zapis, a żądania GET do tego samego źródła przepuszcza do lokalnego serwera. Nie wykaże, że prawdziwy serwer zapisuje powtórzone żądanie tylko raz.
 - Zanim uznasz poprawkę za gotową, przejdź listę kontrolną z [Jak zawodzą pierwsze poprawki](skills/neuroscience-design/references/fix-pitfalls.md).
 - Przeczytaj [przykład z punktacją](skills/neuroscience-design/examples/scored-save-flow.md), żeby zobaczyć pokrycie, nieprzetestowane kontrole i krytyczne ustalenia podane obok wyniku.

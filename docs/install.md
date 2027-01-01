@@ -59,7 +59,7 @@ Three things to know about `npx skills`. What is given as seen was run on 2026-1
 Three routes were tried on 2026-12-25 with Kimi Code CLI 2.11.0, on Linux, without sign-in. One of them fails.
 
 - **`npx skills`.** The row in the table above. Add `--global` to install for the user: run with `--yes` added and the same two variables set, it put the 60 files in `~/.agents/skills/neuroscience-design`, and Kimi Code CLI showed `skill:neuroscience-design` with the label "Global" in an empty folder.
-- **The plugin install built into Kimi Code CLI fails at 3.0.0.** `/plugins install https://github.com/pawelmamcarz/neuroscience-design/tree/v3.0.0`, typed in the program and confirmed with "Trust and install", ended with "Install failed: Cannot install plugin from https://github.com/pawelmamcarz/neuroscience-design/tree/v3.0.0: No manifest at kimi.plugin.json or .kimi-plugin/plugin.json". The repository has neither file at the tag `v3.0.0`. Use the skill.
+- **The plugin install built into Kimi Code CLI fails at 3.0.0.** `/plugins install https://github.com/pawelmamcarz/neuroscience-design/tree/v3.0.0`, typed in the program and confirmed with "Trust and install", ended with "Install failed: Cannot install plugin from https://github.com/pawelmamcarz/neuroscience-design/tree/v3.0.0: No manifest at kimi.plugin.json or .kimi-plugin/plugin.json". The repository has neither file at the tag `v3.0.0`. Use the skill. The branch `main` holds `.kimi-plugin/plugin.json` since a commit made after the tag `v3.0.0`. It loads the skill and no commands. It was seen to install from a local folder only. The tag `v3.0.0` does not hold it, so the line above still fails at that tag, and the plugin archive of a release does not contain it. An install from GitHub has not been run.
 - **A copy by hand.** The vendor's documentation names `~/.kimi-code/skills/` as the skill folder of the user, and says a skill is available after a new session starts (`https://moonshotai.github.io/kimi-code/en/customization/skills.md`). It gives no copy line. These lines put the folder there:
 
 ```sh
@@ -189,7 +189,7 @@ The runner is on the npm registry as `neuroscience-design`. Version 3.0.0 was pu
 npx neuroscience-design demo
 ```
 
-That line needs a Chromium that fits the Playwright version npm installs with the package. On a machine without one it prints the command that installs it and stops. The rows below were run on 2026-12-25 against the registry, on Linux with Node 22.23.5 and npm 10.9.9, each from an empty folder with a fresh home folder and an empty npm cache. One row is marked as not run.
+That line needs a Chromium that fits the Playwright version npm installs with the package. On a machine without one it prints the command that installs it and stops. To run the check on a page of your own, follow [Check your own page](../scripts/README.md#check-your-own-page) in the runner guide: a flow file to start from and the messages a first run can print. The rows below were run on 2026-12-25 against the registry, on Linux with Node 22.23.5 and npm 10.9.9, each from an empty folder with a fresh home folder and an empty npm cache. One row is marked as not run.
 
 | Line | Result |
 | --- | --- |

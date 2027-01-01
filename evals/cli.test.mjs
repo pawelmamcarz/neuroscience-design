@@ -10,10 +10,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { audit, cases, validate } from '../scripts/audit-flow.mjs'
-import { expectation, served } from '../scripts/cli.mjs'
+import { expectation, faults, served } from '../scripts/cli.mjs'
 import { fixture } from '../scripts/fixture.mjs'
 import { installLine, launch } from '../scripts/launch.mjs'
-import { axeNote, markdown, render } from '../scripts/report.mjs'
+import { axeNote, markdown, render, seen } from '../scripts/report.mjs'
 import config from './flow.json' with {type:'json'}
 import outside from './flow-method.json' with {type:'json'}
 
@@ -61,7 +61,7 @@ test('help states the commands and the boundary', async () => {
   assert.equal(help.stderr, '')
   for (const part of ['neuroscience-design demo', 'neuroscience-design check <flow.json>', '--summary <file>',
     'loopback', 'isolated local fixture with synthetic data', 'answered by the runner', 'Same-origin GET requests reach the local server',
-    'downloads nothing', 'Exit codes'])
+    'downloads nothing', 'Exit codes', 'does not describe the page'])
     assert.ok(help.stdout.includes(part), part)
   // The target is never named as a deployed system.
   assert.doesNotMatch(help.stdout, /your app|production|staging/i)
@@ -291,18 +291,22 @@ test('demo verdict is read from the results, never assumed', () => {
 })
 
 test('summary is Markdown with verdicts and reasons and no page text', () => {
+  // A failed text check knows the expected and the shown text. Neither belongs in the summary.
+  const missing = {scenario: 'lost', passed: false, failure: 'Terminal status text not shown', missed: {label: 'final', expected: 'Secret wording'},
+    states: [{label: 'initial', text: 'Ready'}, {label: 'final', text: 'Secret answer'}], violations: []}
   const text = markdown([
     {scenario: 'normal', passed: true, states: [{label: 'final', text: 'Secret page text'}], violations: []},
     {scenario: 'double', passed: false, failure: 'Expected 1 PUT to the endpoint, counted 2', violations: []},
+    missing,
     {scenario: 'back', passed: null, untested: 'Needs steps and a back declaration', violations: []},
     {scenario: 'slow', passed: false, error: 'locator.click: Timeout | exceeded\nCall log:\n  - <button>Secret</button>'},
     {scenario: 'reject', passed: true, violations: [{id: 'label', count: 2}, {id: 'color-contrast', count: 1}]}
   ], {source: 'flows/save`draft.json', url: 'http://127.0.0.1:4179/', chromium: '160.0', playwright: '1.66.0', version: '3.0.0'})
   // A scenario that passed on a page with axe violations still fails the run, so the heading says so.
-  assert.match(text, /^## Recovery checks: 2 passed, 2 failed, 1 untested, 1 with axe violations\n\n\*\*axe violations in 1 scenario: color-contrast, label\. They fail the run\.\*\*\n/)
+  assert.match(text, /^## Recovery checks: 2 passed, 3 failed, 1 untested, 1 with axe violations\n\n\*\*axe violations in 1 scenario: color-contrast, label\. They fail the run\.\*\*\n/)
   for (const row of ['| normal | pass | |', '| double | **FAIL** | Expected 1 PUT to the endpoint, counted 2 |',
     '| back | untested | Needs steps and a back declaration |', '| slow | **FAIL** | Error: locator.click: Timeout \\| exceeded |',
-    '| reject | pass | axe: label, color-contrast |'])
+    '| reject | pass | axe: label, color-contrast |', '| lost | **FAIL** | Terminal status text not shown |'])
     assert.ok(text.includes(row + '\n'), row)
   assert.ok(text.includes("Flow `flows/save'draft.json` on `http://127.0.0.1:4179/`. "))
   assert.ok(text.includes('Chromium 160.0, Playwright 1.66.0, neuroscience-design 3.0.0.'))
@@ -321,6 +325,93 @@ test('summary is Markdown with verdicts and reasons and no page text', () => {
   // The static report says it next to its own counts.
   assert.match(render(flagged), /2 pass, 1 fail, 1 untested of 4 scenarios\. axe violations in 2 scenarios: image-alt, label\. They fail the run\.<\/p>/)
   assert.match(render(clean), /1 pass, 0 fail, 1 untested of 2 scenarios\.<\/p>/)
+})
+
+test('a failed text check is worded from the result, cut short and kept on one line', () => {
+  const result = (expected, text) => ({scenario: 'normal', passed: false, failure: 'Terminal status text not shown',
+    missed: {label: 'final', expected}, states: [{label: 'initial', text: 'Ready'}, {label: 'final', text}]})
+  assert.deepEqual(seen({scenario: 'normal', passed: true, states: [{label: 'final', text: 'Saved'}]}), [])
+  assert.deepEqual(seen({scenario: 'normal', passed: false, error: 'boom'}), [])
+  assert.deepEqual(seen(result('Saved', 'Profile saved')), ['expected "Saved"', 'the page showed "Profile saved"'])
+  // No text was read: the runner's reason names the selector then, and there is nothing to set side by side.
+  assert.deepEqual(seen(result('Saved', null)), [])
+  // The state that was read is the one the check names, and the last one under that label.
+  assert.deepEqual(seen({...result('Saved', 'Later'), states: [{label: 'final', text: 'Sooner'}, {label: 'final', text: 'Later'}]})[1],
+    'the page showed "Later"')
+  assert.deepEqual(seen({...result('Saved', 'x'), states: []}), [])
+  const long = 'abcdefghij'.repeat(10), other = 'klmnopqrst'.repeat(10)
+  assert.deepEqual(seen(result(long, other)), ['expected "' + long.slice(0, 40) + '…"', 'the page showed "' + other.slice(0, 40) + '…"'])
+  assert.equal(seen(result('a'.repeat(40), 'b'))[0], 'expected "' + 'a'.repeat(40) + '"')
+  assert.deepEqual(seen(result('Saved', '  Line one\n\t line two  ')), ['expected "Saved"', 'the page showed "Line one line two"'])
+  // The text arrived between the end of the wait and the capture. Two equal quotes would say nothing.
+  assert.deepEqual(seen(result('Saved', ' Saved\n')), ['expected "Saved"', 'the page showed it only after the wait had ended'])
+  // The console asks for a shorter cut, so the longest line under the reason column ends at column 80.
+  assert.equal(Math.max(...seen(result(long, other), 38).map(line => line.length)) + 23, 80)
+  // Control characters and direction overrides from the page never reach the terminal as they are.
+  const raw = seen(result('Saved', 'Saved\u001b[2J\u001b[31mRED\u0007\u202Etxet\u0000x\u009b\u2066y\u007f'))[1]
+  assert.equal(raw, 'the page showed "Saved\uFFFD[2J\uFFFD[31mRED\uFFFD\uFFFDtxet\uFFFDx\uFFFD\uFFFDy\uFFFD"')
+  assert.doesNotMatch(seen(result('Sa\u001bved', 'x')).join(''), /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/)
+  // The cut counts code points, so it never leaves half of a character.
+  assert.equal(seen(result('Saved', 'a'.repeat(37) + '\u{1F600}\u{1F600}'), 38)[1], 'the page showed "' + 'a'.repeat(37) + '\u{1F600}…"')
+  assert.equal(seen(result('Saved', '\u{1F600}'.repeat(38)), 38)[1], 'the page showed "' + '\u{1F600}'.repeat(38) + '"')
+  // Two long texts that are equal up to the cut are shown around their first difference, from the same place.
+  const desk = 'Saved the profile of the sample person at the desk yesterday'
+  const counter = 'Saved the profile of the sample person at the counter today'
+  for (const size of [38, 40]) {
+    const [wanted, got] = seen(result(desk, counter), size)
+    assert.notEqual(wanted.slice('expected '.length), got.slice('the page showed '.length))
+    assert.match(wanted, /^expected "….*the desk yesterday"$/)
+    assert.match(got, /^the page showed "….*the counter today"$/)
+    assert.ok(Math.max(wanted.length, got.length) <= 17 + size + 2, 'no longer than a plain cut')
+    assert.equal(wanted.indexOf('at the') - 'expected '.length, got.indexOf('at the') - 'the page showed '.length)
+  }
+  assert.deepEqual(seen(result(long + 'x', long + 'y' + long), 38), ['expected "…' + (long + 'x').slice(82) + '"',
+    'the page showed "…' + (long + 'y' + long).slice(82, 119) + '…"'])
+  // One text ends where the other goes on.
+  assert.deepEqual(seen(result(long, long + ' and more'), 38), ['expected "…' + long.slice(82) + '"',
+    'the page showed "…' + (long + ' and more').slice(82) + '"'])
+  // Texts that differ only in white space inside them, which the flattening removes, are not printed as two equal quotes.
+  assert.deepEqual(seen(result('Saved the file', 'Saved  the file')), ['expected "Saved the file"', 'the page showed it with other invisible characters'])
+  // A flow that declares no pending text has nothing to quote.
+  assert.deepEqual(seen({scenario: 'slow', passed: false, failure: 'Pending status text not shown', missed: {label: 'pending', expected: null},
+    states: [{label: 'pending', text: 'Saving…'}]}), ['the flow file sets no expected.pending text', 'the page showed "Saving…"'])
+  // The static report says it once, escaped, next to the reason. The Markdown summary does not.
+  const shown = result('<b>Saved</b>', 'Profile "saved" & more')
+  assert.ok(render([shown]).includes('<p>Terminal status text not shown</p>'
+    + '<p>Expected &quot;&lt;b&gt;Saved&lt;/b&gt;&quot;, the page showed &quot;Profile &quot;saved&quot; &amp; more&quot;.</p>'))
+  assert.doesNotMatch(render([{...shown, missed: undefined}]), /the page showed/)
+  assert.doesNotMatch(markdown([shown]), /the page showed|Profile|<b>|&lt;b/)
+})
+
+test('the preflight words each fault in one line and the fix in the next', () => {
+  const flow = {url: 'http://localhost:4311/', endpoint: '/save', action: '#save', status: '#status'}
+  const fine = {status: 1, action: 1, refused: [], loaded: true, redirected: false}
+  assert.deepEqual(faults(fine, flow, 5000), [])
+  assert.deepEqual(faults({...fine, action: null}, {...flow, steps: [{action: '#next', expected: 'Two'}]}, 5000), [])
+  assert.deepEqual(faults({...fine, status: 0, action: 2}, flow, 700), [
+    '  status "#status" matches 0 elements when the page has loaded.', '  It must match exactly one.',
+    '  action "#save" matches 2 elements after 700 ms.', '  It must match exactly one.'])
+  assert.deepEqual(faults({...fine, status: null, action: null}, {...flow, status: 'p[', action: 'a >'}, 5000), [
+    '  status "p[" is not a valid selector.', '  action "a >" is not a valid selector.'])
+  // The ignore line holds what the flow already lists and every new origin, so it replaces the old line whole.
+  assert.deepEqual(faults({...fine, refused: ['POST /log', 'https://cdn.example.invalid', 'https://stats.example.invalid']},
+    {...flow, ignore: ['https://fonts.example.invalid/css']}, 5000), [
+    '  The page asked for https://cdn.example.invalid, which is outside the allowed set.',
+    '  The page asked for https://stats.example.invalid, which is outside the allowed set.',
+    '  To drop such requests without failing, put this in the flow file:',
+    '    "ignore": ["https://fonts.example.invalid/css","https://cdn.example.invalid","https://stats.example.invalid"]',
+    '  The page sent POST /log while it loaded.',
+    "  Only GET requests to the page's own origin are let through."])
+  // A page that did not load has no selectors to count, so only the load is named.
+  const absent = {status: null, action: null, refused: ['http://127.0.0.1:9'], redirected: true,
+    loaded: 'page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:4311/'}
+  assert.deepEqual(faults(absent, flow, 5000), ['  The page did not load: it was redirected to another origin.'])
+  assert.deepEqual(faults({...absent, refused: [], redirected: false, loaded: 'page.goto: Timeout 8000ms exceeded.'}, flow, 8000),
+    ['  The page did not load within 8000 ms.'])
+  assert.deepEqual(faults({...absent, refused: [], redirected: false, loaded: 'page.goto: Timeout 5000ms exceeded.'}, flow, 100),
+    ['  The page did not load within 5000 ms.'])
+  assert.deepEqual(faults({...absent, refused: [], redirected: false}, flow, 5000),
+    ['  The page did not load: page.goto: net::ERR_EMPTY_RESPONSE'])
 })
 
 test('a browser that goes away during a scenario leaves no proxy listening', async t => {
@@ -626,17 +717,22 @@ test('command line runs', {concurrency: 3}, async t => {
     assert.deepEqual(await readdir(cwd), [])
   }))
 
-  runs.push(t.test('a PUT page with outside requests: fails as a POST flow, passes with method and ignore', async () => {
+  runs.push(t.test('a page with outside requests: stopped by the preflight without ignore, passes with method and ignore', async () => {
     const {method, ignore, ...plain} = {...outside, url: origin + '/outside'}
-    // A short wait for the run that cannot reach its terminal text.
     const [before, after] = await Promise.all([
       checked([await flowFile('plain.json', {...plain, timeout: 400})]),
       checked([await flowFile('declared.json', {...plain, method, ignore})])])
-    assert.equal(before.code, 1)
-    assert.ok(before.rows.includes('  normal     FAIL      Write to the endpoint used PUT, the flow declares POST'))
-    assert.ok(before.rows.includes('Blocked: https://cdn.example.invalid, https://stats.example.invalid'))
-    assert.ok(before.rows.includes('or URL prefix under "ignore" in the flow file.'))
-    assert.ok([...before.rows, ...after.rows].filter(row => !row.startsWith('Recovery checks: ') && !row.startsWith('/'))
+    // The page asks two other origins for files while it loads. No scenario could pass, so none is run.
+    assert.equal(before.code, 2, before.stdout + before.stderr)
+    assert.equal(before.stdout, '')
+    assert.equal(before.stderr, join(dir, 'plain.json') + ': the flow file does not describe the page at ' + origin + '/outside\n'
+      + '  The page asked for https://cdn.example.invalid, which is outside the allowed set.\n'
+      + '  The page asked for https://stats.example.invalid, which is outside the allowed set.\n'
+      + '  To drop such requests without failing, put this in the flow file:\n'
+      + '    "ignore": ["https://cdn.example.invalid","https://stats.example.invalid"]\n'
+      + 'No scenario was run.\n')
+    assert.deepEqual(await readdir(before.cwd), [])
+    assert.ok(after.rows.filter(row => !row.startsWith('Recovery checks: ') && !row.startsWith('/'))
       .every(row => row.length <= 80), 'check output fits 80 columns')
     assert.equal(after.code, 0, after.stdout + after.stderr)
     assert.ok(after.rows.includes('  normal     pass'))
@@ -644,6 +740,107 @@ test('command line runs', {concurrency: 3}, async t => {
     // Seven scenarios with four requests each and the lost scenario with seven.
     assert.ok(after.rows.includes('35 requests matched ignore. They were dropped and not judged.'), after.stdout)
     assert.ok(!after.rows.some(row => row.startsWith('Blocked')))
+  }))
+
+  // A page of its own for the runs below: the Save page of the browser tests, with a body and a script to add.
+  const page = (body, script = '') => `<!doctype html><html lang="en"><title>Runner test</title>
+    <main><h1>Runner test</h1>${body}<p role="status" id="status">Ready</p></main><script>${script}</script></html>`
+  const saving = path => `document.querySelector('#save').onclick = async event => {
+      event.target.disabled = true
+      const message = document.querySelector('#status')
+      try { message.textContent = (await fetch('${path}',{method:'POST'})).ok ? 'Saved' : 'Rejected. Correct input.' }
+      catch { message.textContent = 'Outcome unknown. Check status.' }
+    }`
+  const button = '<button id="save">Save</button>'
+  const pages = {'/two': page(button + '<p role="status" id="status">Ready</p>'),
+    '/profile': page(button, saving('/api/profile')),
+    '/late': page(button, saving('/save').replace('event.target.disabled = true',
+      "event.target.disabled = true; fetch('https://cdn.example.invalid/late.js').catch(() => {})"))}
+  const local = createServer((req, res) => pages[req.url] && req.method === 'GET'
+    ? res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'}).end(pages[req.url]) : res.writeHead(404).end()).listen(0, '127.0.0.1')
+  t.after(() => { local.closeAllConnections(); local.close() })
+  await once(local, 'listening')
+  const own = 'http://127.0.0.1:' + local.address().port
+  const scenarioRow = new RegExp('^  (' + cases.join('|') + ') ')
+
+  runs.push(t.test('preflight names each setup fault once', async () => {
+    const flow = {...config, url: origin + '/', timeout: 1500}
+    const started = Date.now()
+    const action = await checked([await flowFile('action.json', {...flow, action: '#sav'}), '--summary', 'out.md'])
+    const took = Date.now() - started
+    const [status, twice, asked] = await Promise.all([
+      checked([await flowFile('status.json', {...flow, status: '#state'})]),
+      checked([await flowFile('twice.json', {...flow, url: own + '/two'})]),
+      checked([await flowFile('asked.json', {...flow, url: origin + '/outside', method: 'PUT'})])])
+    const said = (name, at, ...faults) => join(dir, name) + ': the flow file does not describe the page at ' + at + '\n'
+      + faults.map(line => line + '\n').join('') + 'No scenario was run.\n'
+    assert.equal(action.stderr, said('action.json', origin + '/',
+      '  action "#sav" matches 0 elements after 1500 ms.', '  It must match exactly one.'))
+    assert.equal(status.stderr, said('status.json', origin + '/',
+      '  status "#state" matches 0 elements when the page has loaded.', '  It must match exactly one.'))
+    assert.equal(twice.stderr, said('twice.json', own + '/two',
+      '  status "#status" matches 2 elements when the page has loaded.', '  It must match exactly one.'))
+    assert.equal(asked.stderr, said('asked.json', origin + '/outside',
+      '  The page asked for https://cdn.example.invalid, which is outside the allowed set.',
+      '  The page asked for https://stats.example.invalid, which is outside the allowed set.',
+      '  To drop such requests without failing, put this in the flow file:',
+      '    "ignore": ["https://cdn.example.invalid","https://stats.example.invalid"]'))
+    for (const stopped of [action, status, twice, asked]) {
+      assert.equal(stopped.code, 2, stopped.stdout + stopped.stderr)
+      // Nothing on stdout, so no scenario row, and no report folder and no summary.
+      assert.ok(!stopped.rows.some(row => scenarioRow.test(row)), stopped.stdout)
+      assert.equal(stopped.stdout, '')
+      assert.deepEqual(await readdir(stopped.cwd), [])
+    }
+    // The missing action is waited for once. The eight scenarios that always run would each wait as long.
+    assert.ok(took < 8 * flow.timeout, 'took ' + took + ' ms')
+  }))
+
+  runs.push(t.test('check says what the page showed, on the console only', async () => {
+    const long = 'Outcome unknown. Check the status page before you send this again.'
+    const wrong = await checked([await flowFile('wording.json',
+      {...config, url: origin + '/', timeout: 400, expected: {...config.expected, normal: 'Done', lost: long}}), '--summary', 'out.md'])
+    assert.equal(wrong.code, 1, wrong.stdout + wrong.stderr)
+    assert.ok(wrong.stdout.includes('\n  normal     FAIL      Terminal status text not shown\n'
+      + '                       expected "Done"\n'
+      + '                       the page showed "Saved"\n'), wrong.stdout)
+    assert.ok(wrong.stdout.includes('\n  lost       FAIL      Terminal status text not shown\n'
+      + '                       expected "Outcome unknown. Check the status page…"\n'
+      + '                       the page showed "Outcome unknown. Check status."\n'), wrong.stdout)
+    // A scenario that passed, or failed for another reason, gets no such lines.
+    assert.equal(wrong.rows[wrong.rows.indexOf('  reject     pass') + 1].slice(0, 8), '  lost  ')
+    assert.ok(wrong.rows.filter(row => !row.startsWith('Recovery checks: ') && !row.startsWith('/'))
+      .every(row => row.length <= 80), 'check output fits 80 columns')
+    const summary = await readFile(join(wrong.cwd, 'out.md'), 'utf8')
+    assert.ok(summary.includes('| normal | **FAIL** | Terminal status text not shown |\n'))
+    assert.doesNotMatch(summary, /Done"|the page showed|expected "/)
+    const report = wrong.rows.at(-1)
+    assert.ok((await readFile(join(report, 'report.html'), 'utf8'))
+      .includes('<p>Expected &quot;Done&quot;, the page showed &quot;Saved&quot;.</p>'))
+    const normal = JSON.parse(await readFile(join(report, 'report.json'), 'utf8')).find(result => result.scenario === 'normal')
+    assert.deepEqual(normal.missed, {label: 'final', expected: 'Done'})
+  }))
+
+  runs.push(t.test('a write to another path names the endpoint', async () => {
+    const flow = {...config, recovery: undefined, timeout: 400}
+    const [profile, late] = await Promise.all([
+      checked([await flowFile('profile.json', {...flow, url: own + '/profile'})]),
+      checked([await flowFile('late.json', {...flow, url: own + '/late'})])])
+    assert.equal(profile.code, 1, profile.stdout + profile.stderr)
+    const at = profile.rows.indexOf('The page wrote: POST /api/profile')
+    assert.ok(at > 0, profile.stdout)
+    assert.deepEqual(profile.rows.slice(at + 1, at + 4), ['The flow declares POST /save as the endpoint.',
+      'If the first is the save under test, set "endpoint" to its path.', 'If not, list its URL under "ignore".'])
+    assert.doesNotMatch(profile.stdout, /A blocked request fails the run|Blocked: /)
+    // A request to another origin that comes after the click is not seen by the preflight. It keeps the advice on ignore.
+    assert.equal(late.code, 1, late.stdout + late.stderr)
+    const blocked = late.rows.indexOf('Blocked: https://cdn.example.invalid')
+    assert.ok(blocked > 0, late.stdout)
+    assert.deepEqual(late.rows.slice(blocked + 1, blocked + 3), ['A blocked request fails the run. To drop it without failing, list its origin',
+      'or URL prefix under "ignore" in the flow file.'])
+    assert.doesNotMatch(late.stdout, /The page wrote|The flow declares/)
+    assert.ok([...profile.rows, ...late.rows].filter(row => !row.startsWith('Recovery checks: ') && !row.startsWith('/'))
+      .every(row => row.length <= 80), 'check output fits 80 columns')
   }))
 
   runs.push(t.test('the earlier entry point runs the same check', async () => {

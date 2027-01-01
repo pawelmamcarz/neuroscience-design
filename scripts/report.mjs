@@ -8,6 +8,38 @@ export const verdict = r => r.passed === true ? 'pass' : r.passed === false ? 'f
 // The runner's own reason for a result that is not a pass. Only the first line of a thrown error:
 // the rest can be a call log that quotes the page.
 export const reason = r => r.error ? 'Error: ' + String(r.error).split('\n')[0] : r.failure ?? r.untested ?? ''
+// What a failed text check compared, for the outputs that may show page text: the console and report.html.
+// Empty unless the result carries missed and the status element held a text when that check read it. Else two
+// strings: the text the flow file expected and the text the element held. Runs of whitespace become one space.
+// Control characters and the characters that turn the writing direction become U+FFFD, so a status text cannot
+// move the cursor, recolour or reorder a terminal line. Each text is cut to limit characters, counted as code
+// points, so one line stays one line. Two long texts that are equal up to the cut are shown from a little before
+// their first difference instead. The state is captured right after the wait for the text, so a page that was
+// late by a moment can hold the expected text there: that is said, not printed as a difference.
+const unsafe = /[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g
+export const seen = (r, limit = 40) => {
+  if (!r.missed) return []
+  const state = (r.states ?? []).findLast(s => s.label === r.missed.label)
+  if (typeof state?.text !== 'string') return []
+  const flat = value => [...String(value).replace(/\s+/g, ' ').trim().replace(unsafe, '\uFFFD')]
+  const cut = (points, from = 0) => {
+    const size = from ? limit - 1 : limit
+    return (from ? '…' : '') + points.slice(from, from + size).join('') + (points.length > from + size ? '…' : '')
+  }
+  const {expected} = r.missed
+  const shown = flat(state.text)
+  if (typeof expected !== 'string') return ['the flow file sets no expected.' + r.missed.label + ' text', 'the page showed "' + cut(shown) + '"']
+  if (state.text.trim() === expected) return ['expected "' + cut(flat(expected)) + '"', 'the page showed it only after the wait had ended']
+  const wanted = flat(expected)
+  const differ = wanted.findIndex((point, index) => point !== shown[index])
+  const first = differ < 0 ? wanted.length : differ
+  // Equal after flattening: the difference is in white space inside the text or in a replaced character.
+  if (first === shown.length && wanted.length === shown.length)
+    return ['expected "' + cut(wanted) + '"', 'the page showed it with other invisible characters']
+  // The first difference lies behind the cut: start both windows at the same place, so they line up.
+  const from = first >= limit ? first - Math.floor((limit - 1) / 2) : 0
+  return ['expected "' + cut(wanted, from) + '"', 'the page showed "' + cut(shown, from) + '"']
+}
 export const tally = results => {
   const counts = {pass:0, fail:0, untested:0}
   for (const r of results) counts[verdict(r)]++
@@ -32,6 +64,8 @@ function detail(r, files) {
   const parts = []
   const note = r.error ? 'Error: ' + r.error : r.failure ?? r.untested
   if (note) parts.push('<p>' + escape(note) + '</p>')
+  const compared = seen(r)
+  if (compared.length) parts.push('<p>' + escape(compared[0][0].toUpperCase() + compared[0].slice(1) + ', ' + compared[1] + '.') + '</p>')
   const facts = [['reconciled after reload', r.reconciled], ['preserved on back and forward', r.preserved],
     ['restored after reload', r.restored], ['forced colors emulated', r.emulated],
     ['entered values kept after failure', r.kept],

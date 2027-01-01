@@ -83,7 +83,7 @@ Use redacted outcomes for sign-in and recovery. Keep credentials out of chats, s
 
 ## Demo
 
-The animation at the top is the first of seven cards in the [gallery](https://pawelmamcarz.github.io/neuroscience-design/). Each card puts a page with one defect next to the page without it: a double submit, a draft lost on reload, a form wiped by a rejection, a duplicate order after a lost reply, a failed load shown as an empty list, Enter that sends the form too early, and a status with no live region.
+The animation at the top is the first of seven cards in the [gallery](https://pawelmamcarz.github.io/neuroscience-design/). Each card puts a page with one defect next to the page without it: a double submit, a draft lost on reload, a form wiped by a rejection, a duplicate order after a lost reply, a failed load shown as an empty list, Enter that sends the form too early, and a status with no live region. The same seven as a numbered list, with the line the runner prints for each and a prompt to copy into a coding agent: [docs/cases.md](docs/cases.md).
 
 What is real there and what is not:
 
@@ -253,7 +253,7 @@ These are design heuristics. They help you form hypotheses. Validate them with p
 ## Verify a change
 
 - Use the [review template](skills/neuroscience-design/assets/audit-template.md) to record observations and acceptance tests.
-- Run the [optional Playwright and axe checks](scripts/README.md) on synthetic data. `npm run demo` shows them on two bundled pages. `npm run check -- <flow.json>` runs fifteen scenarios on a local page described in a flow file: eight on every flow, and seven more (back, interrupt, retry, resend, load, enter and live) only when the flow declares them. A scenario that did not run is reported as untested, never as passed. The check writes a static report.html. The same guide explains the weighted score and coverage.
+- Run the [optional Playwright and axe checks](scripts/README.md) on synthetic data. `npm run demo` shows them on two bundled pages. `npm run check -- <flow.json>` runs fifteen scenarios on a local page described in a flow file: eight on every flow, and seven more (back, interrupt, retry, resend, load, enter and live) only when the flow declares them. A scenario that did not run is reported as untested, never as passed. The check writes a static report.html. [Check your own page](scripts/README.md#check-your-own-page) has the steps and the messages of a first run. The same guide explains the weighted score and coverage.
 - The runner accepts only a page served over HTTP on loopback: an isolated local fixture with synthetic data. It answers the write itself and lets same-origin GET requests reach the local server. It cannot show that a real server stores a repeated write once.
 - Before calling a fix done, run the checklist in [how first fixes fail](skills/neuroscience-design/references/fix-pitfalls.md).
 - Read a [scored example](skills/neuroscience-design/examples/scored-save-flow.md) to see coverage, untested checks and critical findings reported beside the score.

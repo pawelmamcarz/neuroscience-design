@@ -71,6 +71,86 @@ npm run audit
 
 Stop the fixture with Ctrl+C. Look under `artifacts/<timestamp>/` for screenshots, report.json and report.html. Output may contain visible data and error details. Use fictional records and redact before sharing.
 
+## Check your own page
+
+The steps from a page on your machine to a verdict. Three things must hold before the first run.
+
+- The page is served over HTTP on `localhost`, `127.0.0.1` or `[::1]`. No other address is loaded.
+- The save is a `fetch` or XMLHttpRequest write to the page's own origin. A form that posts and loads a new page is not supported: the runner answers the write itself with JSON, and that answer would replace the page.
+- The page is a fixture with made-up records. The runner answers every write to the endpoint and sends none on, but GET requests to the page's own origin reach your local server.
+
+Then four steps.
+
+1. Serve the page and leave it running. The example below assumes port 4311.
+2. Save this as `flow.json` and put the selectors and texts of your page in it:
+
+   ```json
+   {
+     "url": "http://localhost:4311/",
+     "endpoint": "/save",
+     "action": "#save",
+     "status": "#status",
+     "expected": {
+       "pending": "Saving…",
+       "normal": "Saved",
+       "reject": "Not saved. Check the name.",
+       "lost": "No answer. The save may not have arrived."
+     }
+   }
+   ```
+
+   `url` is the page. `endpoint` is the path the save writes to, with POST unless `method` names another. `action` is a CSS selector for the control that saves and `status` one for the element in which the page says how the save went. Each must match exactly one element, and the status element must be there when the page has loaded. The four texts are what that element holds, compared as whole texts without the spaces around them: `expected.pending` while the page waits for the answer, `expected.normal` after the answer, `expected.reject` after an answer with HTTP 422 and `expected.lost` when no answer comes.
+3. Run the check from the folder that holds the file. With the package installed that is `npx neuroscience-design check flow.json`. In a clone it is `npm run check -- path/to/flow.json` at the root of the clone.
+4. Read the rows. Eight scenarios run on every flow. The other seven read `untested` until the flow file declares them, which the sections below describe. The last line names the folder with report.html. Exit code 0 means nothing failed, 1 that the page failed a scenario, and 2 that the run did not start.
+
+A failed text check prints what the flow file expected and what the page showed. Here the flow file said `Profile saved` and the page says `Saved`:
+
+```text
+  normal     FAIL      Terminal status text not shown
+                       expected "Profile saved"
+                       the page showed "Saved"
+```
+
+Each of the two texts is cut after 38 characters, and after 40 in report.html. Characters are counted, not columns, so a text in double-width characters, such as emoji, can pass column 80. Control characters in a text are printed as `�`. Two long texts that are equal up to the cut are printed from a little before their first difference, with `…` in front. When the flow file does not describe the page, `check` says so once, on the error stream, and runs nothing. Here the action selector was typed as `#sav`:
+
+```text
+flow.json: the flow file does not describe the page at http://localhost:4311/
+  action "#sav" matches 0 elements after 5000 ms.
+  It must match exactly one.
+No scenario was run.
+```
+
+What a first run can print, in the order a run can meet it. Words in angle brackets stand for what the runner fills in.
+
+| Message | What it means | What to do |
+| --- | --- | --- |
+| `Unknown flow key: <keys>` | The flow file holds a key the runner does not know. Exit code 2, before a browser starts. | Remove the key or correct its spelling. The sections below name every key. |
+| `Use an isolated HTTP loopback fixture` | `url` is not an `http://` address on `localhost`, `127.0.0.1` or `[::1]`. Exit code 2. | Serve the page on loopback over HTTP and name that address. |
+| `Provide same-origin endpoint, action and status selectors` | `endpoint`, `action` or `status` is missing or empty, or the endpoint is on another origin than the page. Exit code 2. | Give all three. Write the endpoint as a path, such as `/save`. |
+| `Supply expected terminal text for normal, reject and lost` | `expected` lacks one of the three texts every run reads. Exit code 2. | Add the three texts as the page shows them. |
+| `No answer from <url>` or `No answer within <ms> ms from <url>` | Nothing serves the page, or something holds the port and did not answer in time. Exit code 2. | Start the server of the page and check the port in `url`. For a slow page set `timeout`, up to 30000. |
+| `<url> answered HTTP <status>` | The server answered the page address with status 400 or above. Exit code 2. | Check the path in `url` and that the server on that port is the one that serves the page. |
+| `No Chromium for Playwright <version> on this machine. Nothing was downloaded.` | No browser that fits the installed Playwright. The runner downloads none. Exit code 2. | Run the install line printed under the message, or add `--channel chrome` or `--channel msedge` to use an installed browser. |
+| `the flow file does not describe the page at <url>` with `No scenario was run.` as the last line | The runner opened the page once and found one of the faults in the next six rows. Exit code 2, no report folder. | Correct the flow file or the page as the lines between the two say, then run again. |
+| `status "<selector>" matches <N> elements when the page has loaded.` | The status selector matches no element or more than one right after the page load. The runner does not wait for it. | Point `status` at one element that is in the page from the start. It can be empty until the save. |
+| `action "<selector>" matches <N> elements after <timeout> ms.` | The action selector matches no element or more than one when the wait ends. Not checked for a flow with `steps`. | Point `action` at the one control that saves, by an id or another unique selector. |
+| `<which> "<selector>" is not a valid selector.` | The browser could not read the status or action selector as CSS. | Correct the selector. |
+| `The page asked for <origin>, which is outside the allowed set.` | While it loaded, the page asked another origin for a resource, such as a font, a script or a beacon. The runner drops such requests, and a dropped request fails every scenario. | Paste the `"ignore"` line printed under the message into the flow file, or remove the request from the fixture. |
+| `The page sent <VERB /path> while it loaded.` | The page wrote to its own origin during the load. Only GET requests to the page's own origin are let through. | Remove the write from the load, or list its URL under `ignore` if it is not the save under test. |
+| `The page did not load: it was redirected to another origin.` or `The page did not load within <ms> ms.` | The page address sent the browser to another origin, or the page did not finish loading in the flow's `timeout` and at least 5000 ms, for example because a script or stylesheet on the page's own origin did not answer. | Name the loopback address the page ends on. For a slow page set `timeout`. |
+| `Terminal status text not shown`, then `expected "<text>"` and `the page showed "<text>"` | The status element did not hold the expected text at the end of the wait. The two lines set the texts side by side. | If the page is right, copy its text into `expected`. If the flow file is right, this is a finding about the page. |
+| `the page showed it only after the wait had ended` | The text came, but later than the flow's `timeout`. | Set a longer `timeout` if the page is meant to take that long. |
+| `Status selector must match exactly one element, matched <N>: <selector>` | The status element was in the page at the load and not when a scenario read it. With `matched 0` in every row, the save is most often a form that posts and loads a new page: the JSON answer of the runner took the place of the page. | Test a page that saves with `fetch` or XMLHttpRequest and keeps its status element. |
+| `Pending status text not shown` | While the answer was held back, the status did not hold `expected.pending`. Without that key the line under the row reads `the flow file sets no expected.pending text`. | Set `expected.pending` to the text the page shows while it waits. A page that shows none fails the slow and double scenarios. |
+| `Action "<selector>" matches 0 elements` or `Action "<selector>" could not be activated within <timeout> ms` | A scenario could not use a control at that moment: it was not in the page, or it was hidden, disabled or covered. The row starts with `Error:` and names the selector. | Check the selector, and that the control can be used when the page has loaded and again after an answer. |
+| `Field "<selector>" could not be filled within <timeout> ms` | A step of the flow names a field that could not be filled. | Check the selector under `fill` and that the field is visible at that step. |
+| `The page wrote: <VERB /path>`, then `The flow declares <METHOD> <path> as the endpoint.` | After the action the page wrote to a path on its own origin that is not the endpoint. The write was dropped, so the page shows its text for a save that failed. | If that path is the save, set `endpoint` to it. If not, list its URL under `ignore`. |
+| `Blocked: <entries>` | After the load, the page asked for something outside the allowed set. The request was dropped and the run fails. | List the origin or URL prefix under `ignore` in the flow file. |
+| `Write to the endpoint used <METHOD>, the flow declares <METHOD>` | The page saves with another method than the flow file says. POST is the default. | Set `method` to PUT, PATCH or DELETE. |
+| `Expected <N> <METHOD> to the endpoint, counted <N>` | The page sent another number of writes than the scenario allows. `Expected 1 POST to the endpoint, counted 2` in the double row means a double click saved twice. | This is a finding about the page, not about the flow file. |
+
+The run that stops before any scenario and the lines with the expected and the shown text are in the repository. Both arrive with the release after 3.0.0. In version 3.0.0 a flow file that does not describe the page gives a FAIL row for each of the eight scenarios that run, and a failed text check prints no expected and no shown text.
+
 ## Commands
 
 | Command | What it does |
@@ -105,7 +185,7 @@ A failed scenario reads `double     FAIL      Expected 1 POST to the endpoint, c
 - `--summary <file>` (check only) also writes the result as Markdown. When the environment variable `GITHUB_STEP_SUMMARY` is set, the same text is appended to that file.
 - `--channel chrome` or `--channel msedge` runs an installed browser in place of the Chromium that belongs to Playwright.
 
-Exit codes: 0 when nothing failed, 1 when a scenario failed or axe found a violation, 2 for wrong usage, an unreadable or invalid flow file, a page that is not served, no browser, or a summary that could not be written. A `--summary` path that cannot be written ends the run before a browser starts. A summary that fails to write after the run is named after the report folder, and a run that failed keeps exit code 1. Before a browser starts, `check` sends one GET to the page URL. No answer, or an answer with HTTP status 400 or above, ends the run there. The wait for that answer is the flow's `timeout` and at least 5000 ms. A page that takes the connection and does not answer in that time is reported as `No answer within <ms> ms`, apart from a port where nothing listens. The runner downloads nothing. Without a browser it prints the install command for the Playwright version it found and stops.
+Exit codes: 0 when nothing failed, 1 when a scenario failed or axe found a violation, 2 for wrong usage, an unreadable or invalid flow file, a flow file that does not describe the page, a page that is not served, no browser, or a summary that could not be written. A `--summary` path that cannot be written ends the run before a browser starts. A summary that fails to write after the run is named after the report folder, and a run that failed keeps exit code 1. Before a browser starts, `check` sends one GET to the page URL. No answer, or an answer with HTTP status 400 or above, ends the run there. The wait for that answer is the flow's `timeout` and at least 5000 ms. A page that takes the connection and does not answer in that time is reported as `No answer within <ms> ms`, apart from a port where nothing listens. The runner downloads nothing. Without a browser it prints the install command for the Playwright version it found and stops. With a browser, `check` opens the page once before the scenarios. When the status or action selector does not match exactly one element, the page asks for something outside the allowed set while it loads, or the document does not load, the run ends there with one line per problem: no scenario runs and no report folder is made. [Check your own page](#check-your-own-page) lists these messages.
 
 Ctrl+C, a cancelled job (SIGTERM) and a closed terminal (SIGHUP) stop the run. It prints one line, `Interrupted by SIGINT. The run did not finish, so there is no result.`, writes no report and no summary, and exits with 130, 143 or 129. Screenshots taken up to that point stay in the report folder.
 
@@ -113,7 +193,7 @@ The [package.json](package.json) of this folder names the files the package ship
 
 ## Adapt to a single local POST action
 
-Copy [flow.json](https://github.com/pawelmamcarz/neuroscience-design/blob/main/evals/flow.json) and run `npm run audit -- path/to/flow.json`. Use a disposable HTTP loopback page with an immediately available action and a persistent status element. Use unique CSS selectors in the main document. A status selector must match exactly one element. Any other count fails the scenario and the reason names the selector. Configure the exact endpoint including query, expected visible status text and optional success and failure JSON bodies. A write that goes to the endpoint's path with another query string fails the scenario as `Write to the endpoint path used another query string than the flow declares`. The reason does not copy the query string. `expected` needs the texts `normal`, `reject` and `lost`, because every run reads them. Without them `check` stops with exit code 2 before a browser starts. `expected.pending` is the text shown while the slow and double scenarios wait. The rejection response uses HTTP 422. For a status lookup on reload provide recovery with its own GET endpoint, response bodies and expected text. Omit recovery to skip this check. A null reconciled field means untested. Optional `timeout` sets the wait per check in ms. Use an integer from 100 to 30000. The default is 5000. The slow and double scenarios add their 900 ms response delay to the wait for the terminal text, so a timeout below the delay still works. The double click adds its own pauses to the wait for that action.
+[Check your own page](#check-your-own-page) has the short path: a flow file to start from and the messages of a first run. This section and the next ones give the details. Copy [flow.json](https://github.com/pawelmamcarz/neuroscience-design/blob/main/evals/flow.json) and run `npm run audit -- path/to/flow.json`. Use a disposable HTTP loopback page with an immediately available action and a persistent status element. Use unique CSS selectors in the main document. A status selector must match exactly one element. Any other count when the page has loaded stops the run before a scenario starts. Later in a run it fails the scenario and the reason names the selector. Configure the exact endpoint including query, expected visible status text and optional success and failure JSON bodies. A write that goes to the endpoint's path with another query string fails the scenario as `Write to the endpoint path used another query string than the flow declares`. The reason does not copy the query string. `expected` needs the texts `normal`, `reject` and `lost`, because every run reads them. Without them `check` stops with exit code 2 before a browser starts. `expected.pending` is the text shown while the slow and double scenarios wait. The rejection response uses HTTP 422. For a status lookup on reload provide recovery with its own GET endpoint, response bodies and expected text. Omit recovery to skip this check. A null reconciled field means untested. Optional `timeout` sets the wait per check in ms. Use an integer from 100 to 30000. The default is 5000. Page loads, reloads and steps back and forward wait for that time and at least 5000 ms, so a short `timeout` does not cut a page load. The slow and double scenarios add their 900 ms response delay to the wait for the terminal text, so a timeout below the delay still works. The double click adds its own pauses to the wait for that action.
 
 ## Declare another write method and outside requests
 
@@ -126,7 +206,7 @@ npm run check -- evals/flow-method.json
 - `method`: the write method of the endpoint. `POST` when omitted. The other values are `PUT`, `PATCH` and `DELETE`. The runner answers exactly this method on the endpoint. A write to the endpoint with another of the four fails the scenario and the reason names both: `Write to the endpoint used PUT, the flow declares POST`. A browser sends a method written in lower case as `patch` unchanged, and that is named the same way: `Write to the endpoint used patch, the flow declares PATCH`. Where this page says POST, read the declared method. The reasons name it too.
 - `ignore`: a list of absolute `http` or `https` URLs. A request whose URL starts with an entry is dropped and does not fail the run. An origin such as `https://cdn.example.invalid` covers that origin only. A longer entry is a URL prefix. It may lie on the page's own origin, for example the path of a beacon. Nothing is let through: an ignored request never reaches its target. Each result counts these requests in `ignored`. An entry cannot cover the page, the endpoint or a declared load or recovery endpoint. A redirect hop to an ignored URL is dropped the same way. For an HTTPS hop only an origin entry can match, because the hop shows no path.
 
-Without `ignore`, every request outside the allowed set still fails the scenario. The result then lists what was blocked in `refused`: the origin, or the method and path on the page's own origin, without query string or body. A write to the endpoint's own path is never listed there and cannot be covered by `ignore`. It fails with one of the two reasons above. The axe scan asks once more for a stylesheet that comes from another origin. That request is dropped and counted like the page's own.
+Without `ignore`, every request outside the allowed set still fails the scenario. When the page makes such a request while it loads, the run stops before any scenario and the message holds the `ignore` line to paste. The result then lists what was blocked in `refused`: the origin, or the method and path on the page's own origin, without query string or body. A write to the endpoint's own path is never listed there and cannot be covered by `ignore`. It fails with one of the two reasons above. The axe scan asks once more for a stylesheet that comes from another origin. That request is dropped and counted like the page's own.
 
 A flow file may hold these keys only: `url`, `endpoint`, `method`, `ignore`, `action`, `status`, `expected`, `timeout`, `success`, `failure`, `recovery`, `steps`, `back`, `interrupt`, `retry`, `resend`, `load`, `enter` and `live`. Any other key stops the run with `Unknown flow key`, so a mistyped key is never read as an omitted one.
 
@@ -211,13 +291,15 @@ Each audit writes report.html beside report.json. It is static and self-containe
 node scripts/report.mjs artifacts/<timestamp>/report.json
 ```
 
+For a failed text check, the console and report.html say what the flow file expected and what the page showed, each cut to a short text: 38 characters on the console and 40 in report.html. That is page text, so the console output of a run is to be handled like the report.
+
 The Markdown from `--summary` holds the scenario names, the results, the runner's reasons and axe rule ids. It copies no status text and no screenshot.
 
 The report copies visible page text. Keep the folder together and redact before sharing.
 
 ## Limits
 
-Use an isolated fixture with no side effects. Only HTTP loopback pages and a same-origin endpoint are accepted. Same-origin GET requests can reach the local server. They pass through a loopback proxy that the runner starts per scenario and that forwards only same-origin GETs. A redirect hop to another origin is dropped there, never reaches its target and counts as blocked. Same-origin redirects are followed. A configured URL that redirects off-origin ends the scenario with an error. Other HTTP requests are blocked unless mocked. Requests that match `ignore` are dropped as well and do not fail the run. WebSockets are closed. The scenario stops with an error if the browser ignores the per-context proxy. This is a test harness, not a network sandbox. It cannot prove backend idempotency, exact screen reader output, physical reach or real perception. Automated checks cannot establish accessibility. For several writes or branching workflows use app-specific setup and assertions in a dedicated test. Verify the record identity in a test ledger.
+Use an isolated fixture with no side effects. Only HTTP loopback pages and a same-origin endpoint are accepted. Same-origin GET requests can reach the local server. They pass through a loopback proxy that the runner starts per scenario and that forwards only same-origin GETs. A redirect hop to another origin is dropped there, never reaches its target and counts as blocked. Same-origin redirects are followed. A configured URL that redirects off-origin stops the run before any scenario. Other HTTP requests are blocked unless mocked. Requests that match `ignore` are dropped as well and do not fail the run. WebSockets are closed. The scenario stops with an error if the browser ignores the per-context proxy. This is a test harness, not a network sandbox. It cannot prove backend idempotency, exact screen reader output, physical reach or real perception. Automated checks cannot establish accessibility. For several writes or branching workflows use app-specific setup and assertions in a dedicated test. Verify the record identity in a test ledger.
 
 ## Score a review
 
