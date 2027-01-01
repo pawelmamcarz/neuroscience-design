@@ -28,6 +28,9 @@ const PLUGIN_PATHS = [
   'plugin.json',
   'skills'
 ]
+// Manifests added after 3.0.0. Each is packed when the commit tracks it and left out when it does not,
+// so a build of an earlier tag gives the bytes it gave before.
+const PLUGIN_PATHS_WHEN_TRACKED = ['.kimi-plugin']
 const SKILL_PATH = 'skills/' + NAME
 
 class UsageError extends Error {}
@@ -139,7 +142,8 @@ export function build({ref = 'HEAD', out = join(root, 'artifacts', 'release')} =
   if (manifest.name !== NAME || !/^\d+\.\d+\.\d+$/.test(manifest.version)) throw new UsageError('Unexpected plugin name or version in ' + commit)
   const version = manifest.version
 
-  const plugin = tracked(commit, PLUGIN_PATHS)
+  const later = PLUGIN_PATHS_WHEN_TRACKED.filter(path => git(['ls-tree', '-r', '--name-only', commit, '--', path]).length > 0)
+  const plugin = tracked(commit, [...PLUGIN_PATHS, ...later])
   if (plugin.some(([path]) => path === 'README.md')) throw new UsageError('README.md is generated for the plugin archive and must not be packed twice')
   plugin.push(['README.md', readme(manifest, commit, plugin)])
   plugin.sort(([a], [b]) => Buffer.compare(Buffer.from(a), Buffer.from(b)))

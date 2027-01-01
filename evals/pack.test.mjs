@@ -196,8 +196,10 @@ test('the release kit is deterministic and packs one skill', async t => {
   for (const path of skillPaths) assert.ok(skillZip.get(path.replace(/^skills\//, '')).equals(blob(path)), path)
 
   const pluginZip = archives[names[0]]
-  const expected = ['.agents/plugins/marketplace.json', '.claude-plugin', '.cursor-plugin', 'LICENSE', 'commands', 'gemini-extension.json', 'plugin.json', 'skills']
+  const expected = ['.agents/plugins/marketplace.json', '.claude-plugin', '.cursor-plugin', '.kimi-plugin', 'LICENSE', 'commands', 'gemini-extension.json', 'plugin.json', 'skills']
     .flatMap(tracked).sort()
+  // The Kimi manifest is packed from the release after 3.0.0 on.
+  assert.ok(expected.includes('.kimi-plugin/plugin.json'))
   // One generated file: a short README, so the archive says what it is without the repository around it.
   assert.deepEqual([...pluginZip.keys()], [...expected, 'README.md'].sort())
   const readme = pluginZip.get('README.md').toString('utf8')
@@ -222,6 +224,21 @@ test('the release kit is deterministic and packs one skill', async t => {
   assert.ok(![...pluginZip.keys()].some(n => /^(?:scripts|evals|docs|tools|node_modules|gallery)\/|^package(?:-lock)?\.json$/.test(n)))
   for (const path of expected) assert.ok(pluginZip.get(path).equals(blob(path)), path)
   assert.equal(JSON.parse(pluginZip.get('plugin.json')).version, version)
+})
+
+test('the release kit still builds the files of 3.0.0 byte for byte', async t => {
+  const git = (...args) => execFileSync('git', args, {cwd: fileURLToPath(root), stdio: ['ignore', 'pipe', 'ignore']}).toString().trim()
+  // A shallow clone without tags cannot run this. The tag must be the published one.
+  let commit = ''
+  try { commit = git('rev-parse', '--verify', '--quiet', 'v3.0.0^{commit}') } catch {}
+  if (commit !== 'fdb97b09234c5a69aba29819a2a9b2f48feb834f') return t.skip('no tag v3.0.0 in this clone')
+  const dir = await mkdtemp(join(tmpdir(), 'release-kit-'))
+  t.after(() => rm(dir, {recursive: true, force: true}))
+  execFileSync(process.execPath, [fileURLToPath(new URL('tools/release-kit.mjs', root)), '--ref', 'v3.0.0', '--out', dir], {stdio: 'pipe'})
+  // The tag has no .kimi-plugin folder, and the kit leaves it out there.
+  assert.equal(await readFile(join(dir, 'SHA256SUMS'), 'utf8'),
+    '5fa968fddcbc8a7260156b1c134e0d3511f0fac24cfb3f65fe7de0f70d5d9a2c  neuroscience-design-plugin-3.0.0.zip\n'
+    + '3bf34fc7143339541e903a97476b4b9370ccf829da12a93c8d1f4ee687b84409  neuroscience-design-skill-3.0.0.zip\n')
 })
 
 test('the release kit refuses arguments it does not know', () => {

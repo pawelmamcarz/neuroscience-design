@@ -42,11 +42,12 @@ const rows = after => {
   }
   return table.slice(2)
 }
-const unreleased = () => {
+// The block of release 3.1.0, where this work is listed. The heading gains its date when the release is published.
+const released = () => {
   const log = read('CHANGELOG.md')
-  const start = log.indexOf('\n## Unreleased\n')
-  assert.ok(start >= 0, 'CHANGELOG.md needs the heading Unreleased')
-  return log.slice(start + 1, log.indexOf('\n## ', start + 1))
+  const heading = log.match(/\n## 3\.1\.0(?: \(\d{4}-\d{2}-\d{2}\))?\n/)
+  assert.ok(heading, 'CHANGELOG.md needs the heading 3.1.0')
+  return log.slice(heading.index + 1, log.indexOf('\n## ', heading.index + 1))
 }
 const count = (text, part) => text.split(part).length - 1
 
@@ -156,7 +157,6 @@ test('both READMEs carry the same new links', () => {
     // The steps follow the list item that names the check.
     const item = text.split('\n').find(line => line.includes('](' + anchor + ')'))
     assert.ok(item.startsWith('- ') && item.includes('`npm run check -- <flow.json>`'), file)
-    assert.doesNotMatch(text, /3\.1\.0/, file + ' names no release that does not exist')
   }
   assert.ok(existsSync(new URL('docs/cases.md', root)))
   assert.ok(read('docs/cases.md').includes('](../' + anchor + ')'), 'docs/cases.md links the same heading')
@@ -167,7 +167,9 @@ test('both READMEs carry the same new links', () => {
 test('the install guide names the Kimi manifest and the new section', () => {
   const install = read('docs/install.md')
   const kimi = install.slice(install.indexOf('\n### Kimi Code CLI\n'), install.indexOf('\n## Updating from 2.x\n'))
-  assert.match(kimi, /The branch `main` holds `\.kimi-plugin\/plugin\.json` since a commit made after the tag `v3\.0\.0`\./)
+  assert.match(kimi, /Release 3\.1\.0 is the first that holds `\.kimi-plugin\/plugin\.json`\./)
+  assert.match(kimi, /A plugin archive built from the tag `v3\.1\.0` or a later one contains the file/)
+  assert.ok(read('tools/release-kit.mjs').includes("'.kimi-plugin'"))
   assert.match(kimi, /An install from GitHub has not been run\./)
   const manifest = JSON.parse(read('.kimi-plugin/plugin.json'))
   assert.equal(manifest.commands, undefined)
@@ -177,8 +179,8 @@ test('the install guide names the Kimi manifest and the new section', () => {
   assert.equal(count(install, 'check-your-own-page'), 1)
 })
 
-test('the changelog lists the work under Unreleased', () => {
-  const block = unreleased()
+test('the changelog lists the work under 3.1.0', () => {
+  const block = released()
   for (const name of ['Added', 'Changed', 'Fixed']) assert.equal(count(block, '\n### ' + name + '\n'), 1, name)
   const part = name => block.slice(block.indexOf('\n### ' + name + '\n')).split('\n### ')[1]
   for (const text of ['`.kimi-plugin/plugin.json`', '[docs/cases.md](docs/cases.md)', 'Check your own page', '](scripts/README.md)'])
@@ -188,12 +190,16 @@ test('the changelog lists the work under Unreleased', () => {
   assert.ok(part('Fixed').includes('at least 5000 ms'))
   // The entries that were there before stay.
   assert.ok(part('Changed').includes('Seven install lines that name GitHub were run on 2026-12-25'))
-  assert.doesNotMatch(read('CHANGELOG.md'), /^## 3\.1/m)
+  // One heading for the release, and no block of unreleased work left above it.
+  assert.equal(read('CHANGELOG.md').match(/^## 3\.1/gm).length, 1)
+  assert.doesNotMatch(read('CHANGELOG.md'), /^## Unreleased/m)
+  // The lead names the change a script can trip over.
+  assert.match(block.split('\n### ')[0], /exit code 2, where 3\.0\.0 gave FAIL rows and exit code 1/)
 })
 
 test('the new text keeps the house rules', () => {
   const claims = /\battention\b|\bconversion\b|\bbrain\b|revenue|your app|production|staging/i
-  for (const [name, text] of [['the section', section], ['docs/cases.md', read('docs/cases.md')], ['Unreleased', unreleased()]]) {
+  for (const [name, text] of [['the section', section], ['docs/cases.md', read('docs/cases.md')], ['the 3.1.0 block', released()]]) {
     assert.doesNotMatch(text, /[\u2014\u2013]/, name + ' holds an em dash or an en dash')
     assert.doesNotMatch(text, claims, name)
     assert.doesNotMatch(text, /\/tmp\/|scratchpad/, name + ' holds a scratch path')
